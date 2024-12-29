@@ -1,0 +1,202 @@
+import {
+  Box,
+  NavLink,
+  ScrollArea,
+  Space,
+  Stack,
+  Text,
+  Title,
+} from '@mantine/core';
+import {
+  IconAdjustmentsDollar,
+  IconCheckupList,
+  IconChevronRight,
+  IconLayoutDashboardFilled,
+  IconLogout,
+  IconSettingsFilled,
+  IconUserFilled,
+  IconUsersGroup,
+} from '@tabler/icons-react';
+import { useState } from 'react';
+import { useDashboardStore } from '../../store/useDashboardStore';
+import { useNavigate } from 'react-router';
+
+type NavItem = {
+  id: string;
+  label: string;
+  href?: string;
+  icon?: React.ReactNode;
+  sublinks?: NavItem[];
+  rightSection?: JSX.Element;
+};
+
+const navData: NavItem[] = [
+  {
+    id: 'dashboard',
+    label: 'Dashboard',
+    href: '/',
+    icon: <IconLayoutDashboardFilled />,
+  },
+  {
+    id: 'users_management',
+    label: 'Users Management',
+    icon: <IconUsersGroup />,
+    rightSection: (
+      <IconChevronRight
+        size="1rem"
+        stroke={1.5}
+        className="mantine-rotate-rtl"
+      />
+    ),
+    sublinks: [
+      { label: 'Users', href: '/users', id: 'users' },
+      { label: 'Distributors', href: '/distributors', id: 'distributors' },
+    ],
+  },
+  {
+    id: 'deliveries',
+    label: 'Delivery Management',
+    href: '/deliveries',
+    icon: <IconCheckupList />,
+  },
+  {
+    id: 'wallet',
+    label: 'Wallet & Financial Management',
+    href: '/finance',
+    icon: <IconAdjustmentsDollar />,
+  },
+  {
+    id: 'settings',
+    label: 'System Configuration',
+    href: '/settings',
+    icon: <IconSettingsFilled />,
+  },
+  {
+    id: 'account',
+    label: 'Account',
+    href: '/account',
+    icon: <IconUserFilled />,
+  },
+];
+
+function Sidenav() {
+  const { selected, setSelected } = useDashboardStore();
+  const navigate = useNavigate();
+
+  const handleLinkClick = (id: string, href?: string) => {
+    setSelected(id);
+    if (href) {
+      navigate(href);
+    }
+  };
+
+  const renderNavItems = (items: NavItem[]) => {
+    return items.map((item) => {
+      const hasSublinks = item.sublinks && item.sublinks.length > 0;
+      const isActive = selected === item.id;
+      if (hasSublinks) {
+        return (
+          <NavLink
+            key={item.id}
+            px={40}
+            py={15}
+            label={item.label}
+            leftSection={item.icon}
+            rightSection={item.rightSection}
+            color="orange"
+            c={
+              isActive ||
+              item.sublinks!.some((link) =>
+                location.pathname.includes(link.href!),
+              )
+                ? '#FF4500'
+                : 'dark'
+            }
+            styles={() => ({
+              root: {
+                borderLeft:
+                  isActive ||
+                  item.sublinks!.some((link) =>
+                    location.pathname.includes(link.href!),
+                  )
+                    ? '4px solid #FF4500'
+                    : '0px',
+              },
+            })}
+            active={
+              isActive ||
+              item.sublinks!.some((link) =>
+                location.pathname.includes(link.href!),
+              )
+            }
+            onClick={() => handleLinkClick(item.id)}
+            defaultOpened={item.sublinks!.some((link) =>
+              location.pathname.includes(link.href!),
+            )}
+          >
+            {item.sublinks!.map((subLink) => {
+              const isSubLinkActive = selected === subLink.id;
+              return (
+                <NavLink
+                  key={subLink.id}
+                  label={subLink.label}
+                  color="orange"
+                  c={isSubLinkActive ? '#FF4500' : 'dark'}
+                  px={40}
+                  py={15}
+                  active={isSubLinkActive}
+                  onClick={() => handleLinkClick(subLink.id, subLink.href)}
+                />
+              );
+            })}
+          </NavLink>
+        );
+      }
+      return (
+        <NavLink
+          key={item.id}
+          px={40}
+          py={15}
+          label={item.label}
+          leftSection={item.icon}
+          color="orange"
+          variant="light"
+          c={isActive ? '#FF4500' : 'dark'}
+          styles={() => ({
+            root: {
+              borderLeft: isActive ? '4px solid #FF4500' : '0px',
+            },
+          })}
+          active={isActive}
+          onClick={() => handleLinkClick(item.id, item.href)}
+        />
+      );
+    });
+  };
+  return (
+    <ScrollArea h={'100%'} scrollbarSize={4}>
+      <Stack pb={40} pt={60} gap={0}>
+        <Title order={1}>PCEX</Title>
+        <Box bg={'#F7FAFE'} py={24} px={32} mt={40}>
+          <Text fs={'20'} fw={'400'}>
+            SUPER ADMIN
+          </Text>
+        </Box>
+        <Space h={40} />
+        {renderNavItems(navData)}
+        <NavLink
+          px={40}
+          py={15}
+          label={'Logout'}
+          leftSection={<IconLogout />}
+          color="orange"
+          variant="light"
+          c={'dark'}
+          onClick={() => {}}
+        />
+      </Stack>
+    </ScrollArea>
+  );
+}
+
+export default Sidenav;
