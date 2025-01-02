@@ -12,7 +12,7 @@ import {
 } from '@mantine/core';
 import { FunctionComponent } from 'react';
 import Truck from '../../assets/png/login-truck.png';
-import LoginLogo from '../../assets/svg/login-logo.svg';
+import LoginLogo from '@/assets/svg/login-logo.svg';
 import { useForm } from '@mantine/form';
 import { useMediaQuery } from '@mantine/hooks';
 
@@ -26,7 +26,9 @@ const Login: FunctionComponent<ILoginProps> = () => {
       password: '',
     },
   });
-  const handleSubmit = (values: any) => {};
+  const handleSubmit = (values: any) => {
+    console.log(values);
+  };
   return (
     <div style={{ height: '100vh' }}>
       <Flex h={'100%'} w={'100%'} align={'center'} justify={'center'}>
@@ -73,7 +75,7 @@ const Login: FunctionComponent<ILoginProps> = () => {
             p={0}
             style={{ overflow: 'hidden' }}
           >
-            <Flex>
+            <Flex h={matches ? '100%' : 'auto'}>
               {!matches && (
                 <Stack
                   align="center"

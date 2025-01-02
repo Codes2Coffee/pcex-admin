@@ -1,4 +1,4 @@
-import { ActionIcon, Flex, Menu, Paper, Table } from '@mantine/core';
+import { ActionIcon, Flex, Menu, Table } from '@mantine/core';
 import {
   IconCircleOff,
   IconDotsVertical,
@@ -8,9 +8,15 @@ import {
 import { useState } from 'react';
 import DynamicTable from '../../../components/DynamicTable';
 import useDashboardSelector from '../../../hooks/useDashboardSelector';
+import { useNavigate } from 'react-router';
+import { useDisclosure } from '@mantine/hooks';
+import CreateRole from './CreateRole';
+import ContentWrapper from '@/components/ContentWrapper';
 
 function Users() {
   useDashboardSelector('users');
+  const navigate = useNavigate();
+  const [opened, { open, close }] = useDisclosure(false);
   const [userParams, setUserParams] = useState({
     search: '',
     limit: '',
@@ -22,7 +28,7 @@ function Users() {
     page: '',
   });
   //
-  const roleRows = []?.map((val, index) => (
+  const roleRows = []?.map((_, index) => (
     <Table.Tr key={index}>
       <Table.Td></Table.Td>
       <Table.Td></Table.Td>
@@ -37,7 +43,9 @@ function Users() {
             <Menu.Label>Actions</Menu.Label>
             <Menu.Item
               leftSection={<IconPencil size={14} />}
-              onClick={() => {}}
+              onClick={() => {
+                navigate('edit');
+              }}
             >
               Edit
             </Menu.Item>
@@ -55,7 +63,7 @@ function Users() {
     </Table.Tr>
   ));
 
-  const userRows = []?.map((user, index) => (
+  const userRows = []?.map((_, index) => (
     <Table.Tr key={index}>
       <Table.Td></Table.Td>
       <Table.Td></Table.Td>
@@ -137,9 +145,9 @@ function Users() {
         console.log('Export');
       },
       onAddNew: () => {
-        console.log('add');
+        navigate('create');
       },
-      emptyMessage: 'No Data to display.',
+      emptyMessage: 'No Users Data to display.',
       setParams: setUserParams,
       params: userParams,
       rows: userRows,
@@ -167,17 +175,20 @@ function Users() {
       onExport: () => {
         console.log('Export');
       },
-      onAddNew: () => {},
-      emptyMessage: 'No Data to display.',
+      onAddNew: open,
+      emptyMessage: 'No Roles Data to display.',
       setParams: setRoleParams,
       params: roleParams,
       rows: roleRows,
     },
   ];
   return (
-    <Paper px={20} py={40}>
-      <DynamicTable tabsConfig={tabConfig} />
-    </Paper>
+    <>
+      <ContentWrapper>
+        <DynamicTable tabsConfig={tabConfig} />
+      </ContentWrapper>
+      <CreateRole close={close} opened={opened} />
+    </>
   );
 }
 

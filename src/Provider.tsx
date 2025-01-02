@@ -1,6 +1,6 @@
 import { FunctionComponent, ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { createTheme, MantineProvider } from '@mantine/core';
+import { createTheme, MantineProvider, MantineTheme } from '@mantine/core';
 import { BrowserRouter } from 'react-router';
 import { Notifications } from '@mantine/notifications';
 import { ModalsProvider } from '@mantine/modals';
@@ -13,6 +13,21 @@ interface IProviderProps {
 const theme = createTheme({
   primaryColor: 'orange',
   fontFamily: 'DM Sans',
+  colors: {
+    defaultBlue: [
+      '#E6E5F3', // Lightest
+      '#CBC9E3',
+      '#B1ADD3',
+      '#9681C2',
+      '#7C65B2', // Main lighter shade
+      '#6149A2',
+      '#4A3B83',
+      '#372D64',
+      '#261F44',
+      '#05004E', // Darkest
+    ],
+  },
+
   components: {
     Button: {
       styles: () => ({
@@ -22,6 +37,53 @@ const theme = createTheme({
           '&:hover': {
             borderColor: 'transparent',
           },
+        },
+      }),
+    },
+    TextInput: {
+      styles: (theme: MantineTheme) => ({
+        label: {
+          display: 'flex',
+          color: theme.colors.defaultBlue[9],
+        },
+      }),
+      defaultProps: {
+        labelProps: { color: 'defaultBlue.9' },
+      },
+    },
+    Select: {
+      styles: (theme: MantineTheme) => ({
+        label: {
+          display: 'flex',
+          color: theme.colors.defaultBlue[9],
+        },
+      }),
+    },
+    PasswordInput: {
+      styles: (theme: MantineTheme) => ({
+        label: {
+          display: 'flex',
+          color: theme.colors.defaultBlue[9],
+        },
+      }),
+    },
+    NumberInput: {
+      styles: (theme: MantineTheme) => ({
+        label: {
+          display: 'flex',
+          color: theme.colors.defaultBlue[9],
+        },
+      }),
+    },
+    Text: {
+      defaultProps: {
+        color: 'defaultBlue.9',
+      },
+    },
+    Title: {
+      styles: (theme: MantineTheme) => ({
+        root: {
+          color: theme.colors.defaultBlue[9],
         },
       }),
     },
