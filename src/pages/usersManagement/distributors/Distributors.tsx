@@ -1,4 +1,4 @@
-import { ActionIcon, Menu, Paper, Table } from '@mantine/core';
+import { ActionIcon, Menu, Table } from '@mantine/core';
 import DynamicTable from '../../../components/DynamicTable';
 import {
   IconCircleOff,
@@ -18,7 +18,7 @@ function Distributors() {
     page: '',
   });
   //
-  const rows = []?.map((item, index) => (
+  const rows = []?.map((_, index) => (
     <Table.Tr key={index}>
       <Table.Td></Table.Td>
       <Table.Td></Table.Td>
@@ -36,7 +36,9 @@ function Distributors() {
             <Menu.Label>Actions</Menu.Label>
             <Menu.Item
               leftSection={<IconPencil size={14} />}
-              onClick={() => {}}
+              onClick={() => {
+                navigate('edit');
+              }}
             >
               Edit
             </Menu.Item>

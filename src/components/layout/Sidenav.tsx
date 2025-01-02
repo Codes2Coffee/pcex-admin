@@ -17,7 +17,6 @@ import {
   IconUserFilled,
   IconUsersGroup,
 } from '@tabler/icons-react';
-import { useState } from 'react';
 import { useDashboardStore } from '../../store/useDashboardStore';
 import { useNavigate } from 'react-router';
 
@@ -28,6 +27,7 @@ type NavItem = {
   icon?: React.ReactNode;
   sublinks?: NavItem[];
   rightSection?: JSX.Element;
+  enabled?: boolean;
 };
 
 const navData: NavItem[] = [
@@ -64,18 +64,21 @@ const navData: NavItem[] = [
     label: 'Wallet & Financial Management',
     href: '/finance',
     icon: <IconAdjustmentsDollar />,
+    enabled: false,
   },
   {
     id: 'settings',
     label: 'System Configuration',
     href: '/settings',
     icon: <IconSettingsFilled />,
+    enabled: false,
   },
   {
     id: 'account',
     label: 'Account',
     href: '/account',
     icon: <IconUserFilled />,
+    enabled: false,
   },
 ];
 
@@ -103,6 +106,7 @@ function Sidenav() {
             label={item.label}
             leftSection={item.icon}
             rightSection={item.rightSection}
+            disabled={item.enabled != undefined ? !item.enabled : false}
             color="orange"
             c={
               isActive ||
@@ -110,7 +114,7 @@ function Sidenav() {
                 location.pathname.includes(link.href!),
               )
                 ? '#FF4500'
-                : 'dark'
+                : 'defaultBlue.9'
             }
             styles={() => ({
               root: {
@@ -140,11 +144,20 @@ function Sidenav() {
                 <NavLink
                   key={subLink.id}
                   label={subLink.label}
+                  disabled={
+                    subLink.enabled != undefined ? !subLink.enabled : false
+                  }
                   color="orange"
-                  c={isSubLinkActive ? '#FF4500' : 'dark'}
+                  c={
+                    isSubLinkActive || location.pathname.includes(subLink.href!)
+                      ? '#FF4500'
+                      : 'defaultBlue.9'
+                  }
                   px={40}
                   py={15}
-                  active={isSubLinkActive}
+                  active={
+                    isSubLinkActive || location.pathname.includes(subLink.href!)
+                  }
                   onClick={() => handleLinkClick(subLink.id, subLink.href)}
                 />
               );
@@ -159,9 +172,10 @@ function Sidenav() {
           py={15}
           label={item.label}
           leftSection={item.icon}
+          disabled={item.enabled != undefined ? !item.enabled : false}
           color="orange"
           variant="light"
-          c={isActive ? '#FF4500' : 'dark'}
+          c={isActive ? '#FF4500' : 'defaultBlue.9'}
           styles={() => ({
             root: {
               borderLeft: isActive ? '4px solid #FF4500' : '0px',
@@ -191,7 +205,7 @@ function Sidenav() {
           leftSection={<IconLogout />}
           color="orange"
           variant="light"
-          c={'dark'}
+          c={'defaultBlue.9'}
           onClick={() => {}}
         />
       </Stack>

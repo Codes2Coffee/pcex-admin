@@ -8,7 +8,7 @@ import {
   Menu,
   Text,
   NativeSelect,
-  useMantineColorScheme,
+  // useMantineColorScheme,
   Skeleton,
   Paper,
   Stack,
@@ -63,7 +63,7 @@ const DynamicTable: React.FC<DynamicTableProps> = ({ tabsConfig }) => {
     }
   };
 
-  const { colorScheme } = useMantineColorScheme();
+  // const { colorScheme } = useMantineColorScheme();
 
   return (
     <Paper>
