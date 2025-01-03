@@ -1,0 +1,62 @@
+import {
+    useMutation,
+    UseMutationOptions,
+    useQuery,
+  } from "@tanstack/react-query";
+  import { axios } from "@/config/axios.ts";
+  
+  export const useGet = (
+    path: string,
+    queryKey: any[],
+    params: any = undefined,
+    enabled: boolean = true
+  ) => {
+    if (params) {
+      queryKey.push(params);
+      path = path + "?" + new URLSearchParams(params).toString();
+    }
+    return useQuery({
+      queryKey,
+      queryFn: async (): Promise<any> => await axios.get(path),
+      enabled,
+    });
+  };
+  
+  type MutationType = Omit<
+    UseMutationOptions<any, unknown, any, unknown>,
+    "mutationKey"
+  >;
+  export const usePost = (path: string, options: MutationType = {}) => {
+    return useMutation({
+      mutationKey: [path],
+      mutationFn: async (data: any): Promise<any> => await axios.post(path, data),
+      ...options,
+    });
+  };
+  
+  export const usePatch = (path: string, options: MutationType = {}) => {
+    return useMutation({
+      mutationKey: [path],
+      mutationFn: async (data: any): Promise<any> =>
+        await axios.patch(path, data),
+      ...options,
+    });
+  };
+  
+  export const usePut = (path: string, options: MutationType = {}) => {
+    return useMutation({
+      mutationKey: [path],
+      mutationFn: async (data: any): Promise<any> => await axios.put(path, data),
+      ...options,
+    });
+  };
+  
+  export const useDelete = (path: string, options: MutationType = {}) => {
+    return useMutation({
+      mutationKey: [path],
+      mutationFn: async (data: any): Promise<any> =>
+        await axios.delete(path, { data }),
+      ...options,
+    });
+  };
+  

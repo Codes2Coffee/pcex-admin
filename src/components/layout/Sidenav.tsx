@@ -19,6 +19,7 @@ import {
 } from '@tabler/icons-react';
 import { useDashboardStore } from '../../store/useDashboardStore';
 import { useNavigate } from 'react-router';
+import { useAuth } from '../AuthProvider';
 
 type NavItem = {
   id: string;
@@ -85,7 +86,7 @@ const navData: NavItem[] = [
 function Sidenav() {
   const { selected, setSelected } = useDashboardStore();
   const navigate = useNavigate();
-
+  const { handleLogout } = useAuth();
   const handleLinkClick = (id: string, href?: string) => {
     setSelected(id);
     if (href) {
@@ -206,7 +207,9 @@ function Sidenav() {
           color="orange"
           variant="light"
           c={'defaultBlue.9'}
-          onClick={() => {}}
+          onClick={() => {
+            handleLogout();
+          }}
         />
       </Stack>
     </ScrollArea>
