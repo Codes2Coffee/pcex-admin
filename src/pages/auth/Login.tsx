@@ -1,0 +1,154 @@
+import {
+  Anchor,
+  Box,
+  Button,
+  Flex,
+  Image,
+  Paper,
+  PasswordInput,
+  Stack,
+  TextInput,
+  Title,
+} from '@mantine/core';
+import { FunctionComponent } from 'react';
+import Truck from '../../assets/png/login-truck.png';
+import LoginLogo from '@/assets/svg/login-logo.svg';
+import { useForm } from '@mantine/form';
+import { useMediaQuery } from '@mantine/hooks';
+
+interface ILoginProps {}
+
+const Login: FunctionComponent<ILoginProps> = () => {
+  const matches = useMediaQuery('(max-width: 700px)');
+  const form = useForm({
+    initialValues: {
+      username: '',
+      password: '',
+    },
+  });
+  const handleSubmit = (values: any) => {
+    console.log(values);
+  };
+  return (
+    <div style={{ height: '100vh' }}>
+      <Flex h={'100%'} w={'100%'} align={'center'} justify={'center'}>
+        <Box
+          style={{
+            zIndex: 1,
+            position: 'absolute',
+            backdropFilter: 'blur(10px)',
+            filter: 'blur(10px)',
+            padding: '20px',
+            borderRadius: '8px',
+            height: '100%',
+            width: '100%',
+            backgroundColor: 'rgba(255, 255, 255, 0.5)',
+            overflow: 'hidden',
+            left: 0,
+            top: 0,
+          }}
+        >
+          <Image
+            src={Truck}
+            alt="Decorative"
+            width={50}
+            style={{
+              position: 'absolute',
+              bottom: '10px',
+              right: '10px',
+              width: '45%',
+            }}
+          />
+        </Box>
+        <Box
+          py={{ lg: 100, md: 60, sm: 20, xs: 20 }}
+          px={{ lg: 150, md: 80, sm: 40, xs: 20 }}
+          h={'100%'}
+          w={'100%'}
+          style={{ zIndex: 10 }}
+        >
+          <Paper
+            shadow="sm"
+            h={'100%'}
+            w={'100%'}
+            radius={'lg'}
+            p={0}
+            style={{ overflow: 'hidden' }}
+          >
+            <Flex h={matches ? '100%' : 'auto'}>
+              {!matches && (
+                <Stack
+                  align="center"
+                  justify="center"
+                  h="100%"
+                  py={50}
+                  bg={'#FCF8F5'}
+                  w={'50%'}
+                >
+                  <Title
+                    c={'#05004E'}
+                    order={1}
+                    style={{ fontStyle: 'italic' }}
+                    maw={'40%'}
+                  >
+                    PRECISION IN CARGO EXCELLENCE
+                  </Title>
+                  <Flex w={'100%'} justify={'flex-end'}>
+                    <Image
+                      src={Truck}
+                      alt="Decorative"
+                      style={{ width: '80%' }}
+                    />
+                  </Flex>
+                </Stack>
+              )}
+
+              <Stack
+                align="center"
+                justify="center"
+                h="100%"
+                py={50}
+                w={matches ? '100%' : '50%'}
+              >
+                <Image src={LoginLogo} w={300} maw={'90%'} />
+
+                <form
+                  style={{ width: '70%' }}
+                  onSubmit={(event) =>
+                    form.onSubmit(() => handleSubmit(form.values))(event)
+                  }
+                >
+                  <Box w={'100%'}>
+                    <TextInput
+                      label={'Username'}
+                      placeholder="Enter Username"
+                      {...form.getInputProps('username')}
+                      required
+                    />
+                    <PasswordInput
+                      label="Password"
+                      placeholder="Enter Password"
+                      {...form.getInputProps('password')}
+                      required
+                      mt={'sm'}
+                    />
+                    <Flex mt={'sm'} justify={'flex-end'} w={'100%'}>
+                      <Anchor size="sm" href="#" underline="hover">
+                        Forgot Password
+                      </Anchor>
+                    </Flex>
+                    <Button mt={'md'} w={'100%'} type="submit">
+                      Login
+                    </Button>
+                  </Box>
+                </form>
+              </Stack>
+            </Flex>
+          </Paper>
+        </Box>
+      </Flex>
+    </div>
+  );
+};
+
+export default Login;

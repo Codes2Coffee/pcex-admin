@@ -1,0 +1,32 @@
+import { Routes, Route, Outlet } from 'react-router';
+import Dashboard from './pages/dashboard/Dashboard';
+import Users from './pages/usersManagement/users/Users';
+import Distributors from './pages/usersManagement/distributors/Distributors';
+import CreateDistributor from './pages/usersManagement/distributors/Create';
+import CreateUser from './pages/usersManagement/users/Create';
+import Deliveries from './pages/deliveryManagement/Deliveries';
+
+function AppRoutes() {
+  return (
+    <Routes>
+      <Route index element={<Dashboard />} />
+      <Route path="users" element={<Outlet />}>
+        <Route index element={<Users />} />
+        <Route path="create" element={<CreateUser />} />
+        <Route path="edit" element={<CreateUser />} />
+      </Route>
+      <Route path="distributors" element={<Outlet />}>
+        <Route index element={<Distributors />} />
+        <Route path="create" element={<CreateDistributor />} />
+        <Route path="edit" element={<CreateDistributor />} />
+      </Route>
+      <Route path="deliveries" element={<Outlet />}>
+        <Route index element={<Deliveries />} />
+        {/* <Route path="create" element={<CreateDistributor />} />
+        <Route path="edit" element={<CreateDistributor />} /> */}
+      </Route>
+    </Routes>
+  );
+}
+
+export default AppRoutes;
