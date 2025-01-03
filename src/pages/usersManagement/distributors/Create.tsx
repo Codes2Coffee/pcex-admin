@@ -1,5 +1,6 @@
 import {
   Button,
+  Checkbox,
   Flex,
   Grid,
   PasswordInput,
@@ -8,7 +9,7 @@ import {
   Text,
   TextInput,
 } from '@mantine/core';
-import { IconChevronLeft } from '@tabler/icons-react';
+import { IconChevronLeft, IconPercentage } from '@tabler/icons-react';
 import ContentWrapper from '../../../components/ContentWrapper';
 import { useNavigate } from 'react-router';
 import { useEffect, useState } from 'react';
@@ -87,8 +88,7 @@ function CreateDistributor() {
       middleName: '',
       lastName: '',
       phoneNumber: '',
-      email: '',
-      password: '',
+      percentage: '',
       region: '',
       province: '',
       city: '',
@@ -96,6 +96,7 @@ function CreateDistributor() {
       addressLine: '',
       accountType: '',
       status: '',
+      coOwner: false,
     },
   });
   //
@@ -163,6 +164,7 @@ function CreateDistributor() {
               </Grid.Col>
               <Grid.Col span={3}>
                 <Select
+                  allowDeselect={false}
                   required
                   label="Region"
                   placeholder="Select Region"
@@ -187,6 +189,7 @@ function CreateDistributor() {
               </Grid.Col>
               <Grid.Col span={3}>
                 <Select
+                  allowDeselect={false}
                   required
                   key={selectedRegion}
                   label="Province"
@@ -211,6 +214,7 @@ function CreateDistributor() {
               </Grid.Col>
               <Grid.Col span={3}>
                 <Select
+                  allowDeselect={false}
                   required
                   key={selectedProvince}
                   label="City"
@@ -234,6 +238,7 @@ function CreateDistributor() {
               </Grid.Col>
               <Grid.Col span={3}>
                 <Select
+                  allowDeselect={false}
                   required
                   key={selectedCity}
                   label="Barangay"
@@ -272,45 +277,53 @@ function CreateDistributor() {
               </Grid.Col>
               <Grid.Col span={6}>
                 <Select
+                  allowDeselect={false}
                   required
                   label="Account Type"
                   placeholder="Select Account Type"
                   searchable
                   {...form.getInputProps('accountType')}
-                  data={[]}
+                  data={[
+                    { label: 'Regional', value: 'regional' },
+                    { label: 'Provincial', value: 'provincial' },
+                    { label: 'City/Municipality', value: 'city' },
+                  ]}
                 />
               </Grid.Col>
               <Grid.Col span={6}>
                 <Select
+                  allowDeselect={false}
                   required
                   label="Status"
                   placeholder="Select Status"
                   searchable
                   {...form.getInputProps('status')}
-                  data={[]}
-                />
-              </Grid.Col>
-            </Grid>
-            <Text size="md" fw={600} mt={'md'}>
-              Account Credentials
-            </Text>
-            <Grid w={'100%'}>
-              <Grid.Col span={6}>
-                <TextInput
-                  label="Email Address"
-                  placeholder="Enter Email Address"
-                  required
-                  {...form.getInputProps('email')}
+                  data={[
+                    { label: 'Active', value: 'active' },
+                    { label: 'Inactive', value: 'inactive' },
+                  ]}
                 />
               </Grid.Col>
               <Grid.Col span={6}>
-                <PasswordInput
-                  label="Password"
-                  placeholder="Enter Distributor Password"
-                  required
-                  {...form.getInputProps('password')}
-                />
+                <Flex align={'center'} justify={'space-between'} gap={10}>
+                  <Checkbox
+                    label="Co-Owner"
+                    {...form.getInputProps('coOwner')}
+                  />
+                  {form.values.coOwner && (
+                    <TextInput
+                      label="Equity Stake"
+                      w={'60%'}
+                      placeholder="Enter Percentage"
+                      type="number"
+                      rightSection={<IconPercentage />}
+                      required
+                      {...form.getInputProps('percentage')}
+                    />
+                  )}
+                </Flex>
               </Grid.Col>
+              <Grid.Col span={3}></Grid.Col>
             </Grid>
           </Stack>
         </ContentWrapper>
