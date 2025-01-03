@@ -113,7 +113,7 @@ function CreateRole({ close, opened, edit = false }: Props) {
             </Text>
             <Grid mt="sm">
               {Object.entries(permission.items).map(([key, value]: any) => (
-                <Grid.Col span={6}>
+                <Grid.Col span={6} key={value}>
                   <Checkbox
                     key={value}
                     label={key.charAt(0).toUpperCase() + key.slice(1)}

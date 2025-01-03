@@ -1,9 +1,9 @@
 import Axios from 'axios';
 
-const getAccessToken = () => localStorage.getItem('accessToken');
+const getAccessToken = () => localStorage.getItem('token');
 const getRefreshToken = () => localStorage.getItem('refreshToken');
 const setTokens = (accessToken: string, refreshToken: string) => {
-    localStorage.setItem('accessToken', accessToken);
+    localStorage.setItem('token', accessToken);
     localStorage.setItem('refreshToken', refreshToken);
 };
 
@@ -44,11 +44,11 @@ axios.interceptors.response.use(
                  
                     console.error('Refresh token expired or invalid. Redirecting to login...');
                     localStorage.clear();
-                    window.location.href = '/login'; // Redirect to login page
+                    // window.location.href = '/login'; // Redirect to login page
                 }
             } else {
                 console.error('No refresh token available. Redirecting to login...');
-                window.location.href = '/login'; // Redirect to login page
+                // window.location.href = '/login'; // Redirect to login page
             }
         }
 

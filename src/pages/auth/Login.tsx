@@ -10,24 +10,38 @@ import {
   TextInput,
   Title,
 } from '@mantine/core';
-import { FunctionComponent } from 'react';
+import { FunctionComponent, useState } from 'react';
 import Truck from '../../assets/png/login-truck.png';
 import LoginLogo from '@/assets/svg/login-logo.svg';
 import { useForm } from '@mantine/form';
 import { useMediaQuery } from '@mantine/hooks';
+import { useAuth } from '@/components/AuthProvider';
 
 interface ILoginProps {}
 
 const Login: FunctionComponent<ILoginProps> = () => {
   const matches = useMediaQuery('(max-width: 700px)');
+  const [loading, setLoading] = useState(false);
+  const { handleLogin } = useAuth();
   const form = useForm({
     initialValues: {
-      username: '',
+      email: '',
       password: '',
     },
+    validate: {
+      email: (value) => (/^\S+@\S+$/.test(value) ? null : 'Invalid email'),
+    },
   });
-  const handleSubmit = (values: any) => {
+  const handleSubmit = async (values: any) => {
     console.log(values);
+    setLoading(true);
+    try {
+      await handleLogin({ email: values.email, password: values.password });
+    } catch (error) {
+      console.log('LOGIN ERROR: ', error);
+    } finally {
+      setLoading(false);
+    }
   };
   return (
     <div style={{ height: '100vh' }}>
@@ -122,7 +136,7 @@ const Login: FunctionComponent<ILoginProps> = () => {
                     <TextInput
                       label={'Username'}
                       placeholder="Enter Username"
-                      {...form.getInputProps('username')}
+                      {...form.getInputProps('email')}
                       required
                     />
                     <PasswordInput
@@ -137,7 +151,13 @@ const Login: FunctionComponent<ILoginProps> = () => {
                         Forgot Password
                       </Anchor>
                     </Flex>
-                    <Button mt={'md'} w={'100%'} type="submit">
+                    <Button
+                      loading={loading}
+                      mt={'md'}
+                      w={'100%'}
+                      type="submit"
+                      loaderProps={{ type: 'dots' }}
+                    >
                       Login
                     </Button>
                   </Box>

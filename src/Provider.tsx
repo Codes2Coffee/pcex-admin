@@ -4,6 +4,7 @@ import { createTheme, MantineProvider, MantineTheme } from '@mantine/core';
 import { BrowserRouter } from 'react-router';
 import { Notifications } from '@mantine/notifications';
 import { ModalsProvider } from '@mantine/modals';
+import AuthProvider from './components/AuthProvider';
 
 const queryClient = new QueryClient();
 
@@ -96,10 +97,16 @@ const Provider: FunctionComponent<IProviderProps> = (props) => {
       <QueryClientProvider client={queryClient}>
         <MantineProvider theme={theme}>
           <ModalsProvider>
-            <BrowserRouter>
-              <Notifications position="bottom-right" limit={5} zIndex={21000} />
-              {props.children}
-            </BrowserRouter>
+            <AuthProvider>
+              <BrowserRouter>
+                <Notifications
+                  position="bottom-right"
+                  limit={5}
+                  zIndex={21000}
+                />
+                {props.children}
+              </BrowserRouter>
+            </AuthProvider>
           </ModalsProvider>
         </MantineProvider>
       </QueryClientProvider>
