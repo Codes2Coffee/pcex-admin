@@ -17,9 +17,9 @@ import { useForm } from '@mantine/form';
 import { useMediaQuery } from '@mantine/hooks';
 import { useAuth } from '@/components/AuthProvider';
 
-interface ILoginProps {}
+// interface ILoginProps {}
 
-const Login: FunctionComponent<ILoginProps> = () => {
+const Login: FunctionComponent = () => {
   const matches = useMediaQuery('(max-width: 700px)');
   const [loading, setLoading] = useState(false);
   const { handleLogin } = useAuth();

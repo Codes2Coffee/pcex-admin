@@ -1,6 +1,6 @@
 import { showNotification } from '@mantine/notifications';
 import { IconCheck, IconX, Icon as IconType } from '@tabler/icons-react';
-import { DefaultMantineColor, Box } from '@mantine/core';
+import { DefaultMantineColor } from '@mantine/core';
 
 export const defaultNotification = (
   message: string,

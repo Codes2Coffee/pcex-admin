@@ -57,7 +57,7 @@ function Header({ setOpened }: HeaderProps) {
             <Avatar size={42}>SJ</Avatar>
             <Stack gap={5}>
               <Text fs={'20'} fw={'500'}>
-                SJ Lozano
+                Juan Dela Cruz
               </Text>
               <Badge size="xs" variant="dot" color="green">
                 Super Admin

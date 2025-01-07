@@ -1,11 +1,11 @@
 import {
   Box,
+  Image,
   NavLink,
   ScrollArea,
   Space,
   Stack,
   Text,
-  Title,
 } from '@mantine/core';
 import {
   IconAdjustmentsDollar,
@@ -20,6 +20,7 @@ import {
 import { useDashboardStore } from '../../store/useDashboardStore';
 import { useNavigate } from 'react-router';
 import { useAuth } from '../AuthProvider';
+import PCEXLOGO from '@/assets/dashboard-logo.svg';
 
 type NavItem = {
   id: string;
@@ -191,7 +192,9 @@ function Sidenav() {
   return (
     <ScrollArea h={'100%'} scrollbarSize={4}>
       <Stack pb={40} pt={60} gap={0}>
-        <Title order={1}>PCEX</Title>
+      <Box px={50}>
+          <Image src={PCEXLOGO}  />
+        </Box>
         <Box bg={'#F7FAFE'} py={24} px={32} mt={40}>
           <Text fs={'20'} fw={'400'}>
             SUPER ADMIN

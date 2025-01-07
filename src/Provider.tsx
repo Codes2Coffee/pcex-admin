@@ -12,7 +12,7 @@ interface IProviderProps {
   children: ReactNode;
 }
 const theme = createTheme({
-  primaryColor: 'orange',
+  primaryColor: 'red',
   fontFamily: 'DM Sans',
   colors: {
     defaultBlue: [
