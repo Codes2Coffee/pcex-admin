@@ -20,7 +20,7 @@ import {
 import { useDashboardStore } from '../../store/useDashboardStore';
 import { useNavigate } from 'react-router';
 import { useAuth } from '../AuthProvider';
-import PCEXLOGO from '@/assets/dashboard-logo.svg';
+import PCEXLOGO from '../../assets/svg/dashboard-logo.svg';
 
 type NavItem = {
   id: string;
