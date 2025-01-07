@@ -1,14 +1,13 @@
 import {
   Anchor,
   Box,
-  Button,
   Flex,
   Image,
   Paper,
   PasswordInput,
   Stack,
+  Text,
   TextInput,
-  Title,
 } from '@mantine/core';
 import { FunctionComponent, useState } from 'react';
 import Truck from '../../assets/png/login-truck.png';
@@ -16,6 +15,7 @@ import LoginLogo from '@/assets/svg/login-logo.svg';
 import { useForm } from '@mantine/form';
 import { useMediaQuery } from '@mantine/hooks';
 import { useAuth } from '@/components/AuthProvider';
+import BlueButton from '@/components/BlueButton';
 
 // interface ILoginProps {}
 
@@ -89,24 +89,24 @@ const Login: FunctionComponent = () => {
             p={0}
             style={{ overflow: 'hidden' }}
           >
-            <Flex h={matches ? '100%' : 'auto'}>
+            <Flex h={'100%'}>
               {!matches && (
                 <Stack
                   align="center"
                   justify="center"
                   h="100%"
                   py={50}
-                  bg={'#FCF8F5'}
+                  bg={'#2E2E35'}
                   w={'50%'}
                 >
-                  <Title
-                    c={'#05004E'}
-                    order={1}
-                    style={{ fontStyle: 'italic' }}
-                    maw={'40%'}
+                  <Text
+                    c={'#fff'}
+                    style={{ fontStyle: 'italic', fontSize: '60px', lineHeight: '70px', textAlign: 'center' }}
+                    maw={{xl: '40%', lg: '60%', md: '70%', sm: '80%', xs: '90%'}}
+                    fw={600}
                   >
                     PRECISION IN CARGO EXCELLENCE
-                  </Title>
+                  </Text>
                   <Flex w={'100%'} justify={'flex-end'}>
                     <Image
                       src={Truck}
@@ -134,8 +134,8 @@ const Login: FunctionComponent = () => {
                 >
                   <Box w={'100%'}>
                     <TextInput
-                      label={'Username'}
-                      placeholder="Enter Username"
+                      label={'Email'}
+                      placeholder="Enter Email Address"
                       {...form.getInputProps('email')}
                       required
                     />
@@ -147,19 +147,19 @@ const Login: FunctionComponent = () => {
                       mt={'sm'}
                     />
                     <Flex mt={'sm'} justify={'flex-end'} w={'100%'}>
-                      <Anchor size="sm" href="#" underline="hover">
+                      <Anchor size="sm" href="#" underline="hover" c={'phBlue.9'}>
                         Forgot Password
                       </Anchor>
                     </Flex>
-                    <Button
+                    <BlueButton
                       loading={loading}
                       mt={'md'}
                       w={'100%'}
-                      type="submit"
+                      type={'submit'}
                       loaderProps={{ type: 'dots' }}
                     >
                       Login
-                    </Button>
+                    </BlueButton>
                   </Box>
                 </form>
               </Stack>
