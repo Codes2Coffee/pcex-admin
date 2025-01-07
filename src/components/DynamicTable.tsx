@@ -21,11 +21,15 @@ import {
   IconSortAscending,
   IconFileExport,
   IconPlus,
+  Icon,
+  IconProps,
 } from '@tabler/icons-react';
+import BlueButton from './BlueButton';
 
 interface TabConfig {
   label: string;
   data: any;
+  tabIcon?: React.ForwardRefExoticComponent<IconProps & React.RefAttributes<Icon>>,
   loading: boolean;
   columns: string[];
   onSearch?: (value: string) => void;
@@ -71,15 +75,16 @@ const DynamicTable: React.FC<DynamicTableProps> = ({ tabsConfig }) => {
         {tabsConfig.length > 1 && (
           <Flex gap={10}>
             {tabsConfig.map((tab, index) => (
-              <Button
+              <BlueButton
                 style={{ outline: 0 }}
-                color={activeTab === index ? 'blue' : 'gray'}
+                color={activeTab === index ? 'phBlue.9' : 'gray'}
                 variant={activeTab === index ? 'filled' : 'light'}
                 key={index}
                 onClick={() => setActiveTab(index)}
+                leftSection={tab.tabIcon ? <tab.tabIcon/>: null}
               >
                 {tab.label}
-              </Button>
+              </BlueButton>
             ))}
           </Flex>
         )}
@@ -162,13 +167,12 @@ const DynamicTable: React.FC<DynamicTableProps> = ({ tabsConfig }) => {
               </Button>
             )}
             {activeTabConfig.onAddNew && (
-              <Button
-                color="blue"
+              <BlueButton 
                 leftSection={<IconPlus />}
                 onClick={activeTabConfig.onAddNew}
               >
                 Create
-              </Button>
+              </BlueButton>
             )}
           </Group>
         </Group>

@@ -45,18 +45,18 @@ function Header({ setOpened }: HeaderProps) {
         </Flex>
 
         <Flex gap={16} align={'center'}>
-          <ActionIcon variant="outline" color="#05004E" size={42}>
+          <ActionIcon variant="outline" color="phBlue.9" size={42}>
             <Indicator color="yellow">
-              <IconBellFilled color="#05004E" />
+              <IconBellFilled />
             </Indicator>
           </ActionIcon>
-          <ActionIcon variant="outline" size={42} color="#05004E">
-            <IconSettingsFilled color="#05004E" />
+          <ActionIcon variant="outline" size={42} color="phBlue.9">
+            <IconSettingsFilled  />
           </ActionIcon>
           <Flex gap={20} align={'center'}>
             <Avatar size={42}>SJ</Avatar>
             <Stack gap={5}>
-              <Text fs={'20'} fw={'500'}>
+              <Text fs={'20'} fw={'500'} c={'phBlue.9'}>
                 Juan Dela Cruz
               </Text>
               <Badge size="xs" variant="dot" color="green">

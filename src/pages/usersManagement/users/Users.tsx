@@ -4,6 +4,8 @@ import {
   IconDotsVertical,
   IconPencil,
   IconTrash,
+  IconUsersGroup,
+  IconUserShield,
 } from '@tabler/icons-react';
 import { useState } from 'react';
 import DynamicTable from '../../../components/DynamicTable';
@@ -116,6 +118,7 @@ function Users() {
   const tabConfig = [
     {
       label: 'Users',
+      tabIcon: IconUsersGroup,
       data: {
         docs: [],
         totalDocs: 0,
@@ -154,6 +157,7 @@ function Users() {
     },
     {
       label: 'Roles',
+      tabIcon: IconUserShield,
       data: {
         docs: [],
         totalDocs: 0,

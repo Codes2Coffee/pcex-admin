@@ -27,6 +27,18 @@ const theme = createTheme({
       '#261F44',
       '#05004E', // Darkest
     ],
+    phBlue: [
+      '#E6E5F3', // Lightest
+      '#D4D3EF',
+      '#B1B8E6',
+      '#8F9CDD',
+      '#6C81D4', // Main lighter shade
+      '#4A65CB',
+      '#374DB5',
+      '#26379F',
+      '#152189',
+      '#0432FF', // Darkest
+    ],
   },
 
   components: {
