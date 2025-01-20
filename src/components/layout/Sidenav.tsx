@@ -21,6 +21,7 @@ import { useDashboardStore } from '../../store/useDashboardStore';
 import { useNavigate } from 'react-router';
 import { useAuth } from '../AuthProvider';
 import PCEXLOGO from '../../assets/svg/dashboard-logo.svg';
+import { useGet } from '@/hooks/react-query/react-query';
 
 type NavItem = {
   id: string;
@@ -89,6 +90,9 @@ function Sidenav() {
   const { selected, setSelected } = useDashboardStore();
   const navigate = useNavigate();
   const { handleLogout } = useAuth();
+  const { data: userData } = useGet('/admin/user/profile', [
+    'getCurrentProfile',
+  ]);
   const handleLinkClick = (id: string, href?: string) => {
     setSelected(id);
     if (href) {
@@ -198,7 +202,7 @@ function Sidenav() {
         </Box>
         <Box bg={'#F7FAFE'} py={24} px={32} mt={40}>
           <Text fs={'20'} fw={'400'}>
-            SUPER ADMIN
+            {userData?.super_user ? 'SUPER ADMIN' : 'ADMIN'}
           </Text>
         </Box>
         <Space h={40} />

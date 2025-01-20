@@ -182,7 +182,7 @@ function CreateRole({ close, opened, editId, refetch }: Props) {
 
           <Divider mt={'md'} />
           <Group grow gap={10} mt={'lg'}>
-            <Button variant="outline" color="defaultBlue.9">
+            <Button variant="outline" color="defaultBlue.9" onClick={close}>
               Cancel
             </Button>
             <Button

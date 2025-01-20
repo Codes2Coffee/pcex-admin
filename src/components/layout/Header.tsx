@@ -66,7 +66,7 @@ function Header({ setOpened }: HeaderProps) {
             </Avatar>
             <Stack gap={5}>
               <Text fs={'20'} fw={'500'} c={'phBlue.9'}>
-                {userData?.firstname ?? ''} {userData?.middlename ?? ''}
+                {userData?.firstname ?? ''} {userData?.middlename ?? ''}{' '}
                 {userData?.lastname ?? ''}
               </Text>
               <Badge size="xs" variant="dot" color="green">
