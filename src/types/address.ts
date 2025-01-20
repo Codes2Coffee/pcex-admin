@@ -1,30 +1,40 @@
 export interface Region {
+    _id: string;
     id: number;
     psgc_code: string;
-    region_code: string;
     region_name: string;
+    region_code: string;
+    main_id: string;
   }
   
   export interface Province {
-    region_code: number;
+    _id: string;
     psgc_code: string;
-    province_code: string;
     province_name: string;
+    province_code: string;
+    region_code: string;
+    main_id: string;
+    main_region_id: string;
   }
   
   export interface City {
-    region_desc: string;
-    province_code: number;
-    psgc_code: string;
-    city_code: string;
+    _id: string;
     city_name: string;
+    city_code: string;
+    province_code: string;
+    region_desc: string;
+    main_id: string;
+    main_province_id: string;
+    main_region_id: string;
   }
   
   export interface Brgy {
-    region_code: string;
-    province_code: number;
-    psgc_code: string;
-    brgy_code: string;
-    brgy_name: string;
+    _id: string;
+    main_id: string;
+    barangay_name: string;
+    barangay_code: string;
+    main_city_id: string;
+    main_province_id: string;
+    main_region_id: string;
   }
   

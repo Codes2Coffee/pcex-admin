@@ -25,11 +25,14 @@ import {
   IconProps,
 } from '@tabler/icons-react';
 import BlueButton from './BlueButton';
+import { useDebounce } from '@/hooks/useDebounce';
 
 interface TabConfig {
   label: string;
   data: any;
-  tabIcon?: React.ForwardRefExoticComponent<IconProps & React.RefAttributes<Icon>>,
+  tabIcon?: React.ForwardRefExoticComponent<
+    IconProps & React.RefAttributes<Icon>
+  >;
   loading: boolean;
   columns: string[];
   onSearch?: (value: string) => void;
@@ -49,25 +52,30 @@ interface DynamicTableProps {
 
 const DynamicTable: React.FC<DynamicTableProps> = ({ tabsConfig }) => {
   const [activeTab, setActiveTab] = useState(0);
-  const [currentPage, setCurrentPage] = useState(1);
+  // const [currentPage, setCurrentPage] = useState(1);
   const [searchTerm, setSearchTerm] = useState('');
 
   useEffect(() => {
-    setCurrentPage(1);
+    activeTabConfig.setParams((prev: any) => ({ ...prev, page: 1 }));
     setSearchTerm('');
+    if (activeTabConfig.onSearch) {
+      activeTabConfig.onSearch('');
+    }
   }, [activeTab]);
 
   const activeTabConfig = tabsConfig[activeTab];
-
   const handleSearch = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const value = event.currentTarget.value;
-    setSearchTerm(value);
-    if (activeTabConfig.onSearch) {
-      activeTabConfig.onSearch(value);
-    }
+    setSearchTerm(event.currentTarget.value); // Update search term immediately
   };
 
-  // const { colorScheme } = useMantineColorScheme();
+  const debouncedSearchTerm = useDebounce(searchTerm, 1000);
+
+  useEffect(() => {
+    // Always trigger API call, including when the search term is empty
+    if (activeTabConfig.onSearch) {
+      activeTabConfig.onSearch(debouncedSearchTerm);
+    }
+  }, [debouncedSearchTerm]);
 
   return (
     <Paper>
@@ -81,7 +89,7 @@ const DynamicTable: React.FC<DynamicTableProps> = ({ tabsConfig }) => {
                 variant={activeTab === index ? 'filled' : 'light'}
                 key={index}
                 onClick={() => setActiveTab(index)}
-                leftSection={tab.tabIcon ? <tab.tabIcon/>: null}
+                leftSection={tab.tabIcon ? <tab.tabIcon /> : null}
               >
                 {tab.label}
               </BlueButton>
@@ -167,7 +175,7 @@ const DynamicTable: React.FC<DynamicTableProps> = ({ tabsConfig }) => {
               </Button>
             )}
             {activeTabConfig.onAddNew && (
-              <BlueButton 
+              <BlueButton
                 leftSection={<IconPlus />}
                 onClick={activeTabConfig.onAddNew}
               >
@@ -177,7 +185,7 @@ const DynamicTable: React.FC<DynamicTableProps> = ({ tabsConfig }) => {
           </Group>
         </Group>
       </Stack>
-      {activeTabConfig?.data?.docs?.length === 0 ? (
+      {activeTabConfig?.data?.docs?.length === 0 && !activeTabConfig.loading ? (
         // <EmptyState
         //   mt={40}
         //   message={
@@ -225,8 +233,10 @@ const DynamicTable: React.FC<DynamicTableProps> = ({ tabsConfig }) => {
               size="xs"
               value={activeTabConfig?.params?.limit?.toString()}
               onChange={(e) => {
-                console.log(e);
-                // props.refetch();
+                activeTabConfig?.setParams({
+                  ...activeTabConfig?.params,
+                  limit: e.target.value,
+                });
               }}
             />
             <Group align="center">
@@ -240,10 +250,15 @@ const DynamicTable: React.FC<DynamicTableProps> = ({ tabsConfig }) => {
               </Text>
               <Pagination
                 total={activeTabConfig?.data?.totalPages || 1}
-                value={currentPage}
+                value={activeTabConfig.params.page || 1}
                 defaultValue={1}
                 siblings={1}
-                onChange={setCurrentPage}
+                onChange={(val) =>
+                  activeTabConfig.setParams((params: any) => ({
+                    ...params,
+                    page: val,
+                  }))
+                }
               />
             </Group>
           </Group>

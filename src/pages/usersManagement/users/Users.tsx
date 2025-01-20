@@ -1,4 +1,4 @@
-import { ActionIcon, Flex, Menu, Table } from '@mantine/core';
+import { ActionIcon, Badge, Menu, Table } from '@mantine/core';
 import {
   IconCircleOff,
   IconDotsVertical,
@@ -14,30 +14,90 @@ import { useNavigate } from 'react-router';
 import { useDisclosure } from '@mantine/hooks';
 import CreateRole from './CreateRole';
 import ContentWrapper from '@/components/ContentWrapper';
+import { useDelete, useGet } from '@/hooks/react-query/react-query';
+import { formatIsoDate } from '@/utils/formatters';
+import { DynamicModal } from '@/components/DynamicModal';
+import { errorNotification, successNotification } from '@/helpers/notification';
 
 function Users() {
   useDashboardSelector('users');
   const navigate = useNavigate();
   const [opened, { open, close }] = useDisclosure(false);
+  const [deleteOpened, { open: deleteOpen, close: deleteClose }] =
+    useDisclosure(false);
+  const [roleEditID, setRoleEditID] = useState('');
+  const [roleDeleteID, setRoleDeleteID] = useState('');
+  const [userDeleteID, setUserDeleteID] = useState('');
+  const [deleteType, setDeleteType] = useState('');
+  //
   const [userParams, setUserParams] = useState({
     search: '',
     limit: '',
-    page: '',
+    page: 1,
   });
   const [roleParams, setRoleParams] = useState({
     search: '',
     limit: '',
-    page: '',
+    page: 1,
   });
   //
-  const roleRows = []?.map((_, index) => (
+  const {
+    data: roleData,
+    isLoading: roleLoading,
+    refetch,
+  } = useGet('/admin/role', ['getAdminRoles'], roleParams);
+  const {
+    data: usersData,
+    isLoading: usersLoading,
+    refetch: userRefetch,
+  } = useGet('/admin/user', ['getAdminUsers'], userParams);
+
+  console.log('users: ', usersData);
+
+  const { mutate, isPending } = useDelete(`/admin/role/${roleDeleteID}`);
+  const { mutate: deleteUser, isPending: userDeletePending } = useDelete(
+    `/admin/user/${userDeleteID}`,
+  );
+
+  //
+  const handleDeleteRole = (type: string) => {
+    if (type === 'role') {
+      mutate(
+        {},
+        {
+          onSuccess: () => {
+            successNotification('Successfully Deleted role.');
+            refetch();
+            deleteClose();
+          },
+          onError: () => {
+            errorNotification('Something went wrong while deleting role.');
+            deleteClose();
+          },
+        },
+      );
+    } else {
+      deleteUser(
+        {},
+        {
+          onSuccess: () => {
+            successNotification('Successfully Deleted user.');
+            userRefetch();
+            deleteClose();
+          },
+        },
+      );
+    }
+  };
+  //
+  const roleRows = roleData?.docs?.map((role: any, index: number) => (
     <Table.Tr key={index}>
-      <Table.Td></Table.Td>
-      <Table.Td></Table.Td>
+      <Table.Td>{role?.name ?? ''}</Table.Td>
+      <Table.Td>{formatIsoDate(role?.created_at)}</Table.Td>
       <Table.Td>
         <Menu>
           <Menu.Target>
-            <ActionIcon variant="subtle">
+            <ActionIcon variant="subtle" color="dark">
               <IconDotsVertical />
             </ActionIcon>
           </Menu.Target>
@@ -46,7 +106,8 @@ function Users() {
             <Menu.Item
               leftSection={<IconPencil size={14} />}
               onClick={() => {
-                navigate('edit');
+                setRoleEditID(role?._id);
+                open();
               }}
             >
               Edit
@@ -55,7 +116,11 @@ function Users() {
             <Menu.Item
               color="red"
               leftSection={<IconTrash size={14} />}
-              onClick={() => {}}
+              onClick={() => {
+                setRoleDeleteID(role?._id);
+                setDeleteType('role');
+                deleteOpen();
+              }}
             >
               Delete
             </Menu.Item>
@@ -65,19 +130,20 @@ function Users() {
     </Table.Tr>
   ));
 
-  const userRows = []?.map((_, index) => (
+  const userRows = usersData?.docs?.map((user: any, index: number) => (
     <Table.Tr key={index}>
-      <Table.Td></Table.Td>
-      <Table.Td></Table.Td>
-      <Table.Td></Table.Td>
+      <Table.Td>{user?.name ?? ''}</Table.Td>
+      <Table.Td>{user?.role_name}</Table.Td>
       <Table.Td>
-        <Flex align={'center'} gap={10}></Flex>
+        <Badge color={user?.active ? 'green' : 'red'}>
+          {user?.active ? 'Active' : 'Disabled'}
+        </Badge>
       </Table.Td>
-      <Table.Td></Table.Td>
+      <Table.Td>{formatIsoDate(user?.created_at)}</Table.Td>
       <Table.Td>
         <Menu>
           <Menu.Target>
-            <ActionIcon variant="subtle">
+            <ActionIcon variant="subtle" color="dark">
               <IconDotsVertical />
             </ActionIcon>
           </Menu.Target>
@@ -85,7 +151,9 @@ function Users() {
             <Menu.Label>Actions</Menu.Label>
             <Menu.Item
               leftSection={<IconPencil size={14} />}
-              onClick={() => {}}
+              onClick={() => {
+                navigate(`edit?id=${user?._id}`);
+              }}
             >
               Edit
             </Menu.Item>
@@ -105,7 +173,11 @@ function Users() {
             <Menu.Item
               color="red"
               leftSection={<IconTrash size={14} />}
-              onClick={() => {}}
+              onClick={() => {
+                setDeleteType('user');
+                setUserDeleteID(user?._id);
+                deleteOpen();
+              }}
             >
               Delete
             </Menu.Item>
@@ -120,23 +192,17 @@ function Users() {
       label: 'Users',
       tabIcon: IconUsersGroup,
       data: {
-        docs: [],
-        totalDocs: 0,
-        pagingCounter: 0,
-        totalPages: 1,
-        page: 1,
+        docs: usersData?.docs || [],
+        totalDocs: usersData?.totalDocs,
+        pagingCounter: usersData?.pagingCounter,
+        totalPages: usersData?.totalPages,
+        page: usersData?.page || 1,
       },
-      loading: false,
-      columns: [
-        'Username',
-        'Fullname',
-        'Role',
-        'Status',
-        'Date Created',
-        'Action',
-      ],
+      loading: usersLoading,
+      columns: ['Name', 'Role', 'Status', 'Date Created', 'Action'],
       onSearch: (value: any) => {
         console.log('Search:', value);
+        setUserParams((prev) => ({ ...prev, search: value }));
       },
       onSort: (value: any) => {
         console.log('Sort:', value);
@@ -159,13 +225,13 @@ function Users() {
       label: 'Roles',
       tabIcon: IconUserShield,
       data: {
-        docs: [],
-        totalDocs: 0,
-        pagingCounter: 0,
-        totalPages: 1,
-        page: 1,
+        docs: roleData?.docs || [],
+        totalDocs: roleData?.totalDocs,
+        pagingCounter: roleData?.pagingCounter,
+        totalPages: roleData?.totalPages,
+        page: roleData?.page || 1,
       },
-      loading: false,
+      loading: roleLoading,
       columns: ['Role Name', 'Date Created', 'Action'],
       onSearch: (value: any) => {
         console.log('Search:', value);
@@ -191,7 +257,31 @@ function Users() {
       <ContentWrapper>
         <DynamicTable tabsConfig={tabConfig} />
       </ContentWrapper>
-      <CreateRole close={close} opened={opened} />
+      {opened && (
+        <CreateRole
+          refetch={refetch}
+          close={close}
+          opened={opened}
+          editId={roleEditID}
+        />
+      )}
+      {deleteOpened && (
+        <DynamicModal
+          onClose={() => {
+            setRoleDeleteID('');
+            setUserDeleteID('');
+            deleteClose();
+            setDeleteType('');
+          }}
+          opened={deleteOpened}
+          title={`Are you sure you want to delete this ${deleteType}?`}
+          type="warning"
+          description="This cannot be undone."
+          onCancel={deleteClose}
+          onProceed={() => handleDeleteRole(deleteType)}
+          proceedLoading={isPending || userDeletePending}
+        />
+      )}
     </>
   );
 }

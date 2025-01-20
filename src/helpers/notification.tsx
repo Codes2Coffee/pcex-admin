@@ -1,12 +1,13 @@
 import { showNotification } from '@mantine/notifications';
-import { IconCheck, IconX, Icon as IconType } from '@tabler/icons-react';
+import { IconCheck, IconX } from '@tabler/icons-react';
 import { DefaultMantineColor } from '@mantine/core';
+import { ReactNode } from 'react';
 
 export const defaultNotification = (
   message: string,
   color: DefaultMantineColor,
   status: string,
-  Icon: IconType
+  Icon: ReactNode,
 ) =>
   showNotification({
     withBorder: true,
@@ -14,11 +15,11 @@ export const defaultNotification = (
     color: color,
     message: status,
     title: message,
-    icon: typeof Icon,
+    icon: Icon, // Invoke the icon component with props
   });
 
 export const errorNotification = (message: string) =>
-  defaultNotification(message, 'red', 'Error', IconX);
+  defaultNotification(message, 'red', 'Error', <IconX />);
 
 export const successNotification = (message: string) =>
-  defaultNotification(message, 'green', 'Success', IconCheck);
+  defaultNotification(message, 'green', 'Success', <IconCheck />);

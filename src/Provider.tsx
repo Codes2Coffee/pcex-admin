@@ -100,6 +100,13 @@ const theme = createTheme({
         },
       }),
     },
+    Table: {
+      styles: () => ({
+        td: {
+          textAlign: 'left',
+        },
+      }),
+    },
   },
 });
 

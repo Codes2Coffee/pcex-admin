@@ -5,6 +5,8 @@ import Distributors from './pages/usersManagement/distributors/Distributors';
 import CreateDistributor from './pages/usersManagement/distributors/Create';
 import CreateUser from './pages/usersManagement/users/Create';
 import Deliveries from './pages/deliveryManagement/Deliveries';
+import HubUsers from './pages/usersManagement/hubUsers/HubUsers';
+import CreateHubUser from './pages/usersManagement/hubUsers/Create';
 
 function AppRoutes() {
   return (
@@ -19,6 +21,11 @@ function AppRoutes() {
         <Route index element={<Distributors />} />
         <Route path="create" element={<CreateDistributor />} />
         <Route path="edit" element={<CreateDistributor />} />
+      </Route>
+      <Route path="hub-users" element={<Outlet />}>
+        <Route index element={<HubUsers />} />
+        <Route path="create" element={<CreateHubUser />} />
+        <Route path="edit" element={<CreateHubUser />} />
       </Route>
       <Route path="deliveries" element={<Outlet />}>
         <Route index element={<Deliveries />} />

@@ -1,0 +1,168 @@
+import ContentWrapper from '@/components/ContentWrapper';
+import { DynamicModal } from '@/components/DynamicModal';
+import DynamicTable from '@/components/DynamicTable';
+import { errorNotification, successNotification } from '@/helpers/notification';
+import { useDelete, useGet } from '@/hooks/react-query/react-query';
+import { formatIsoDate } from '@/utils/formatters';
+import { ActionIcon, Menu, Table } from '@mantine/core';
+import { useDisclosure } from '@mantine/hooks';
+import {
+  IconCircleOff,
+  IconDotsVertical,
+  IconPencil,
+  IconTrash,
+} from '@tabler/icons-react';
+import { useState } from 'react';
+import { useNavigate } from 'react-router';
+
+function HubUsers() {
+  const navigate = useNavigate();
+  const [deleteOpened, { open: deleteOpen, close: deleteClose }] =
+    useDisclosure(false);
+  const [deleteId, setDeleteId] = useState('');
+  const [params, setParams] = useState({
+    search: '',
+    limit: '',
+    page: '',
+  });
+  const { data, isLoading, refetch } = useGet(
+    '/admin/hub-user',
+    ['getHubUsers'],
+    params,
+  );
+  const { mutate: mutateDelete, isPending: deletePending } = useDelete(
+    `/admin/hub-user/${deleteId}`,
+  );
+  console.log('hubusers: ', data);
+
+  const rows = data?.docs?.map((user: any, index: number) => (
+    <Table.Tr key={index}>
+      <Table.Td>{user?.name ?? 'N/A'}</Table.Td>
+
+      <Table.Td>{user?.email ?? 'N/A'}</Table.Td>
+      <Table.Td>{user?.hub_name ?? 'N/A'}</Table.Td>
+      <Table.Td>
+        {user.last_log_in ? formatIsoDate(user?.last_log_in) : 'N/A'}
+      </Table.Td>
+
+      <Table.Td>
+        <Menu>
+          <Menu.Target>
+            <ActionIcon variant="subtle">
+              <IconDotsVertical />
+            </ActionIcon>
+          </Menu.Target>
+          <Menu.Dropdown>
+            <Menu.Label>Actions</Menu.Label>
+            <Menu.Item
+              leftSection={<IconPencil size={14} />}
+              onClick={() => {
+                navigate(`edit?id=${user?._id}`);
+              }}
+            >
+              Edit
+            </Menu.Item>
+            <Menu.Label>Danger zone</Menu.Label>
+            <Menu.Item
+              color={'orange'}
+              leftSection={
+                // user.canLogin ? (
+                <IconCircleOff size={14} />
+                // ) : (
+                //   <IconCheck size={14} />
+                // )
+              }
+            >
+              {'Disable'}
+            </Menu.Item>
+            <Menu.Item
+              color="red"
+              leftSection={<IconTrash size={14} />}
+              onClick={() => {
+                setDeleteId(user?._id);
+                deleteOpen();
+              }}
+            >
+              Delete
+            </Menu.Item>
+          </Menu.Dropdown>
+        </Menu>
+      </Table.Td>
+    </Table.Tr>
+  ));
+
+  const tabConfig = [
+    {
+      label: 'Users',
+      data: {
+        docs: data?.docs || [],
+        totalDocs: data?.totalDocs,
+        pagingCounter: data?.pagingCounter,
+        totalPages: data?.totalPages,
+        page: data?.page,
+      },
+      loading: isLoading,
+      columns: ['Name', 'Email', 'Hub', 'Last Log in', 'Action'],
+      onSearch: (value: any) => {
+        console.log('Search:', value);
+        setParams((prev) => ({ ...prev, search: value }));
+      },
+      onSort: (value: any) => {
+        console.log('Sort:', value);
+      },
+      onFilter: (value: any) => {
+        console.log('Filter:', value);
+      },
+      onExport: () => {
+        console.log('Export');
+      },
+      onAddNew: () => {
+        navigate('create');
+      },
+      emptyMessage: 'No Data to display.',
+      setParams: setParams,
+      params: params,
+      rows: rows,
+    },
+  ];
+  return (
+    <>
+      <ContentWrapper>
+        <DynamicTable tabsConfig={tabConfig} />
+      </ContentWrapper>
+      {deleteOpened && (
+        <DynamicModal
+          onClose={() => {
+            setDeleteId('');
+            deleteClose();
+          }}
+          opened={deleteOpened}
+          title={`Are you sure you want to delete this hub user?`}
+          type="warning"
+          description="This cannot be undone."
+          onCancel={deleteClose}
+          onProceed={() => {
+            mutateDelete(
+              {},
+              {
+                onSuccess: () => {
+                  successNotification('Successfully deleted hub user.');
+                  refetch();
+                  deleteClose();
+                },
+                onError: () => {
+                  errorNotification(
+                    'Something went wrong while deleting hub user.',
+                  );
+                },
+              },
+            );
+          }}
+          proceedLoading={deletePending}
+        />
+      )}
+    </>
+  );
+}
+
+export default HubUsers;
