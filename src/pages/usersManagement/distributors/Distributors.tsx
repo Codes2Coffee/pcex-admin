@@ -48,7 +48,7 @@ function Distributors() {
       <Table.Td>
         <Menu>
           <Menu.Target>
-            <ActionIcon variant="subtle">
+            <ActionIcon variant="subtle" color="dark">
               <IconDotsVertical />
             </ActionIcon>
           </Menu.Target>
