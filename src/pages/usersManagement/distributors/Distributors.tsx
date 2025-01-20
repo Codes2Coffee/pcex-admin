@@ -1,4 +1,4 @@
-import { ActionIcon, Menu, Table } from '@mantine/core';
+import { ActionIcon, Badge, Menu, Table } from '@mantine/core';
 import DynamicTable from '../../../components/DynamicTable';
 import {
   IconCircleOff,
@@ -9,22 +9,42 @@ import {
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import ContentWrapper from '../../../components/ContentWrapper';
+import { useDelete, useGet } from '@/hooks/react-query/react-query';
+import { formatIsoDate } from '@/utils/formatters';
+import { useDisclosure } from '@mantine/hooks';
+import { DynamicModal } from '@/components/DynamicModal';
+import { errorNotification, successNotification } from '@/helpers/notification';
 
 function Distributors() {
   const navigate = useNavigate();
+  const [opened, { open, close }] = useDisclosure(false);
+  const [deleteId, setDeleteId] = useState('');
   const [params, setParams] = useState({
     search: '',
     limit: '',
     page: '',
   });
+  const {
+    data: hubs,
+    isLoading,
+    refetch,
+  } = useGet('/admin/hub', ['getHubs'], params);
+  const { mutate, isPending } = useDelete(`/admin/hub/${deleteId}`);
   //
-  const rows = []?.map((_, index) => (
+  const rows = hubs?.docs?.map((hub: any, index: number) => (
     <Table.Tr key={index}>
-      <Table.Td></Table.Td>
-      <Table.Td></Table.Td>
-      <Table.Td></Table.Td>
-      <Table.Td></Table.Td>
-      <Table.Td></Table.Td>
+      <Table.Td>{hub?.name}</Table.Td>
+      <Table.Td>
+        <Badge color={hub?.active ? 'green' : 'red'}>
+          {hub?.active ? 'Active' : 'Disabled'}
+        </Badge>
+      </Table.Td>
+      <Table.Td>
+        {hub.last_log_in ? formatIsoDate(hub?.last_log_in) : 'N/A'}
+      </Table.Td>
+      <Table.Td>
+        {hub?.type === 0 ? 'Regional' : hub?.type === 1 ? 'Provincial' : 'City'}
+      </Table.Td>
       <Table.Td>
         <Menu>
           <Menu.Target>
@@ -37,7 +57,7 @@ function Distributors() {
             <Menu.Item
               leftSection={<IconPencil size={14} />}
               onClick={() => {
-                navigate('edit');
+                navigate(`edit?id=${hub?._id}`);
               }}
             >
               Edit
@@ -58,7 +78,10 @@ function Distributors() {
             <Menu.Item
               color="red"
               leftSection={<IconTrash size={14} />}
-              onClick={() => {}}
+              onClick={() => {
+                setDeleteId(hub?._id);
+                open();
+              }}
             >
               Delete
             </Menu.Item>
@@ -72,23 +95,17 @@ function Distributors() {
     {
       label: 'Distributors',
       data: {
-        docs: [],
-        totalDocs: 0,
-        pagingCounter: 0,
-        totalPages: 1,
-        page: 1,
+        docs: hubs?.docs || [],
+        totalDocs: hubs?.totalDocs,
+        pagingCounter: hubs?.pagingCounter,
+        totalPages: hubs?.totalPages,
+        page: hubs?.page,
       },
-      loading: false,
-      columns: [
-        'Name',
-        'Region',
-        'Status',
-        'Last Log in',
-        'Account Type',
-        'Action',
-      ],
+      loading: isLoading,
+      columns: ['Name', 'Status', 'Last Log in', 'Account Type', 'Action'],
       onSearch: (value: any) => {
         console.log('Search:', value);
+        setParams((prev) => ({ ...prev, search: value }));
       },
       onSort: (value: any) => {
         console.log('Sort:', value);
@@ -109,9 +126,45 @@ function Distributors() {
     },
   ];
   return (
-    <ContentWrapper>
-      <DynamicTable tabsConfig={tabConfig} />
-    </ContentWrapper>
+    <>
+      <ContentWrapper>
+        <DynamicTable tabsConfig={tabConfig} />
+      </ContentWrapper>
+      {opened && (
+        <DynamicModal
+          onClose={() => {
+            setDeleteId('');
+            close();
+          }}
+          opened={opened}
+          title={`Are you sure you want to delete this hub?`}
+          type="warning"
+          description="This cannot be undone."
+          onCancel={() => {
+            setDeleteId('');
+            close();
+          }}
+          onProceed={() => {
+            mutate(
+              {},
+              {
+                onSuccess: () => {
+                  successNotification('Successfully deleted hub.');
+                  refetch();
+                  close();
+                },
+                onError: () => {
+                  errorNotification(
+                    'Something went wrong while deleting hub. Please try again.',
+                  );
+                },
+              },
+            );
+          }}
+          proceedLoading={isPending}
+        />
+      )}
+    </>
   );
 }
 

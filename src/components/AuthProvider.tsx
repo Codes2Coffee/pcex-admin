@@ -1,4 +1,3 @@
-import { login, LoginRequest } from '@/api/auth';
 import {
   createContext,
   PropsWithChildren,
@@ -6,13 +5,14 @@ import {
   useEffect,
   useState,
 } from 'react';
-// import { useNavigate } from 'react-router';
+import { login, LoginRequest } from '@/api/auth';
 
 type AuthContextType = {
   authToken?: string | null;
   handleLogin: (data: LoginRequest) => Promise<void>;
   handleLogout: () => Promise<void>;
   currentUser?: string | null;
+  loading: boolean;
 };
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -20,59 +20,56 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 type AuthProviderProps = PropsWithChildren;
 
 export default function AuthProvider({ children }: AuthProviderProps) {
-  //   const navigate = useNavigate();
-  const [authToken, setAuthToken] = useState<string | null>();
-  const [currentUser, setCurrentUser] = useState<string | null>();
+  const [authToken, setAuthToken] = useState<string | null>(null);
+  const [currentUser, setCurrentUser] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const storedUser = localStorage.getItem('currentUser');
     const storedToken = localStorage.getItem('token');
-    console.log('STORAGE: ', storedToken, storedUser);
 
-    // Safely parse stored user
-    if (storedUser) {
-      try {
-        setCurrentUser(JSON.parse(storedUser));
-      } catch (error) {
-        console.error('Error parsing stored user:', error);
-        localStorage.removeItem('currentUser'); // Clear invalid data
-      }
-    }
+    setLoading(true);
 
-    // Safely parse stored token
-    if (storedToken) {
+    setTimeout(() => {
       try {
-        setAuthToken(JSON.parse(storedToken));
+        if (storedUser) {
+          setCurrentUser(storedUser);
+        }
+        if (storedToken) {
+          setAuthToken(JSON.parse(storedToken));
+        }
       } catch (error) {
-        console.error('Error parsing stored token:', error);
-        localStorage.removeItem('token'); // Clear invalid data
+        console.error('Error initializing auth:', error);
+        localStorage.removeItem('currentUser');
+        localStorage.removeItem('token');
+      } finally {
+        setLoading(false);
       }
-    }
+    }, 500); // Simulating delay for localStorage parsing
   }, []);
 
   async function handleLogin(data: LoginRequest) {
     try {
       const response = await login(data);
-      localStorage.setItem('token', response?.data);
+      localStorage.setItem('token', JSON.stringify(response));
       localStorage.setItem('currentUser', data.email);
       setAuthToken(response);
       setCurrentUser(data.email);
     } catch (error) {
-      console.log('Login failed:', error);
+      console.error('Login failed:', error);
     }
   }
-  const handleLogout = async () => {
+
+  async function handleLogout() {
     localStorage.removeItem('token');
     localStorage.removeItem('currentUser');
-    setCurrentUser(undefined);
     setAuthToken(null);
-    // navigate("/login");
-  };
+    setCurrentUser(null);
+  }
 
-  //   const isAuthenticated = !!currentUser;
   return (
     <AuthContext.Provider
-      value={{ authToken, currentUser, handleLogin, handleLogout }}
+      value={{ authToken, currentUser, handleLogin, handleLogout, loading }}
     >
       {children}
     </AuthContext.Provider>
@@ -81,10 +78,8 @@ export default function AuthProvider({ children }: AuthProviderProps) {
 
 export function useAuth() {
   const context = useContext(AuthContext);
-
-  if (context === undefined) {
-    throw new Error('useAuth must be used inside of an auth provider.');
+  if (!context) {
+    throw new Error('useAuth must be used within an AuthProvider.');
   }
-
   return context;
 }

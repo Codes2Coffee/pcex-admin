@@ -53,6 +53,7 @@ const navData: NavItem[] = [
     sublinks: [
       { label: 'Users', href: '/users', id: 'users' },
       { label: 'Distributors', href: '/distributors', id: 'distributors' },
+      { label: 'Hub Users', href: '/hub-users', id: 'hubusers' },
     ],
   },
   {
@@ -192,8 +193,8 @@ function Sidenav() {
   return (
     <ScrollArea h={'100%'} scrollbarSize={4}>
       <Stack pb={40} pt={60} gap={0}>
-      <Box px={50}>
-          <Image src={PCEXLOGO}  />
+        <Box px={50}>
+          <Image src={PCEXLOGO} />
         </Box>
         <Box bg={'#F7FAFE'} py={24} px={32} mt={40}>
           <Text fs={'20'} fw={'400'}>

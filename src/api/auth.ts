@@ -14,7 +14,7 @@ export interface LoginRequest {
   export const login = async (data: LoginRequest): Promise<any> => {
     try {
       const response = await axios.post("/admin/auth/login", data);
-      return response.data;
+      return response;
     } catch (error: any) {
         if(error.code==='invalid-credentials'){
             errorNotification('Invalid Credentials.');

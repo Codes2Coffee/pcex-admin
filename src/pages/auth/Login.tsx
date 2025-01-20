@@ -101,8 +101,19 @@ const Login: FunctionComponent = () => {
                 >
                   <Text
                     c={'#fff'}
-                    style={{ fontStyle: 'italic', fontSize: '60px', lineHeight: '70px', textAlign: 'center' }}
-                    maw={{xl: '40%', lg: '60%', md: '70%', sm: '80%', xs: '90%'}}
+                    style={{
+                      fontStyle: 'italic',
+                      fontSize: '60px',
+                      lineHeight: '70px',
+                      textAlign: 'center',
+                    }}
+                    maw={{
+                      xl: '40%',
+                      lg: '60%',
+                      md: '70%',
+                      sm: '80%',
+                      xs: '90%',
+                    }}
                     fw={600}
                   >
                     PRECISION IN CARGO EXCELLENCE
@@ -125,7 +136,7 @@ const Login: FunctionComponent = () => {
                 w={matches ? '100%' : '50%'}
               >
                 <Image src={LoginLogo} w={300} maw={'90%'} />
-
+                <Text fw={600}>Welcome to PCEX Admin</Text>
                 <form
                   style={{ width: '70%' }}
                   onSubmit={(event) =>
@@ -147,7 +158,12 @@ const Login: FunctionComponent = () => {
                       mt={'sm'}
                     />
                     <Flex mt={'sm'} justify={'flex-end'} w={'100%'}>
-                      <Anchor size="sm" href="#" underline="hover" c={'phBlue.9'}>
+                      <Anchor
+                        size="sm"
+                        href="#"
+                        underline="hover"
+                        c={'phBlue.9'}
+                      >
                         Forgot Password
                       </Anchor>
                     </Flex>
