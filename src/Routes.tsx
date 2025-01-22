@@ -7,12 +7,20 @@ import CreateUser from './pages/usersManagement/users/Create';
 import Deliveries from './pages/deliveryManagement/Deliveries';
 import HubUsers from './pages/usersManagement/hubUsers/HubUsers';
 import CreateHubUser from './pages/usersManagement/hubUsers/Create';
+import RouteGuard from './components/RouteGuard';
 
 function AppRoutes() {
   return (
     <Routes>
       <Route index element={<Dashboard />} />
-      <Route path="users" element={<Outlet />}>
+      <Route
+        path="users"
+        element={
+          <RouteGuard requiredPermission="admin.user.list">
+            <Outlet />
+          </RouteGuard>
+        }
+      >
         <Route index element={<Users />} />
         <Route path="create" element={<CreateUser />} />
         <Route path="edit" element={<CreateUser />} />

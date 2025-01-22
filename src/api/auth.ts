@@ -29,3 +29,18 @@ export interface LoginRequest {
       throw error;
     }
   };
+
+  export const getPermissions = async (): Promise<any> => {
+    try {
+      const response = await axios.get("/admin/permission");
+      return response;
+    } catch (error: any) {
+        
+      if (error?.response?.data) {
+        console.error("Axios error:", error.response?.data);
+      } else {
+        console.error("Unknown error:", error);
+      }
+      throw error;
+    }
+  };

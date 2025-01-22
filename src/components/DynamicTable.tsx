@@ -26,6 +26,8 @@ import {
 } from '@tabler/icons-react';
 import BlueButton from './BlueButton';
 import { useDebounce } from '@/hooks/useDebounce';
+import { useAuth } from './AuthProvider';
+import { hasPermission } from '@/utils/permission';
 
 interface TabConfig {
   label: string;
@@ -44,6 +46,7 @@ interface TabConfig {
   setParams: React.Dispatch<React.SetStateAction<any>>;
   params: any;
   rows: any;
+  requiredPermissions?: string[];
 }
 
 interface DynamicTableProps {
@@ -54,6 +57,7 @@ const DynamicTable: React.FC<DynamicTableProps> = ({ tabsConfig }) => {
   const [activeTab, setActiveTab] = useState(0);
   // const [currentPage, setCurrentPage] = useState(1);
   const [searchTerm, setSearchTerm] = useState('');
+  const { permissions } = useAuth();
 
   useEffect(() => {
     activeTabConfig.setParams((prev: any) => ({ ...prev, page: 1 }));
@@ -82,18 +86,27 @@ const DynamicTable: React.FC<DynamicTableProps> = ({ tabsConfig }) => {
       <Stack>
         {tabsConfig.length > 1 && (
           <Flex gap={10}>
-            {tabsConfig.map((tab, index) => (
-              <BlueButton
-                style={{ outline: 0 }}
-                color={activeTab === index ? 'phBlue.9' : 'gray'}
-                variant={activeTab === index ? 'filled' : 'light'}
-                key={index}
-                onClick={() => setActiveTab(index)}
-                leftSection={tab.tabIcon ? <tab.tabIcon /> : null}
-              >
-                {tab.label}
-              </BlueButton>
-            ))}
+            {tabsConfig
+              .filter((tab) =>
+                tab.requiredPermissions
+                  ? hasPermission({
+                      I: tab.requiredPermissions,
+                      permissions: permissions,
+                    })
+                  : true,
+              )
+              .map((tab, index) => (
+                <BlueButton
+                  style={{ outline: 0 }}
+                  color={activeTab === index ? 'phBlue.9' : 'gray'}
+                  variant={activeTab === index ? 'filled' : 'light'}
+                  key={index}
+                  onClick={() => setActiveTab(index)}
+                  leftSection={tab.tabIcon ? <tab.tabIcon /> : null}
+                >
+                  {tab.label}
+                </BlueButton>
+              ))}
           </Flex>
         )}
         <Group justify="space-between">

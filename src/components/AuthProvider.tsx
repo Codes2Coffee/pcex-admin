@@ -6,12 +6,15 @@ import {
   useState,
 } from 'react';
 import { login, LoginRequest } from '@/api/auth';
+import { axios } from '@/config/axios';
+import { Permissions } from '@/utils/permission';
 
 type AuthContextType = {
   authToken?: string | null;
+  currentUser?: any;
+  permissions?: Permissions;
   handleLogin: (data: LoginRequest) => Promise<void>;
   handleLogout: () => Promise<void>;
-  currentUser?: string | null;
   loading: boolean;
 };
 
@@ -21,55 +24,78 @@ type AuthProviderProps = PropsWithChildren;
 
 export default function AuthProvider({ children }: AuthProviderProps) {
   const [authToken, setAuthToken] = useState<string | null>(null);
-  const [currentUser, setCurrentUser] = useState<string | null>(null);
+  const [currentUser, setCurrentUser] = useState<any | null>(null);
+  const [permissions, setPermissions] = useState<any | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const storedUser = localStorage.getItem('currentUser');
-    const storedToken = localStorage.getItem('token');
+    const initializeAuth = async () => {
+      setLoading(true);
+      const storedToken = localStorage.getItem('token');
 
-    setLoading(true);
+      if (storedToken) {
+        try {
+          const token = JSON.parse(storedToken);
+          setAuthToken(token);
 
-    setTimeout(() => {
-      try {
-        if (storedUser) {
-          setCurrentUser(storedUser);
+          // Fetch user profile and permissions
+          const [userResponse, permissionsResponse] = await Promise.all([
+            axios.get('/admin/user/profile'),
+            axios.get('/admin/permission'),
+          ]);
+
+          setCurrentUser(userResponse);
+          setPermissions(permissionsResponse);
+        } catch (error) {
+          console.error('Error initializing auth:', error);
+          handleLogout();
         }
-        if (storedToken) {
-          setAuthToken(JSON.parse(storedToken));
-        }
-      } catch (error) {
-        console.error('Error initializing auth:', error);
-        localStorage.removeItem('currentUser');
-        localStorage.removeItem('token');
-      } finally {
-        setLoading(false);
       }
-    }, 500); // Simulating delay for localStorage parsing
+      setLoading(false);
+    };
+
+    initializeAuth();
   }, []);
 
   async function handleLogin(data: LoginRequest) {
     try {
       const response = await login(data);
+
+      // Store token in localStorage
       localStorage.setItem('token', JSON.stringify(response));
-      localStorage.setItem('currentUser', data.email);
       setAuthToken(response);
-      setCurrentUser(data.email);
+
+      // Fetch user profile and permissions
+      const [userResponse, permissionsResponse] = await Promise.all([
+        axios.get('/admin/user/profile'),
+        axios.get('/admin/permission'),
+      ]);
+
+      setCurrentUser(userResponse);
+      setPermissions(permissionsResponse);
     } catch (error) {
       console.error('Login failed:', error);
+      throw error;
     }
   }
 
   async function handleLogout() {
     localStorage.removeItem('token');
-    localStorage.removeItem('currentUser');
     setAuthToken(null);
     setCurrentUser(null);
+    setPermissions(null);
   }
 
   return (
     <AuthContext.Provider
-      value={{ authToken, currentUser, handleLogin, handleLogout, loading }}
+      value={{
+        authToken,
+        currentUser,
+        permissions,
+        handleLogin,
+        handleLogout,
+        loading,
+      }}
     >
       {children}
     </AuthContext.Provider>

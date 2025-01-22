@@ -18,6 +18,10 @@ import { useDelete, useGet } from '@/hooks/react-query/react-query';
 import { formatIsoDate } from '@/utils/formatters';
 import { DynamicModal } from '@/components/DynamicModal';
 import { errorNotification, successNotification } from '@/helpers/notification';
+import { PermissionAdminModules } from '@/constants/permissions';
+import { hasPermission } from '@/utils/permission';
+import { useAuth } from '@/components/AuthProvider';
+import Can from '@/components/Can';
 
 function Users() {
   useDashboardSelector('users');
@@ -29,6 +33,7 @@ function Users() {
   const [roleDeleteID, setRoleDeleteID] = useState('');
   const [userDeleteID, setUserDeleteID] = useState('');
   const [deleteType, setDeleteType] = useState('');
+  const { permissions } = useAuth();
   //
   const [userParams, setUserParams] = useState({
     search: '',
@@ -51,8 +56,6 @@ function Users() {
     isLoading: usersLoading,
     refetch: userRefetch,
   } = useGet('/admin/user', ['getAdminUsers'], userParams);
-
-  console.log('users: ', usersData);
 
   const { mutate, isPending } = useDelete(`/admin/role/${roleDeleteID}`);
   const { mutate: deleteUser, isPending: userDeletePending } = useDelete(
@@ -103,27 +106,32 @@ function Users() {
           </Menu.Target>
           <Menu.Dropdown>
             <Menu.Label>Actions</Menu.Label>
-            <Menu.Item
-              leftSection={<IconPencil size={14} />}
-              onClick={() => {
-                setRoleEditID(role?._id);
-                open();
-              }}
-            >
-              Edit
-            </Menu.Item>
-            <Menu.Label>Danger zone</Menu.Label>
-            <Menu.Item
-              color="red"
-              leftSection={<IconTrash size={14} />}
-              onClick={() => {
-                setRoleDeleteID(role?._id);
-                setDeleteType('role');
-                deleteOpen();
-              }}
-            >
-              Delete
-            </Menu.Item>
+            <Can I={PermissionAdminModules.role.UPDATE}>
+              <Menu.Item
+                leftSection={<IconPencil size={14} />}
+                onClick={() => {
+                  setRoleEditID(role?._id);
+                  open();
+                }}
+              >
+                Edit
+              </Menu.Item>
+            </Can>
+
+            <Can I={PermissionAdminModules.role.DELETE}>
+              <Menu.Label>Danger zone</Menu.Label>
+              <Menu.Item
+                color="red"
+                leftSection={<IconTrash size={14} />}
+                onClick={() => {
+                  setRoleDeleteID(role?._id);
+                  setDeleteType('role');
+                  deleteOpen();
+                }}
+              >
+                Delete
+              </Menu.Item>
+            </Can>
           </Menu.Dropdown>
         </Menu>
       </Table.Td>
@@ -148,15 +156,18 @@ function Users() {
             </ActionIcon>
           </Menu.Target>
           <Menu.Dropdown>
-            <Menu.Label>Actions</Menu.Label>
-            <Menu.Item
-              leftSection={<IconPencil size={14} />}
-              onClick={() => {
-                navigate(`edit?id=${user?._id}`);
-              }}
-            >
-              Edit
-            </Menu.Item>
+            <Can I={PermissionAdminModules.user.UPDATE}>
+              <Menu.Label>Actions</Menu.Label>
+              <Menu.Item
+                leftSection={<IconPencil size={14} />}
+                onClick={() => {
+                  navigate(`edit?id=${user?._id}`);
+                }}
+              >
+                Edit
+              </Menu.Item>
+            </Can>
+
             <Menu.Label>Danger zone</Menu.Label>
             <Menu.Item
               color={'orange'}
@@ -170,22 +181,25 @@ function Users() {
             >
               {'Disable'}
             </Menu.Item>
-            <Menu.Item
-              color="red"
-              leftSection={<IconTrash size={14} />}
-              onClick={() => {
-                setDeleteType('user');
-                setUserDeleteID(user?._id);
-                deleteOpen();
-              }}
-            >
-              Delete
-            </Menu.Item>
+            <Can I={PermissionAdminModules.user.DELETE}>
+              <Menu.Item
+                color="red"
+                leftSection={<IconTrash size={14} />}
+                onClick={() => {
+                  setDeleteType('user');
+                  setUserDeleteID(user?._id);
+                  deleteOpen();
+                }}
+              >
+                Delete
+              </Menu.Item>
+            </Can>
           </Menu.Dropdown>
         </Menu>
       </Table.Td>
     </Table.Tr>
   ));
+
   //
   const tabConfig = [
     {
@@ -213,13 +227,19 @@ function Users() {
       onExport: () => {
         console.log('Export');
       },
-      onAddNew: () => {
-        navigate('create');
-      },
+      onAddNew: !hasPermission({
+        I: PermissionAdminModules.user.CREATE,
+        permissions: permissions,
+      })
+        ? undefined
+        : () => {
+            navigate('create');
+          },
       emptyMessage: 'No Users Data to display.',
       setParams: setUserParams,
       params: userParams,
       rows: userRows,
+      requiredPermissions: [PermissionAdminModules.user.LIST],
     },
     {
       label: 'Roles',
@@ -245,11 +265,17 @@ function Users() {
       onExport: () => {
         console.log('Export');
       },
-      onAddNew: open,
+      onAddNew: !hasPermission({
+        I: PermissionAdminModules.role.CREATE,
+        permissions: permissions,
+      })
+        ? undefined
+        : open,
       emptyMessage: 'No Roles Data to display.',
       setParams: setRoleParams,
       params: roleParams,
       rows: roleRows,
+      requiredPermissions: [PermissionAdminModules.role.LIST],
     },
   ];
   return (
