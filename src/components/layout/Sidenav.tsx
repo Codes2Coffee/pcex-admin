@@ -22,6 +22,8 @@ import { useNavigate } from 'react-router';
 import { useAuth } from '../AuthProvider';
 import PCEXLOGO from '../../assets/svg/dashboard-logo.svg';
 import { useGet } from '@/hooks/react-query/react-query';
+import { PermissionAdminModules } from '@/constants/permissions';
+import { hasPermission } from '@/utils/permission';
 
 type NavItem = {
   id: string;
@@ -31,6 +33,7 @@ type NavItem = {
   sublinks?: NavItem[];
   rightSection?: JSX.Element;
   enabled?: boolean;
+  requiredPermissions?: string[];
 };
 
 const navData: NavItem[] = [
@@ -52,9 +55,24 @@ const navData: NavItem[] = [
       />
     ),
     sublinks: [
-      { label: 'Users', href: '/users', id: 'users' },
-      { label: 'Distributors', href: '/distributors', id: 'distributors' },
-      { label: 'Hub Users', href: '/hub-users', id: 'hubusers' },
+      {
+        label: 'Users',
+        href: '/users',
+        id: 'users',
+        requiredPermissions: [PermissionAdminModules.user.LIST],
+      },
+      {
+        label: 'Distributors',
+        href: '/distributors',
+        id: 'distributors',
+        requiredPermissions: [PermissionAdminModules.hub.LIST],
+      },
+      {
+        label: 'Hub Users',
+        href: '/hub-users',
+        id: 'hubusers',
+        requiredPermissions: [PermissionAdminModules.hub.LIST],
+      },
     ],
   },
   {
@@ -89,10 +107,11 @@ const navData: NavItem[] = [
 function Sidenav() {
   const { selected, setSelected } = useDashboardStore();
   const navigate = useNavigate();
-  const { handleLogout } = useAuth();
+  const { handleLogout, permissions } = useAuth();
   const { data: userData } = useGet('/admin/user/profile', [
     'getCurrentProfile',
   ]);
+
   const handleLinkClick = (id: string, href?: string) => {
     setSelected(id);
     if (href) {
@@ -147,6 +166,17 @@ function Sidenav() {
           >
             {item.sublinks!.map((subLink) => {
               const isSubLinkActive = selected === subLink.id;
+              const hasPermissions = subLink.requiredPermissions
+                ? hasPermission({
+                    I: subLink.requiredPermissions,
+                    permissions: permissions,
+                  })
+                : true;
+
+              if (!hasPermissions) {
+                return null;
+              }
+
               return (
                 <NavLink
                   key={subLink.id}

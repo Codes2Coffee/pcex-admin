@@ -39,6 +39,18 @@ const theme = createTheme({
       '#152189',
       '#0432FF', // Darkest
     ],
+    black: [
+      '#F5F5F5', // Lightest gray
+      '#E0E0E0',
+      '#BDBDBD',
+      '#9E9E9E',
+      '#757575', // Mid-tone gray
+      '#616161',
+      '#424242',
+      '#212121',
+      '#121212',
+      '#000000', // Black
+    ],
   },
 
   components: {
