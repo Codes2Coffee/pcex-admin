@@ -8,6 +8,8 @@ import Deliveries from './pages/deliveryManagement/Deliveries';
 import HubUsers from './pages/usersManagement/hubUsers/HubUsers';
 import CreateHubUser from './pages/usersManagement/hubUsers/Create';
 import RouteGuard from './components/RouteGuard';
+import { PermissionAdminModules } from './constants/permissions';
+import NotFoundPage from './pages/NotFound';
 
 function AppRoutes() {
   return (
@@ -16,30 +18,91 @@ function AppRoutes() {
       <Route
         path="users"
         element={
-          <RouteGuard requiredPermission="admin.user.list">
+          <RouteGuard requiredPermission={PermissionAdminModules.user.LIST}>
             <Outlet />
           </RouteGuard>
         }
       >
         <Route index element={<Users />} />
-        <Route path="create" element={<CreateUser />} />
-        <Route path="edit" element={<CreateUser />} />
+        <Route
+          path="create"
+          element={
+            <RouteGuard requiredPermission={PermissionAdminModules.user.CREATE}>
+              <CreateUser />
+            </RouteGuard>
+          }
+        />
+        <Route
+          path="edit"
+          element={
+            <RouteGuard requiredPermission={PermissionAdminModules.user.UPDATE}>
+              <CreateUser />
+            </RouteGuard>
+          }
+        />
       </Route>
-      <Route path="distributors" element={<Outlet />}>
+      <Route
+        path="distributors"
+        element={
+          <RouteGuard requiredPermission={PermissionAdminModules.hub.LIST}>
+            <Outlet />
+          </RouteGuard>
+        }
+      >
         <Route index element={<Distributors />} />
-        <Route path="create" element={<CreateDistributor />} />
-        <Route path="edit" element={<CreateDistributor />} />
+        <Route
+          path="create"
+          element={
+            <RouteGuard requiredPermission={PermissionAdminModules.hub.CREATE}>
+              <CreateDistributor />
+            </RouteGuard>
+          }
+        />
+        <Route
+          path="edit"
+          element={
+            <RouteGuard requiredPermission={PermissionAdminModules.hub.UPDATE}>
+              <CreateDistributor />
+            </RouteGuard>
+          }
+        />
       </Route>
-      <Route path="hub-users" element={<Outlet />}>
+      <Route
+        path="hub-users"
+        element={
+          <RouteGuard requiredPermission={PermissionAdminModules.hubUser.LIST}>
+            <Outlet />
+          </RouteGuard>
+        }
+      >
         <Route index element={<HubUsers />} />
-        <Route path="create" element={<CreateHubUser />} />
-        <Route path="edit" element={<CreateHubUser />} />
+        <Route
+          path="create"
+          element={
+            <RouteGuard
+              requiredPermission={PermissionAdminModules.hubUser.CREATE}
+            >
+              <CreateHubUser />
+            </RouteGuard>
+          }
+        />
+        <Route
+          path="edit"
+          element={
+            <RouteGuard
+              requiredPermission={PermissionAdminModules.hubUser.UPDATE}
+            >
+              <CreateHubUser />
+            </RouteGuard>
+          }
+        />
       </Route>
       <Route path="deliveries" element={<Outlet />}>
         <Route index element={<Deliveries />} />
         {/* <Route path="create" element={<CreateDistributor />} />
         <Route path="edit" element={<CreateDistributor />} /> */}
       </Route>
+      <Route path="*" element={<NotFoundPage />} />
     </Routes>
   );
 }

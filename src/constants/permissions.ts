@@ -20,5 +20,12 @@ export const PermissionAdminModules = {
       UPDATE: 'admin.hub.update',
       DELETE: 'admin.hub.delete',
     },
+    hubUser: {
+      CREATE: 'admin.hub.user.create',
+      LIST: 'admin.hub.user.list',
+      DETAILS: 'admin.hub.user.details',
+      UPDATE: 'admin.hub.user.update',
+      DELETE: 'admin.hub.user.delete',
+    },
   };
   

@@ -57,7 +57,7 @@ const DynamicTable: React.FC<DynamicTableProps> = ({ tabsConfig }) => {
   const [activeTab, setActiveTab] = useState(0);
   // const [currentPage, setCurrentPage] = useState(1);
   const [searchTerm, setSearchTerm] = useState('');
-  const { permissions } = useAuth();
+  const { permissions, currentUser } = useAuth();
 
   useEffect(() => {
     activeTabConfig.setParams((prev: any) => ({ ...prev, page: 1 }));
@@ -89,7 +89,8 @@ const DynamicTable: React.FC<DynamicTableProps> = ({ tabsConfig }) => {
             {tabsConfig
               .filter((tab) =>
                 tab.requiredPermissions
-                  ? hasPermission({
+                  ? currentUser?.super_user ||
+                    hasPermission({
                       I: tab.requiredPermissions,
                       permissions: permissions,
                     })

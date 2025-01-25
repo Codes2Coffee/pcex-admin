@@ -7,23 +7,15 @@ type CanProps = {
 };
 
 export default function Can({ I, any = false, children }: CanProps) {
-  const { permissions } = useAuth();
+  const { permissions, currentUser } = useAuth();
 
-  const flattenPermissions = (obj: Record<string, any>): string[] => {
-    return Object.values(obj).flatMap((value) =>
-      typeof value === 'object' ? flattenPermissions(value) : value,
-    );
-  };
-
-  const flattenedPermissions = permissions
-    ? flattenPermissions(permissions)
-    : [];
-
-  const hasPermission = Array.isArray(I)
-    ? any
-      ? I.some((perm) => flattenedPermissions.includes(perm))
-      : I.every((perm) => flattenedPermissions.includes(perm))
-    : flattenedPermissions.includes(I);
+  const hasPermission =
+    currentUser?.super_user ||
+    (Array.isArray(I)
+      ? any
+        ? I.some((perm) => permissions?.includes(perm))
+        : I.every((perm) => permissions?.includes(perm))
+      : permissions?.includes(I));
 
   if (!hasPermission) {
     return null;

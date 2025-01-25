@@ -71,7 +71,7 @@ const navData: NavItem[] = [
         label: 'Hub Users',
         href: '/hub-users',
         id: 'hubusers',
-        requiredPermissions: [PermissionAdminModules.hub.LIST],
+        requiredPermissions: [PermissionAdminModules.hubUser.LIST],
       },
     ],
   },
@@ -107,7 +107,7 @@ const navData: NavItem[] = [
 function Sidenav() {
   const { selected, setSelected } = useDashboardStore();
   const navigate = useNavigate();
-  const { handleLogout, permissions } = useAuth();
+  const { handleLogout, permissions, currentUser } = useAuth();
   const { data: userData } = useGet('/admin/user/profile', [
     'getCurrentProfile',
   ]);
@@ -123,6 +123,14 @@ function Sidenav() {
     return items.map((item) => {
       const hasSublinks = item.sublinks && item.sublinks.length > 0;
       const isActive = selected === item.id;
+      const hasPermissionsMain =
+        currentUser?.super_user ||
+        (item.requiredPermissions
+          ? hasPermission({
+              I: item.requiredPermissions,
+              permissions: permissions,
+            })
+          : true);
       if (hasSublinks) {
         return (
           <NavLink
@@ -166,12 +174,14 @@ function Sidenav() {
           >
             {item.sublinks!.map((subLink) => {
               const isSubLinkActive = selected === subLink.id;
-              const hasPermissions = subLink.requiredPermissions
-                ? hasPermission({
-                    I: subLink.requiredPermissions,
-                    permissions: permissions,
-                  })
-                : true;
+              const hasPermissions =
+                currentUser?.super_user ||
+                (subLink.requiredPermissions
+                  ? hasPermission({
+                      I: subLink.requiredPermissions,
+                      permissions: permissions,
+                    })
+                  : true);
 
               if (!hasPermissions) {
                 return null;
@@ -202,26 +212,28 @@ function Sidenav() {
           </NavLink>
         );
       }
-      return (
-        <NavLink
-          key={item.id}
-          px={40}
-          py={15}
-          label={item.label}
-          leftSection={item.icon}
-          disabled={item.enabled != undefined ? !item.enabled : false}
-          color="orange"
-          variant="light"
-          c={isActive ? '#FF4500' : 'defaultBlue.9'}
-          styles={() => ({
-            root: {
-              borderLeft: isActive ? '4px solid #FF4500' : '0px',
-            },
-          })}
-          active={isActive}
-          onClick={() => handleLinkClick(item.id, item.href)}
-        />
-      );
+      if (hasPermissionsMain) {
+        return (
+          <NavLink
+            key={item.id}
+            px={40}
+            py={15}
+            label={item.label}
+            leftSection={item.icon}
+            disabled={item.enabled != undefined ? !item.enabled : false}
+            color="orange"
+            variant="light"
+            c={isActive ? '#FF4500' : 'defaultBlue.9'}
+            styles={() => ({
+              root: {
+                borderLeft: isActive ? '4px solid #FF4500' : '0px',
+              },
+            })}
+            active={isActive}
+            onClick={() => handleLinkClick(item.id, item.href)}
+          />
+        );
+      }
     });
   };
   return (

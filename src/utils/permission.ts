@@ -1,14 +1,7 @@
-export type Permissions = {
-  [module: string]: {
-    [action: string]: string;
-  };
-};
-
-
-type HasPermissionProps = {
+export type HasPermissionProps = {
   I: string | string[];
   any?: boolean;
-  permissions?: Permissions
+  permissions?: string[];
 };
 
 /**
@@ -16,23 +9,16 @@ type HasPermissionProps = {
  * @param {HasPermissionProps} props - The permission requirements.
  * @returns {boolean} - True if the user has the required permissions, otherwise false.
  */
-export function hasPermission({ I, any = false, permissions }: HasPermissionProps): boolean {
-
-  const flattenPermissions = (obj: Record<string, any>): string[] => {
-    return Object.values(obj).flatMap((value) =>
-      typeof value === 'object' ? flattenPermissions(value) : value,
-    );
-  };
-
-  const flattenedPermissions = permissions
-    ? flattenPermissions(permissions)
-    : [];
-
+export function hasPermission({ I, any = false, permissions = [] }: HasPermissionProps): boolean {
   if (Array.isArray(I)) {
     return any
-      ? I.some((perm) => flattenedPermissions.includes(perm))
-      : I.every((perm) => flattenedPermissions.includes(perm));
+      ? I.some((perm) => permissions?.includes(perm))
+      : I.every((perm) => permissions?.includes(perm));
   }
 
-  return flattenedPermissions.includes(I);
+  if (typeof I === 'string') {
+    return permissions?.includes(I);
+  }
+
+  return false;
 }
