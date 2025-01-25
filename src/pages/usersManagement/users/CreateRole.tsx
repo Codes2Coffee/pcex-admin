@@ -53,7 +53,7 @@ function CreateRole({ close, opened, editId, refetch }: Props) {
     validate: {
       name: (val) => (!val ? 'Required.' : null),
       permissions: (val) =>
-        !val || val.length < 1 ? 'Select at least one perimission.' : null,
+        !val || val.length < 1 ? 'Select at least one permission.' : null,
     },
   });
 

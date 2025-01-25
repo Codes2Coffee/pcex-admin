@@ -5,14 +5,13 @@ import {
   useEffect,
   useState,
 } from 'react';
-import { login, LoginRequest } from '@/api/auth';
-import { axios } from '@/config/axios';
-import { Permissions } from '@/utils/permission';
+import { login, LoginRequest } from '../api/auth';
+import { axios } from '../config/axios';
 
 type AuthContextType = {
   authToken?: string | null;
   currentUser?: any;
-  permissions?: Permissions;
+  permissions?: string[];
   handleLogin: (data: LoginRequest) => Promise<void>;
   handleLogout: () => Promise<void>;
   loading: boolean;
@@ -39,13 +38,10 @@ export default function AuthProvider({ children }: AuthProviderProps) {
           setAuthToken(token);
 
           // Fetch user profile and permissions
-          const [userResponse, permissionsResponse] = await Promise.all([
-            axios.get('/admin/user/profile'),
-            axios.get('/admin/permission'),
-          ]);
+          const userResponse = await axios.get('/admin/user/profile');
 
           setCurrentUser(userResponse);
-          setPermissions(permissionsResponse);
+          setPermissions((userResponse as any)?.role?.permissions ?? []);
         } catch (error) {
           console.error('Error initializing auth:', error);
           handleLogout();
@@ -66,13 +62,10 @@ export default function AuthProvider({ children }: AuthProviderProps) {
       setAuthToken(response);
 
       // Fetch user profile and permissions
-      const [userResponse, permissionsResponse] = await Promise.all([
-        axios.get('/admin/user/profile'),
-        axios.get('/admin/permission'),
-      ]);
+      const userResponse = await axios.get('/admin/user/profile');
 
       setCurrentUser(userResponse);
-      setPermissions(permissionsResponse);
+      setPermissions((userResponse as any)?.role?.permissions ?? []);
     } catch (error) {
       console.error('Login failed:', error);
       throw error;

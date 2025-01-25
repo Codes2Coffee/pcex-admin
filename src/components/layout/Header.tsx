@@ -13,7 +13,7 @@ import { useMediaQuery } from '@mantine/hooks';
 import { Dispatch, SetStateAction, useEffect, useState } from 'react';
 import { IconBellFilled, IconSettingsFilled } from '@tabler/icons-react';
 import DynamicBreadcrumbs from '../DynamicBreadcrumbs';
-import { useGet } from '@/hooks/react-query/react-query';
+import { useAuth } from '../AuthProvider';
 
 interface HeaderProps {
   setOpened: Dispatch<SetStateAction<boolean>>;
@@ -22,12 +22,8 @@ interface HeaderProps {
 function Header({ setOpened }: HeaderProps) {
   const [open, setOpen] = useState(false);
   const matches = useMediaQuery('(min-width: 768px)');
-  const { data: userData } = useGet('/admin/user/profile', [
-    'getCurrentProfile',
-  ]);
-  console.log('user: ', userData);
   console.log(matches);
-  console.log('current', localStorage.getItem('currentUser'));
+  const { currentUser } = useAuth();
   useEffect(() => {
     setOpened(open);
   }, [open]);
@@ -61,16 +57,16 @@ function Header({ setOpened }: HeaderProps) {
           </ActionIcon>
           <Flex gap={20} align={'center'}>
             <Avatar size={42}>
-              {userData?.firstname?.charAt(0)}
-              {userData?.lastname?.charAt(0)}
+              {currentUser?.firstname?.charAt(0)}
+              {currentUser?.lastname?.charAt(0)}
             </Avatar>
             <Stack gap={5}>
               <Text fs={'20'} fw={'500'} c={'phBlue.9'}>
-                {userData?.firstname ?? ''} {userData?.middlename ?? ''}{' '}
-                {userData?.lastname ?? ''}
+                {currentUser?.firstname ?? ''} {currentUser?.middlename ?? ''}{' '}
+                {currentUser?.lastname ?? ''}
               </Text>
               <Badge size="xs" variant="dot" color="green">
-                {userData?.super_user ? 'Super Admin' : 'Admin'}
+                {currentUser?.role?.name ?? 'User'}
               </Badge>
             </Stack>
           </Flex>

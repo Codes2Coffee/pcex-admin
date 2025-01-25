@@ -33,7 +33,7 @@ function Users() {
   const [roleDeleteID, setRoleDeleteID] = useState('');
   const [userDeleteID, setUserDeleteID] = useState('');
   const [deleteType, setDeleteType] = useState('');
-  const { permissions } = useAuth();
+  const { permissions, currentUser } = useAuth();
   //
   const [userParams, setUserParams] = useState({
     search: '',
@@ -227,14 +227,16 @@ function Users() {
       onExport: () => {
         console.log('Export');
       },
-      onAddNew: !hasPermission({
-        I: PermissionAdminModules.user.CREATE,
-        permissions: permissions,
-      })
-        ? undefined
-        : () => {
-            navigate('create');
-          },
+      onAddNew:
+        !currentUser?.super_user &&
+        !hasPermission({
+          I: PermissionAdminModules.user.CREATE,
+          permissions: permissions,
+        })
+          ? undefined
+          : () => {
+              navigate('create');
+            },
       emptyMessage: 'No Users Data to display.',
       setParams: setUserParams,
       params: userParams,
@@ -265,12 +267,14 @@ function Users() {
       onExport: () => {
         console.log('Export');
       },
-      onAddNew: !hasPermission({
-        I: PermissionAdminModules.role.CREATE,
-        permissions: permissions,
-      })
-        ? undefined
-        : open,
+      onAddNew:
+        !currentUser?.super_user &&
+        !hasPermission({
+          I: PermissionAdminModules.role.CREATE,
+          permissions: permissions,
+        })
+          ? undefined
+          : open,
       emptyMessage: 'No Roles Data to display.',
       setParams: setRoleParams,
       params: roleParams,

@@ -10,11 +10,9 @@ export default function RouteGuard({
   children,
   requiredPermission,
 }: RouteGuardProps) {
-  const { permissions } = useAuth();
-
-  const hasPermission = Object.values(permissions || {}).some((group) =>
-    Object.values(group).includes(requiredPermission),
-  );
+  const { permissions = [], currentUser } = useAuth();
+  const hasPermission =
+    currentUser?.super_user || permissions?.includes(requiredPermission);
 
   if (!hasPermission) {
     return <Accessdenied />;
