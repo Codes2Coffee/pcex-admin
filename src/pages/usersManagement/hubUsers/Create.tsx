@@ -202,6 +202,17 @@ function CreateHubUser() {
                   }
                 />
               </Grid.Col>
+              <Grid.Col span={6}>
+                <Switch
+                  color="phBlue.9"
+                  label="Admin"
+                  radius="lg"
+                  checked={form.values.admin}
+                  onChange={(e) =>
+                    form.setFieldValue('admin', e.currentTarget.checked)
+                  }
+                />
+              </Grid.Col>
             </Grid>
             <Text size="md" fw={600} mt={'md'}>
               Account Credentials
