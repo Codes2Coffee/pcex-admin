@@ -42,7 +42,7 @@ function AppRoutes() {
         />
       </Route>
       <Route
-        path="distributors"
+        path="hubs"
         element={
           <RouteGuard requiredPermission={PermissionAdminModules.hub.LIST}>
             <Outlet />
