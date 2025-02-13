@@ -188,7 +188,7 @@ function CreateDistributor() {
       updateHub(newvalues, {
         onSuccess: () => {
           successNotification('Successfully updated distributor.');
-          navigate('/distributors');
+          navigate('/hubs');
         },
         onError: () => {
           errorNotification('Something went wrong while updating distributor.');
@@ -198,7 +198,7 @@ function CreateDistributor() {
       mutate(newvalues, {
         onSuccess: () => {
           successNotification('Successfully created distributor.');
-          navigate('/distributors');
+          navigate('/hubs');
         },
         onError: () => {
           errorNotification('Something went wrong while creating distributor.');
@@ -215,7 +215,7 @@ function CreateDistributor() {
       <Stack px={50} mt={50} gap={40}>
         <Flex justify={'space-between'} align={'center'}>
           <Button
-            onClick={() => navigate('/distributors')}
+            onClick={() => navigate('/hubs')}
             variant="transparent"
             color="defaultBlue.9"
             leftSection={<IconChevronLeft />}
@@ -227,7 +227,7 @@ function CreateDistributor() {
             <Button
               color="defaultBlue.9"
               variant="outline"
-              onClick={() => navigate('/distributors')}
+              onClick={() => navigate('/hubs')}
             >
               Cancel
             </Button>

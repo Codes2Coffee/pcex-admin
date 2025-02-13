@@ -62,9 +62,9 @@ const navData: NavItem[] = [
         requiredPermissions: [PermissionAdminModules.user.LIST],
       },
       {
-        label: 'Distributors',
-        href: '/distributors',
-        id: 'distributors',
+        label: 'Hubs',
+        href: '/hubs',
+        id: 'hubs',
         requiredPermissions: [PermissionAdminModules.hub.LIST],
       },
       {
