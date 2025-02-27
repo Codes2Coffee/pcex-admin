@@ -8,6 +8,8 @@ interface Props {
   setSelectedAddress: React.Dispatch<React.SetStateAction<SelectedAddress>>;
   senderEdit: boolean;
   setSenderEdit: React.Dispatch<React.SetStateAction<boolean>>;
+  edit?: string;
+  parcelData?: any;
 }
 import { Brgy, City, Province, Region } from '../../../types/address';
 import { SenderForm } from '@/types/values';
@@ -19,6 +21,8 @@ function Sender({
   setSelectedAddress,
   senderEdit,
   setSenderEdit,
+  edit,
+  parcelData,
 }: Props) {
   const [regionsState, setRegionsState] = useState<Region[]>([]);
   const [provincesState, setProvincesState] = useState<Province[]>([]);
@@ -124,6 +128,49 @@ function Sender({
       },
     },
   });
+
+  useEffect(() => {
+    if (
+      edit &&
+      parcelData &&
+      !senderEdit &&
+      regionsState &&
+      provincesState &&
+      citiesState &&
+      brgysState
+    ) {
+      form.setFieldValue('origin_hub', parcelData.origin_hub[0]._id ?? '');
+      form.setFieldValue('sender', parcelData.sender);
+      form.setFieldValue(
+        'sender_address.addressLine',
+        parcelData.sender_address.addressLine ?? '',
+      );
+      form.setFieldValue(
+        'sender_address.region',
+        parcelData.sender_address.region.main_id ?? '',
+      );
+      form.setFieldValue(
+        'sender_address.province',
+        parcelData.sender_address.province.main_id ?? '',
+      );
+      form.setFieldValue(
+        'sender_address.city',
+        parcelData.sender_address.city.main_id ?? '',
+      );
+      form.setFieldValue(
+        'sender_address.barangay',
+        parcelData.sender_address.barangay.main_id ?? '',
+      );
+      form.setFieldValue(
+        'sender_address.postal_code',
+        parcelData.sender_address.postal_code ?? '',
+      );
+      setSelectedRegion(parcelData.sender_address.region.main_id ?? '');
+      setSelectedProvince(parcelData.sender_address.province.main_id ?? '');
+      setSelectedCity(parcelData.sender_address.city.main_id ?? '');
+      setSelectedBrgy(parcelData.sender_address.barangay.main_id ?? '');
+    }
+  }, [edit, parcelData, regionsState, provincesState, citiesState, brgysState]);
 
   useEffect(() => {
     if (senderEdit) {

@@ -124,7 +124,7 @@ const navData: NavItem[] = [
     label: 'System Configuration',
     href: '/settings',
     icon: <IconSettingsFilled />,
-    enabled: false,
+    enabled: true,
   },
   {
     id: 'account',
@@ -274,7 +274,7 @@ function Sidenav() {
           <Image src={PCEXLOGO} />
         </Box>
         <Box bg={'#F7FAFE'} py={24} px={32} mt={40}>
-          <Text fs={'20'} fw={'400'}>
+          <Text fs={'20'} fw={'600'}>
             {userData?.super_user ? 'SUPER ADMIN' : 'ADMIN'}
           </Text>
         </Box>

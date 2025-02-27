@@ -17,9 +17,11 @@ import { useEffect, useState } from 'react';
 interface Props {
   data: PackageForm;
   onSubmit: (values: any) => void;
+  edit?: string;
+  parcelData?: any;
 }
 
-function Package({ data, onSubmit }: Props) {
+function Package({ data, onSubmit, edit, parcelData }: Props) {
   const form = useForm<PackageForm>({
     initialValues: data || {
       custom_package_size: {
@@ -47,9 +49,55 @@ function Package({ data, onSubmit }: Props) {
       },
     },
   });
+
   const [packageType, setPackageType] = useState(
     findPackageType(pouchSizes, boxSizes, form.values.package.type).type,
   );
+
+  useEffect(() => {
+    if (edit && parcelData) {
+      if (parcelData.custom_package_size) {
+        form.setFieldValue('custom_package_size', {
+          height: parcelData.custom_package_size.height.toString(),
+          width: parcelData.custom_package_size.width.toString(),
+          length: parcelData.custom_package_size.length.toString(),
+        });
+      }
+      form.setFieldValue('delivery_type', parcelData.delivery_type);
+      form.setFieldValue('item', {
+        ...parcelData.item,
+        value: parcelData.item.value.toString(),
+      });
+      form.setFieldValue('package', {
+        ...parcelData.package,
+        weight: parcelData.package.weight.toString(),
+      });
+      setPackageType(
+        packageTypes.find((type) =>
+          parcelData.package.type.includes(type.value),
+        )?.value ?? '',
+      );
+      form.setFieldValue('payment.type', parcelData.payment.type.toString());
+      form.setFieldValue(
+        'payment.amount',
+        parcelData.payment.amount.toString(),
+      );
+      form.setFieldValue(
+        'payment.bank_type',
+        parcelData.payment.bank_type.toString(),
+      );
+      form.setFieldValue(
+        'payment.account_name',
+        parcelData.payment.account_name,
+      );
+      form.setFieldValue(
+        'payment.account_number',
+        parcelData.payment.account_number,
+      );
+      form.setFieldValue('payment.bank', parcelData.payment.bank);
+    }
+  }, [edit, parcelData]);
+
   useEffect(() => {
     if (packageType !== 'custom') {
       form.setFieldValue('custom_package_size', {
