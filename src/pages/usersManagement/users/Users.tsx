@@ -1,6 +1,6 @@
 import { ActionIcon, Badge, Menu, Table } from '@mantine/core';
 import {
-  IconCircleOff,
+  // IconCircleOff,
   IconDotsVertical,
   IconPencil,
   IconTrash,
@@ -169,7 +169,7 @@ function Users() {
             </Can>
 
             <Menu.Label>Danger zone</Menu.Label>
-            <Menu.Item
+            {/* <Menu.Item
               color={'orange'}
               leftSection={
                 // user.canLogin ? (
@@ -180,7 +180,7 @@ function Users() {
               }
             >
               {'Disable'}
-            </Menu.Item>
+            </Menu.Item> */}
             <Can I={PermissionAdminModules.user.DELETE}>
               <Menu.Item
                 color="red"
@@ -215,7 +215,6 @@ function Users() {
       loading: usersLoading,
       columns: ['Name', 'Role', 'Status', 'Date Created', 'Action'],
       onSearch: (value: any) => {
-        console.log('Search:', value);
         setUserParams((prev) => ({ ...prev, search: value }));
       },
       onSort: (value: any) => {
@@ -256,7 +255,7 @@ function Users() {
       loading: roleLoading,
       columns: ['Role Name', 'Date Created', 'Action'],
       onSearch: (value: any) => {
-        console.log('Search:', value);
+        setRoleParams((prev) => ({ ...prev, search: value }));
       },
       onSort: (value: any) => {
         console.log('Sort:', value);

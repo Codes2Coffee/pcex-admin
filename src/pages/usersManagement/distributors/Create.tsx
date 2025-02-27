@@ -11,11 +11,12 @@ import {
 import { IconChevronLeft, IconPercentage } from '@tabler/icons-react';
 import ContentWrapper from '../../../components/ContentWrapper';
 import { useLocation, useNavigate } from 'react-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Brgy, City, Province, Region } from '../../../types/address';
 import { useForm } from '@mantine/form';
 import { useGet, usePatch, usePost } from '@/hooks/react-query/react-query';
 import { errorNotification, successNotification } from '@/helpers/notification';
+import LocationPicker from '@/components/LocationPicker';
 
 function CreateDistributor() {
   const navigate = useNavigate();
@@ -116,13 +117,13 @@ function CreateDistributor() {
         city: '',
         barangay: '',
         addressLine: '',
-        postalCode: '',
+        postal_code: '',
       },
       type: '',
       co_founder: false,
       latLng: {
-        lat: '14.5995',
-        lng: '120.9842',
+        lat: '',
+        lng: '',
       },
     },
     validate: {
@@ -130,6 +131,8 @@ function CreateDistributor() {
         /^09\d{9}$/.test(value)
           ? null
           : 'Phone number must be 11 digits and start with 09',
+      latLng: ({ lat, lng }) =>
+        lat && lng ? null : 'Please select a pinned location',
     },
   });
 
@@ -162,12 +165,19 @@ function CreateDistributor() {
         hubData?.address?.addressLine ?? '',
       );
       form.setFieldValue(
-        'address.postalCode',
-        hubData?.address?.postalCode ?? '',
+        'address.postal_code',
+        hubData?.address?.postal_code ?? '',
       );
       form.setFieldValue('type', hubData?.type.toString() ?? '');
       form.setFieldValue('co_founder', hubData?.co_founder ?? '');
       form.setFieldValue('equity_stake', hubData?.equity_stake ?? '');
+      form.setFieldValue(
+        'latLng',
+        hubData?.latLng ?? {
+          lat: '',
+          lng: '',
+        },
+      );
     }
   }, [
     id,
@@ -179,11 +189,21 @@ function CreateDistributor() {
     brgysState,
   ]);
   //
+  const handleLocationSelect = (lat: number, lng: number) => {
+    console.log('Selected Location:', lat, lng);
+    form.setFieldValue('latLng', { lat: lat.toString(), lng: lng.toString() });
+  };
+  //
   const handleSubmit = (values: any) => {
     console.log(values);
     const { type, equity_stake, ...newvalues } = values;
     newvalues.type = parseInt(type, 10);
-    newvalues.equity_stake = parseInt(equity_stake, 10);
+    if (newvalues.co_founder) {
+      newvalues.equity_stake = parseInt(equity_stake, 10);
+    } else {
+      newvalues.equity_stake = 0;
+    }
+
     if (id) {
       updateHub(newvalues, {
         onSuccess: () => {
@@ -206,6 +226,14 @@ function CreateDistributor() {
       });
     }
   };
+  const locRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (form.errors.latLng) {
+      if (locRef.current) {
+        locRef.current.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+  }, [form.errors.latLng]);
   return (
     <form
       onSubmit={(event) =>
@@ -221,7 +249,7 @@ function CreateDistributor() {
             leftSection={<IconChevronLeft />}
             size="compact-lg"
           >
-            {id ? 'Edit Distributor' : 'Create Distributor'}
+            {id ? 'Edit Hub' : 'Create Hub'}
           </Button>
           <Flex gap={10} align={'center'}>
             <Button
@@ -390,7 +418,7 @@ function CreateDistributor() {
                   placeholder="Enter Postal Code"
                   type="number"
                   required
-                  {...form.getInputProps('address.postalCode')}
+                  {...form.getInputProps('address.postal_code')}
                 />
               </Grid.Col>
 
@@ -431,6 +459,30 @@ function CreateDistributor() {
                     />
                   )}
                 </Flex>
+              </Grid.Col>
+            </Grid>
+            <Text size="md" fw={600} ref={locRef}>
+              Pin Location
+            </Text>
+            {form.errors.latLng && (
+              <Text size="sm" c={'red'}>
+                {form.errors.latLng}
+              </Text>
+            )}
+
+            <Grid w={'100%'}>
+              <Grid.Col span={12}>
+                <LocationPicker
+                  onLocationSelect={handleLocationSelect}
+                  latLng={
+                    form.values.latLng.lat && form.values.latLng.lng
+                      ? {
+                          lat: parseFloat(form.values.latLng.lat),
+                          lng: parseFloat(form.values.latLng.lng),
+                        }
+                      : undefined
+                  }
+                />
               </Grid.Col>
             </Grid>
           </Stack>
