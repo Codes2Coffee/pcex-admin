@@ -1,8 +1,10 @@
 import {
   Button,
+  Center,
   Divider,
   Drawer,
   Group,
+  Loader,
   Stack,
   Stepper,
   Text,
@@ -21,14 +23,14 @@ import {
   formValidator,
   validateFormData,
 } from '@/utils/validators/parcel_validator';
-import { usePost } from '@/hooks/react-query/react-query';
+import { useGet, usePatch, usePost } from '@/hooks/react-query/react-query';
 import { errorNotification } from '@/helpers/notification';
 import { QueryObserverResult, RefetchOptions } from '@tanstack/react-query';
 
 interface Props {
   opened: boolean;
   close: () => void;
-  edit?: boolean;
+  edit?: string;
   refetch: (
     options?: RefetchOptions,
   ) => Promise<QueryObserverResult<any, Error>>;
@@ -61,6 +63,18 @@ function CreateBooking({ close, opened, edit, refetch }: Props) {
   // const { currentUser } = useAuth();
 
   const { mutate, isPending } = usePost('/admin/parcel');
+  const { mutate: update, isPending: updatePending } = usePatch(
+    `/admin/parcel/${edit}`,
+  );
+
+  const { data: parcelData, isLoading: isParcelFetching } = useGet(
+    `/admin/parcel/${edit}`,
+    ['getParcelDetails'],
+    undefined,
+    !!edit,
+  );
+
+  console.log('parcel details: ', parcelData);
 
   const [selectedAddress, setSelectedAddress] = useState<SelectedAddress>({
     sender: {
@@ -234,6 +248,8 @@ function CreateBooking({ close, opened, edit, refetch }: Props) {
             setSelectedAddress={setSelectedAddress}
             senderEdit={senderEdit}
             setSenderEdit={setSenderEdit}
+            edit={edit}
+            parcelData={Array.isArray(parcelData) ? parcelData[0] : parcelData}
           />
         );
       case 1:
@@ -244,6 +260,8 @@ function CreateBooking({ close, opened, edit, refetch }: Props) {
             setSelectedAddress={setSelectedAddress}
             receiverEdit={receiverEdit}
             setReceiverEdit={setReceiverEdit}
+            edit={edit}
+            parcelData={Array.isArray(parcelData) ? parcelData[0] : parcelData}
           />
         );
       case 2:
@@ -251,6 +269,8 @@ function CreateBooking({ close, opened, edit, refetch }: Props) {
           <Package
             data={formData.step3}
             onSubmit={(data: any) => handleStepSubmit(3, data)}
+            edit={edit}
+            parcelData={Array.isArray(parcelData) ? parcelData[0] : parcelData}
           />
         );
       default:
@@ -332,15 +352,27 @@ function CreateBooking({ close, opened, edit, refetch }: Props) {
     console.log('UPDATED DATA: ', updatedData);
 
     if (!hasError) {
-      mutate(updatedData, {
-        onSuccess: () => {
-          modalOpen();
-          refetch();
-        },
-        onError: () => {
-          errorNotification('Something went wrong while creating parcel.');
-        },
-      });
+      if (edit) {
+        update(updatedData, {
+          onSuccess: () => {
+            modalOpen();
+            refetch();
+          },
+          onError: () => {
+            errorNotification('Something went wrong while updating parcel.');
+          },
+        });
+      } else {
+        mutate(updatedData, {
+          onSuccess: () => {
+            modalOpen();
+            refetch();
+          },
+          onError: () => {
+            errorNotification('Something went wrong while creating parcel.');
+          },
+        });
+      }
     } else {
       errorNotification(
         'Please double check all steps and make sure all fields are filled in.',
@@ -349,7 +381,10 @@ function CreateBooking({ close, opened, edit, refetch }: Props) {
   };
   return (
     <Drawer
-      onClose={close}
+      onClose={() => {
+        resetForm();
+        close();
+      }}
       opened={opened}
       title={
         <Text size="lg" fw={500}>
@@ -360,93 +395,117 @@ function CreateBooking({ close, opened, edit, refetch }: Props) {
       position="right"
       overlayProps={{ backgroundOpacity: 0.5, blur: 4 }}
     >
-      <Divider />
-      <Stack py={20} px={50}>
-        <Stepper
-          active={activeStep}
-          onStepClick={setActiveStep}
-          allowNextStepsSelect={false}
-          styles={(theme) => ({
-            separator: {
-              backgroundColor: theme.colors.gray[4],
-            },
-          })}
-        >
-          <Stepper.Step
-            icon={<IconUserShare />}
-            label="Sender"
-            color={
-              activeStep === 0 ? 'yellow' : activeStep > 0 ? 'green' : 'gray'
-            }
-          />
-          <Stepper.Step
-            icon={<IconUserDown />}
-            label="Receiver"
-            color={
-              activeStep === 1 ? 'yellow' : activeStep > 1 ? 'green' : 'gray'
-            }
-          />
-          <Stepper.Step
-            icon={<IconPackage />}
-            label="Package"
-            color={
-              activeStep === 2 ? 'yellow' : activeStep > 2 ? 'green' : 'gray'
-            }
-          />
-        </Stepper>
-
-        {renderStep()}
-        {activeStep < 4 && (
-          <Group justify="center" mt="xl">
-            <Button
-              onClick={prevStep}
-              disabled={activeStep === 0}
-              variant="outline"
+      {isParcelFetching && edit ? (
+        <Center>
+          <Loader type="dots" />
+        </Center>
+      ) : (
+        <>
+          <Divider />
+          <Stack py={20} px={50}>
+            <Stepper
+              active={activeStep}
+              onStepClick={setActiveStep}
+              allowNextStepsSelect={false}
+              styles={(theme) => ({
+                separator: {
+                  backgroundColor: theme.colors.gray[4],
+                },
+              })}
             >
-              Back
-            </Button>
-            {activeStep === 3 ? (
-              <Button
-                color="phBlue.9"
-                onClick={handleSubmit}
-                loading={isPending}
-                disabled={isPending}
-              >
-                Submit
-              </Button>
-            ) : (
-              <Button
-                form={`step-${activeStep + 1}-form`}
-                type="submit"
-                color="phBlue.9"
-              >
-                {activeStep === 2 ? 'Preview' : 'Next'}
-              </Button>
+              <Stepper.Step
+                icon={<IconUserShare />}
+                label="Sender"
+                color={
+                  activeStep === 0
+                    ? 'yellow'
+                    : activeStep > 0
+                      ? 'green'
+                      : 'gray'
+                }
+              />
+              <Stepper.Step
+                icon={<IconUserDown />}
+                label="Receiver"
+                color={
+                  activeStep === 1
+                    ? 'yellow'
+                    : activeStep > 1
+                      ? 'green'
+                      : 'gray'
+                }
+              />
+              <Stepper.Step
+                icon={<IconPackage />}
+                label="Package"
+                color={
+                  activeStep === 2
+                    ? 'yellow'
+                    : activeStep > 2
+                      ? 'green'
+                      : 'gray'
+                }
+              />
+            </Stepper>
+
+            {renderStep()}
+            {activeStep < 4 && (
+              <Group justify="center" mt="xl">
+                <Button
+                  onClick={prevStep}
+                  disabled={activeStep === 0}
+                  variant="outline"
+                >
+                  Back
+                </Button>
+                {activeStep === 3 ? (
+                  <Button
+                    color="phBlue.9"
+                    onClick={handleSubmit}
+                    loading={isPending || updatePending}
+                    disabled={isPending || updatePending}
+                  >
+                    Submit
+                  </Button>
+                ) : (
+                  <Button
+                    form={`step-${activeStep + 1}-form`}
+                    type="submit"
+                    color="phBlue.9"
+                  >
+                    {activeStep === 2 ? 'Preview' : 'Next'}
+                  </Button>
+                )}
+              </Group>
             )}
-          </Group>
-        )}
-      </Stack>
-      <DynamicModal
-        onClose={() => {
-          modalClose();
-          resetForm();
-          close();
-        }}
-        opened={modalOpened}
-        title="Booking Successfully Created."
-        type="success"
-        onCancel={() => {
-          modalClose();
-          resetForm();
-          close();
-        }}
-        onProceed={() => {
-          resetForm();
-          close();
-          modalClose();
-        }}
-        proceedLabel="View Waybill"
-      />
+          </Stack>
+          <DynamicModal
+            onClose={() => {
+              modalClose();
+              resetForm();
+              close();
+            }}
+            opened={modalOpened}
+            title={
+              edit
+                ? 'Booking Successfully Updated.'
+                : 'Booking Successfully Created.'
+            }
+            type="success"
+            onCancel={() => {
+              modalClose();
+              resetForm();
+              close();
+            }}
+            onProceed={() => {
+              resetForm();
+              close();
+              modalClose();
+            }}
+            proceedLabel="View Waybill"
+          />
+        </>
+      )}
     </Drawer>
   );
 }

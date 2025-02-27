@@ -11,19 +11,29 @@ import {
 } from '@tabler/icons-react';
 import CreateBooking from './create/Create';
 import useDashboardSelector from '@/hooks/useDashboardSelector';
-import { useGet } from '@/hooks/react-query/react-query';
+import { useDelete, useGet } from '@/hooks/react-query/react-query';
 import { formatIsoDate, formatToPeso } from '@/utils/formatters';
+import { DynamicModal } from '@/components/DynamicModal';
+import { errorNotification, successNotification } from '@/helpers/notification';
 
 function Book() {
   useDashboardSelector('book');
   const [params, setParams] = useState({ search: '', limit: '', page: '' });
   const [opened, { open, close }] = useDisclosure(false);
+  const [edit, setEdit] = useState('');
+  const [deleteId, setDeleteId] = useState('');
   const { data, isLoading, refetch } = useGet(
     '/admin/parcel',
     ['getBookingParcels'],
     params,
   );
-  console.log('parcels: ', data);
+  const { mutate: deleteMutate, isPending: deletePending } = useDelete(
+    `/admin/parcel/${deleteId}`,
+  );
+
+  const [deleteOpened, { open: deleteOpen, close: deleteClose }] =
+    useDisclosure();
+
   const rows = data?.docs?.map((par: any, index: number) => (
     <Table.Tr key={index}>
       <Table.Td>
@@ -62,6 +72,7 @@ function Book() {
               leftSection={<IconPencil size={14} />}
               onClick={() => {
                 open();
+                setEdit(par?._id);
               }}
             >
               Edit
@@ -70,7 +81,10 @@ function Book() {
             <Menu.Item
               color="red"
               leftSection={<IconTrash size={14} />}
-              onClick={() => {}}
+              onClick={() => {
+                setDeleteId(par?._id);
+                deleteOpen();
+              }}
             >
               Delete
             </Menu.Item>
@@ -121,7 +135,49 @@ function Book() {
   return (
     <ContentWrapper>
       <DynamicTable tabsConfig={tabConfig} />
-      <CreateBooking refetch={refetch} close={close} opened={opened} />
+      <CreateBooking
+        refetch={refetch}
+        close={() => {
+          setEdit('');
+          close();
+        }}
+        edit={edit}
+        opened={opened}
+      />
+      {deleteOpened && (
+        <DynamicModal
+          onClose={() => {
+            setDeleteId('');
+            deleteClose();
+          }}
+          opened={deleteOpened}
+          title={`Are you sure you want to delete this parcel?`}
+          type="warning"
+          description="This cannot be undone."
+          onCancel={() => {
+            setDeleteId('');
+            deleteClose();
+          }}
+          onProceed={() => {
+            deleteMutate(
+              {},
+              {
+                onSuccess: () => {
+                  successNotification('Successfully deleted parcel.');
+                  refetch();
+                  deleteClose();
+                },
+                onError: () => {
+                  errorNotification(
+                    'Something went wrong while deleting parcel. Please try again.',
+                  );
+                },
+              },
+            );
+          }}
+          proceedLoading={deletePending}
+        />
+      )}
     </ContentWrapper>
   );
 }
