@@ -10,6 +10,12 @@ import CreateHubUser from './pages/usersManagement/hubUsers/Create';
 import RouteGuard from './components/RouteGuard';
 import { PermissionAdminModules } from './constants/permissions';
 import NotFoundPage from './pages/NotFound';
+import Book from './pages/book/Book';
+import BookingHistory from './pages/book/history/History';
+import Drivers from './pages/drivers/Drivers';
+import CreateDriver from './pages/drivers/Create';
+import Vehicles from './pages/vehicles/Vehicles';
+import CreateVehicle from './pages/vehicles/Create';
 
 function AppRoutes() {
   return (
@@ -101,6 +107,22 @@ function AppRoutes() {
         <Route index element={<Deliveries />} />
         {/* <Route path="create" element={<CreateDistributor />} />
         <Route path="edit" element={<CreateDistributor />} /> */}
+      </Route>
+      <Route path="drivers" element={<Outlet />}>
+        <Route index element={<Drivers />} />
+        <Route path="create" element={<CreateDriver />} />
+        <Route path="edit" element={<CreateDriver />} />
+      </Route>
+      <Route path="vehicles" element={<Outlet />}>
+        <Route index element={<Vehicles />} />
+        <Route path="create" element={<CreateVehicle />} />
+        <Route path="edit" element={<CreateVehicle />} />
+      </Route>
+      <Route path="history" element={<Outlet />}>
+        <Route index element={<BookingHistory />} />
+      </Route>
+      <Route path="book" element={<Outlet />}>
+        <Route index element={<Book />} />
       </Route>
       <Route path="*" element={<NotFoundPage />} />
     </Routes>

@@ -7,7 +7,7 @@ import { formatIsoDate } from '@/utils/formatters';
 import { ActionIcon, Menu, Table } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import {
-  IconCircleOff,
+  // IconCircleOff,
   IconDotsVertical,
   IconPencil,
   IconTrash,
@@ -63,7 +63,7 @@ function HubUsers() {
               Edit
             </Menu.Item>
             <Menu.Label>Danger zone</Menu.Label>
-            <Menu.Item
+            {/* <Menu.Item
               color={'orange'}
               leftSection={
                 // user.canLogin ? (
@@ -74,7 +74,7 @@ function HubUsers() {
               }
             >
               {'Disable'}
-            </Menu.Item>
+            </Menu.Item> */}
             <Menu.Item
               color="red"
               leftSection={<IconTrash size={14} />}

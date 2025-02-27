@@ -11,9 +11,12 @@ import {
   IconAdjustmentsDollar,
   IconCheckupList,
   IconChevronRight,
+  IconExchange,
   IconLayoutDashboardFilled,
   IconLogout,
   IconSettingsFilled,
+  IconSteeringWheelFilled,
+  IconTruck,
   IconUserFilled,
   IconUsersGroup,
 } from '@tabler/icons-react';
@@ -76,10 +79,38 @@ const navData: NavItem[] = [
     ],
   },
   {
+    id: 'transactions',
+    label: 'Transactions',
+    icon: <IconExchange />,
+    rightSection: (
+      <IconChevronRight
+        size="1rem"
+        stroke={1.5}
+        className="mantine-rotate-rtl"
+      />
+    ),
+    sublinks: [
+      { label: 'Book A Delivery', href: '/book', id: 'book' },
+      { label: 'History', href: '/history', id: 'history' },
+    ],
+  },
+  {
     id: 'deliveries',
     label: 'Delivery Management',
     href: '/deliveries',
     icon: <IconCheckupList />,
+  },
+  {
+    id: 'drivers',
+    label: 'Drivers Management',
+    href: '/drivers',
+    icon: <IconSteeringWheelFilled />,
+  },
+  {
+    id: 'vehicles',
+    label: 'Vehicle Management',
+    href: '/vehicles',
+    icon: <IconTruck />,
   },
   {
     id: 'wallet',
