@@ -53,16 +53,30 @@ function Package({ data, onSubmit, edit, parcelData }: Props) {
   const [packageType, setPackageType] = useState(
     findPackageType(pouchSizes, boxSizes, form.values.package.type).type,
   );
+  useEffect(() => {
+    if (edit && parcelData && packageType && packageType === 'custom') {
+      const customSize = parcelData.custom_package_size ?? {
+        height: '',
+        length: '',
+        width: '',
+      };
 
+      form.setFieldValue(
+        'custom_package_size.height',
+        customSize.height?.toString() ?? '',
+      );
+      form.setFieldValue(
+        'custom_package_size.length',
+        customSize.length?.toString() ?? '',
+      );
+      form.setFieldValue(
+        'custom_package_size.width',
+        customSize.width?.toString() ?? '',
+      );
+    }
+  }, [edit, parcelData, packageType]);
   useEffect(() => {
     if (edit && parcelData) {
-      if (parcelData.custom_package_size) {
-        form.setFieldValue('custom_package_size', {
-          height: parcelData.custom_package_size.height.toString(),
-          width: parcelData.custom_package_size.width.toString(),
-          length: parcelData.custom_package_size.length.toString(),
-        });
-      }
       form.setFieldValue('delivery_type', parcelData.delivery_type);
       form.setFieldValue('item', {
         ...parcelData.item,
