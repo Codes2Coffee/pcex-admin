@@ -29,14 +29,15 @@ import { useDebounce } from '@/hooks/useDebounce';
 import { useAuth } from './AuthProvider';
 import { hasPermission } from '@/utils/permission';
 
-interface TabConfig {
+
+export interface TabConfig {
   label: string;
   data: any;
   tabIcon?: React.ForwardRefExoticComponent<
     IconProps & React.RefAttributes<Icon>
   >;
   loading: boolean;
-  columns: string[];
+  columns: (string | React.ReactNode)[];
   onSearch?: (value: string) => void;
   onSort?: (value: string) => void;
   onFilter?: (value: string) => void;
@@ -47,6 +48,7 @@ interface TabConfig {
   params: any;
   rows: any;
   requiredPermissions?: string[];
+  topElements?: React.ReactNode;
 }
 
 interface DynamicTableProps {
@@ -84,6 +86,7 @@ const DynamicTable: React.FC<DynamicTableProps> = ({ tabsConfig }) => {
   return (
     <Paper>
       <Stack>
+        {activeTabConfig.topElements && activeTabConfig.topElements}
         {tabsConfig.length > 1 && (
           <Flex gap={10}>
             {tabsConfig

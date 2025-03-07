@@ -36,12 +36,12 @@ function Preview({
     if (hubSelect) {
       const origin = hubSelect.find(
         (hub: { name: string; _id: string }) => hub._id === step1.origin_hub,
-      ).name;
+      )?.name;
       setSelectedOrigin(origin);
       const destination = hubSelect.find(
         (hub: { name: string; _id: string }) =>
           hub._id === step2.destination_hub,
-      ).name;
+      )?.name;
       setSelectedDestination(destination);
     }
   }, [hubSelect]);
@@ -79,10 +79,12 @@ function Preview({
                 </Flex>
               ),
           )} */}
-          <Flex justify="space-between">
-            <Text c="gray">Origin:</Text>
-            <Text>{selectedOrigin ?? ''}</Text>
-          </Flex>
+          {selectedOrigin && (
+            <Flex justify="space-between">
+              <Text c="gray">Origin:</Text>
+              <Text>{selectedOrigin}</Text>
+            </Flex>
+          )}
           <Flex justify="space-between">
             <Text c="gray">First Name:</Text>
             <Text>{step1?.sender.first_name ?? ''}</Text>
@@ -149,10 +151,13 @@ function Preview({
       </Flex>
       <Paper shadow="sm" p={20}>
         <Stack>
-          <Flex justify="space-between">
-            <Text c="gray">Destination:</Text>
-            <Text>{selectedDestination ?? ''}</Text>
-          </Flex>
+          {selectedDestination && (
+            <Flex justify="space-between">
+              <Text c="gray">Destination:</Text>
+              <Text>{selectedDestination}</Text>
+            </Flex>
+          )}
+
           <Flex justify="space-between">
             <Text c="gray">First Name:</Text>
             <Text>{step2?.receiver.first_name ?? ''}</Text>

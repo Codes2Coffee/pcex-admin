@@ -1,7 +1,14 @@
 import ContentWrapper from '@/components/ContentWrapper';
-import DynamicTable from '@/components/DynamicTable';
+import DynamicTable, { TabConfig } from '@/components/DynamicTable';
 import { useState } from 'react';
-import { ActionIcon, Menu, Table } from '@mantine/core';
+import {
+  ActionIcon,
+  Button,
+  Checkbox,
+  Group,
+  Menu,
+  Table,
+} from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import {
   IconDotsVertical,
@@ -22,6 +29,7 @@ function Book() {
   const [opened, { open, close }] = useDisclosure(false);
   const [edit, setEdit] = useState('');
   const [deleteId, setDeleteId] = useState('');
+  const [selectedParcels, setSelectedParcels] = useState<string[]>([]);
   const { data, isLoading, refetch } = useGet(
     '/admin/parcel',
     ['getBookingParcels'],
@@ -34,8 +42,32 @@ function Book() {
   const [deleteOpened, { open: deleteOpen, close: deleteClose }] =
     useDisclosure();
 
+  const checkUnique = (selectedIds: string[], data: any[], key: string) => {
+    const selectedParcels = data.filter((item) =>
+      selectedIds.includes(item._id),
+    );
+
+    const uniqueData = new Set(selectedParcels.map((item) => item[key]));
+
+    return uniqueData.size === 1;
+  };
+
   const rows = data?.docs?.map((par: any, index: number) => (
     <Table.Tr key={index}>
+      <Table.Td>
+        <Checkbox
+          label=""
+          color="phBlue.9"
+          checked={selectedParcels.includes(par._id)}
+          onChange={() => {
+            if (selectedParcels.includes(par._id)) {
+              setSelectedParcels((prev) => prev.filter((id) => id !== par._id));
+            } else {
+              setSelectedParcels((prev) => [...prev, par._id]);
+            }
+          }}
+        />
+      </Table.Td>
       <Table.Td>
         {par?.sender?.first_name} {par?.sender?.middle_name}{' '}
         {par?.sender?.last_name}
@@ -93,7 +125,7 @@ function Book() {
       </Table.Td>
     </Table.Tr>
   ));
-  const tabConfig = [
+  const tabConfig: TabConfig[] = [
     {
       label: 'Book',
       data: {
@@ -105,6 +137,22 @@ function Book() {
       },
       loading: isLoading,
       columns: [
+        <Checkbox
+          label=""
+          color="phBlue.9"
+          checked={selectedParcels.length > 0}
+          indeterminate={
+            selectedParcels.length < data?.docs?.length &&
+            selectedParcels.length > 0
+          }
+          onChange={() => {
+            if (selectedParcels.length > 0) {
+              setSelectedParcels([]);
+            } else {
+              setSelectedParcels(data?.docs?.map((par: any) => par._id));
+            }
+          }}
+        />,
         'Sender',
         'Receiver',
         'Total',
@@ -130,6 +178,24 @@ function Book() {
       setParams: setParams,
       params: params,
       rows: rows,
+      topElements:
+        selectedParcels.length > 0 ? (
+          <Group justify="flex-end">
+            <Button
+              color="green"
+              onClick={() => {
+                const isUnique = checkUnique(
+                  selectedParcels,
+                  data?.docs,
+                  'destination',
+                );
+                console.log(isUnique);
+              }}
+            >
+              Dispatch
+            </Button>
+          </Group>
+        ) : undefined,
     },
   ];
   return (
