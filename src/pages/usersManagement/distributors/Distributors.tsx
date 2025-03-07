@@ -1,7 +1,7 @@
 import { ActionIcon, Badge, Menu, Table } from '@mantine/core';
 import DynamicTable from '../../../components/DynamicTable';
 import {
-  IconCircleOff,
+  // IconCircleOff,
   IconDotsVertical,
   IconPencil,
   IconTrash,
@@ -63,7 +63,7 @@ function Distributors() {
               Edit
             </Menu.Item>
             <Menu.Label>Danger zone</Menu.Label>
-            <Menu.Item
+            {/* <Menu.Item
               color={'orange'}
               leftSection={
                 // user.canLogin ? (
@@ -74,7 +74,7 @@ function Distributors() {
               }
             >
               {'Disable'}
-            </Menu.Item>
+            </Menu.Item> */}
             <Menu.Item
               color="red"
               leftSection={<IconTrash size={14} />}
