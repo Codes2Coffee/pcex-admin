@@ -289,7 +289,10 @@ function Users() {
       {opened && (
         <CreateRole
           refetch={refetch}
-          close={close}
+          close={() => {
+            setRoleEditID('');
+            close();
+          }}
           opened={opened}
           editId={roleEditID}
         />

@@ -3,8 +3,13 @@ import { errorNotification, successNotification } from '@/helpers/notification';
 import { usePost } from '@/hooks/react-query/react-query';
 import { Flex, Grid, Group, NumberInput, Paper, Text } from '@mantine/core';
 import { useForm } from '@mantine/form';
+import { useEffect } from 'react';
 
-function Package() {
+interface Props {
+  settingsData: any;
+}
+
+function Package({ settingsData }: Props) {
   const { mutate, isPending } = usePost('/admin/settings/package-size');
   const initialPackageSizes = {
     pouch_sm: { length: 0, width: 0, height: 0 },
@@ -20,6 +25,19 @@ function Package() {
   const form = useForm({
     initialValues: initialPackageSizes,
   });
+
+  useEffect(() => {
+    if (settingsData) {
+      form.setFieldValue('box_lg', settingsData?.box_lg);
+      form.setFieldValue('box_md', settingsData?.box_md);
+      form.setFieldValue('box_sm', settingsData?.box_sm);
+      form.setFieldValue('box_xl', settingsData?.box_xl);
+      form.setFieldValue('pouch_lg', settingsData?.pouch_lg);
+      form.setFieldValue('pouch_md', settingsData?.pouch_md);
+      form.setFieldValue('pouch_sm', settingsData?.pouch_sm);
+      form.setFieldValue('pouch_xl', settingsData?.pouch_xl);
+    }
+  }, [settingsData]);
 
   const handleSubmit = (values: typeof form.values) => {
     console.log('Shipping Settings:', values);

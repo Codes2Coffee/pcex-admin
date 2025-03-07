@@ -139,7 +139,7 @@ function BookingHistory() {
       onExport: () => {
         console.log('Export');
       },
-      emptyMessage: 'No active bookings to display.',
+      emptyMessage: 'No active parcels to display.',
       setParams: setParams,
       params: params,
       rows: activeRows,
@@ -178,7 +178,7 @@ function BookingHistory() {
       onExport: () => {
         console.log('Export');
       },
-      emptyMessage: 'No completed bookings to display.',
+      emptyMessage: 'No completed parcels to display.',
       setParams: setParams,
       params: params,
       rows: completedRows,
