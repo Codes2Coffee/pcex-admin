@@ -38,7 +38,7 @@ function Settings() {
       {active === 'shipping' ? (
         <Shipping settingsData={settingsData} />
       ) : (
-        <Package />
+        <Package settingsData={settingsData} />
       )}
     </Stack>
   );

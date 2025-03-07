@@ -3,6 +3,7 @@ import { useGet, usePatch, usePost } from '@/hooks/react-query/react-query';
 import {
   Box,
   Button,
+  Center,
   Checkbox,
   Divider,
   Drawer,
@@ -96,6 +97,7 @@ function CreateRole({ close, opened, editId, refetch }: Props) {
           successNotification('Role updated successfully');
           refetch();
           close();
+          form.reset();
         },
         onError: () => {
           errorNotification('Something went wrong while updating role.');
@@ -107,6 +109,7 @@ function CreateRole({ close, opened, editId, refetch }: Props) {
         successNotification('Role created successfully');
         refetch();
         close();
+        form.reset();
       },
       onError: () => {
         errorNotification('Something went wrong while creating role.');
@@ -115,7 +118,10 @@ function CreateRole({ close, opened, editId, refetch }: Props) {
   };
   return (
     <Drawer
-      onClose={close}
+      onClose={() => {
+        close();
+        form.reset();
+      }}
       opened={opened}
       title={
         <Text size="lg" fw={500}>
@@ -128,6 +134,7 @@ function CreateRole({ close, opened, editId, refetch }: Props) {
     >
       <Divider />
       <TextInput
+        mt={'md'}
         required
         label="Role Name"
         {...form.getInputProps('name')}
@@ -143,7 +150,9 @@ function CreateRole({ close, opened, editId, refetch }: Props) {
         </Button>
       </Group>
       {isLoading ? (
-        <Loader color="phBlue.9" type="dots" />
+        <Center>
+          <Loader color="phBlue.9" type="dots" />
+        </Center>
       ) : (
         <form
           onSubmit={(event) =>
@@ -151,30 +160,38 @@ function CreateRole({ close, opened, editId, refetch }: Props) {
           }
         >
           {Object.entries(permissionData ?? {})?.map(
-            ([key, value]: any, index) => (
-              <Box key={index} mb="md" mt={'md'}>
-                <Text style={{ textTransform: 'capitalize' }} fw={700}>
-                  {key.replace('_', ' ')}
-                </Text>
-                <Grid mt="sm">
-                  {Object.entries(value).map(([key, value]: any) => (
-                    <Grid.Col span={6} key={value}>
-                      <Checkbox
-                        key={value}
-                        label={key.charAt(0).toUpperCase() + key.slice(1)}
-                        checked={form.values.permissions.includes(value)}
-                        onChange={(event) =>
-                          handleCheckboxChange(
-                            event.currentTarget.checked,
-                            value,
-                          )
-                        }
-                      />
-                    </Grid.Col>
-                  ))}
-                </Grid>
-              </Box>
-            ),
+            ([key, value]: any, index) => {
+              return (
+                <Box key={index} mb="md" mt={'md'}>
+                  <Text style={{ textTransform: 'capitalize' }} fw={700}>
+                    {key.replace(/_/g, ' ')}
+                  </Text>
+                  <Grid mt="sm">
+                    {Object.entries(value).map(([subKey, value]: any) => {
+                      const formattedKey = subKey.replace(/_/g, ' ');
+                      return (
+                        <Grid.Col span={6} key={value}>
+                          <Checkbox
+                            key={value}
+                            label={
+                              formattedKey.charAt(0).toUpperCase() +
+                              formattedKey.slice(1).toLowerCase()
+                            }
+                            checked={form.values.permissions.includes(value)}
+                            onChange={(event) =>
+                              handleCheckboxChange(
+                                event.currentTarget.checked,
+                                value,
+                              )
+                            }
+                          />
+                        </Grid.Col>
+                      );
+                    })}
+                  </Grid>
+                </Box>
+              );
+            },
           )}
           {form.errors?.permissions && (
             <Text c={'red'}>{form.errors?.permissions}</Text>
@@ -182,7 +199,14 @@ function CreateRole({ close, opened, editId, refetch }: Props) {
 
           <Divider mt={'md'} />
           <Group grow gap={10} mt={'lg'}>
-            <Button variant="outline" color="defaultBlue.9" onClick={close}>
+            <Button
+              variant="outline"
+              color="defaultBlue.9"
+              onClick={() => {
+                close();
+                form.reset();
+              }}
+            >
               Cancel
             </Button>
             <Button
