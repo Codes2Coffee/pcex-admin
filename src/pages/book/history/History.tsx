@@ -1,134 +1,91 @@
 import ContentWrapper from '@/components/ContentWrapper';
 import DynamicTable from '@/components/DynamicTable';
+import { useGet } from '@/hooks/react-query/react-query';
 import useDashboardSelector from '@/hooks/useDashboardSelector';
-import { ActionIcon, Menu, Table } from '@mantine/core';
-import { IconDotsVertical, IconPencil, IconTrash } from '@tabler/icons-react';
+import { getParcelStatus } from '@/utils';
+import { formatIsoDate, formatToPeso } from '@/utils/formatters';
+import { Badge, Table } from '@mantine/core';
 import { useState } from 'react';
 // import { useNavigate } from 'react-router';
 
 function BookingHistory() {
   useDashboardSelector('history');
   // const navigate = useNavigate();
-  const [params, setParams] = useState({ search: '', limit: '', page: '' });
-  const activeRows = []?.map((_, index) => (
-    <Table.Tr key={index}>
-      <Table.Td></Table.Td>
-      <Table.Td></Table.Td>
-      <Table.Td></Table.Td>
-      <Table.Td></Table.Td>
-      <Table.Td></Table.Td>
-      <Table.Td></Table.Td>
-      <Table.Td></Table.Td>
-      <Table.Td></Table.Td>
-      <Table.Td></Table.Td>
+  const [activeParams, setActiveParams] = useState({
+    search: '',
+    limit: '',
+    page: '',
+    'filter.status': '$gt:3',
+  });
+  const [completedParams, setCompletedParams] = useState({
+    search: '',
+    limit: '',
+    page: '',
+    'filter.status': '$lt:2',
+  });
+  const { data: activeData, isLoading: activeLoading } = useGet(
+    '/admin/parcel',
+    ['getActiveParcels'],
+    activeParams,
+  );
+  const { data: completedData, isLoading: completedLoading } = useGet(
+    '/admin/parcel',
+    ['getCompletedParcels'],
+    completedParams,
+  );
+  const Rows = ({ data }: any) => (
+    <Table.Tr key={data._id}>
+      <Table.Td>{data?.ref ?? 'N/A'}</Table.Td>
+      <Table.Td>{data?.sender ?? ''}</Table.Td>
+      <Table.Td>{data?.receiver ? data?.receiver : 'N/A'}</Table.Td>
+      <Table.Td>{formatToPeso(data?.shipping?.total)}</Table.Td>
+      <Table.Td>{formatIsoDate(data?.created_at)}</Table.Td>
+      <Table.Td>{data?.origin_hub ?? 'N/A'}</Table.Td>
+      <Table.Td>{data?.destination_hub ?? 'N/A'}</Table.Td>
+      <Table.Td>{data?.shipping?.type ?? 'N/A'}</Table.Td>
       <Table.Td>
-        <Menu>
-          <Menu.Target>
-            <ActionIcon variant="subtle">
-              <IconDotsVertical />
-            </ActionIcon>
-          </Menu.Target>
-          <Menu.Dropdown>
-            <Menu.Label>Actions</Menu.Label>
-            <Menu.Item
-              leftSection={<IconPencil size={14} />}
-              onClick={() => {}}
-            >
-              View Waybill
-            </Menu.Item>
-            <Menu.Item
-              leftSection={<IconPencil size={14} />}
-              onClick={() => {
-                open();
-              }}
-            >
-              Edit
-            </Menu.Item>
-            <Menu.Label>Danger zone</Menu.Label>
-            <Menu.Item
-              color="red"
-              leftSection={<IconTrash size={14} />}
-              onClick={() => {}}
-            >
-              Delete
-            </Menu.Item>
-          </Menu.Dropdown>
-        </Menu>
+        {data?.status ? (
+          <Badge color={getParcelStatus(data?.status).color}>
+            {getParcelStatus(data?.status).label}
+          </Badge>
+        ) : (
+          'N/A'
+        )}
       </Table.Td>
     </Table.Tr>
+  );
+
+  const activeRows = activeData?.docs?.map((val: any, index: number) => (
+    <Rows data={val} key={index} />
   ));
-  const completedRows = []?.map((_, index) => (
-    <Table.Tr key={index}>
-      <Table.Td></Table.Td>
-      <Table.Td></Table.Td>
-      <Table.Td></Table.Td>
-      <Table.Td></Table.Td>
-      <Table.Td></Table.Td>
-      <Table.Td></Table.Td>
-      <Table.Td></Table.Td>
-      <Table.Td></Table.Td>
-      <Table.Td></Table.Td>
-      <Table.Td>
-        <Menu>
-          <Menu.Target>
-            <ActionIcon variant="subtle">
-              <IconDotsVertical />
-            </ActionIcon>
-          </Menu.Target>
-          <Menu.Dropdown>
-            <Menu.Label>Actions</Menu.Label>
-            <Menu.Item
-              leftSection={<IconPencil size={14} />}
-              onClick={() => {}}
-            >
-              View Waybill
-            </Menu.Item>
-            <Menu.Item
-              leftSection={<IconPencil size={14} />}
-              onClick={() => {
-                open();
-              }}
-            >
-              Edit
-            </Menu.Item>
-            <Menu.Label>Danger zone</Menu.Label>
-            <Menu.Item
-              color="red"
-              leftSection={<IconTrash size={14} />}
-              onClick={() => {}}
-            >
-              Delete
-            </Menu.Item>
-          </Menu.Dropdown>
-        </Menu>
-      </Table.Td>
-    </Table.Tr>
+  const completedRows = completedData?.docs?.map((val: any, index: number) => (
+    <Rows data={val} key={index} />
   ));
+
   const tabConfig = [
     {
       label: 'Active',
       data: {
-        docs: [],
-        totalDocs: 0,
-        pagingCounter: 0,
-        totalPages: 1,
-        page: 1,
+        docs: activeData?.docs || [],
+        totalDocs: activeData?.totalDocs,
+        pagingCounter: activeData?.pagingCounter,
+        totalPages: activeData?.totalPages,
+        page: activeData?.page,
       },
-      loading: false,
+      loading: activeLoading,
       columns: [
-        'Order No.',
-        'Manifest No.',
+        'Ref No.',
         'Sender',
         'Receiver',
+        'Total',
         'Date',
+        'Origin',
         'Destination',
-        'Payment',
         'Shipping Type',
         'Status',
-        'Action',
       ],
       onSearch: (value: any) => {
-        console.log('Search:', value);
+        setActiveParams((prev) => ({ ...prev, search: value }));
       },
       onSort: (value: any) => {
         console.log('Sort:', value);
@@ -140,34 +97,33 @@ function BookingHistory() {
         console.log('Export');
       },
       emptyMessage: 'No active parcels to display.',
-      setParams: setParams,
-      params: params,
+      setParams: setActiveParams,
+      params: activeParams,
       rows: activeRows,
     },
     {
       label: 'Completed',
       data: {
-        docs: [],
-        totalDocs: 0,
-        pagingCounter: 0,
-        totalPages: 1,
-        page: 1,
+        docs: completedData?.docs || [],
+        totalDocs: completedData?.totalDocs,
+        pagingCounter: completedData?.pagingCounter,
+        totalPages: completedData?.totalPages,
+        page: completedData?.page,
       },
-      loading: false,
+      loading: completedLoading,
       columns: [
-        'Order No.',
-        'Manifest No.',
+        'Ref No.',
         'Sender',
         'Receiver',
+        'Total',
         'Date',
+        'Origin',
         'Destination',
-        'Payment',
         'Shipping Type',
         'Status',
-        'Action',
       ],
       onSearch: (value: any) => {
-        console.log('Search:', value);
+        setCompletedParams((prev) => ({ ...prev, search: value }));
       },
       onSort: (value: any) => {
         console.log('Sort:', value);
@@ -179,8 +135,8 @@ function BookingHistory() {
         console.log('Export');
       },
       emptyMessage: 'No completed parcels to display.',
-      setParams: setParams,
-      params: params,
+      setParams: setCompletedParams,
+      params: completedParams,
       rows: completedRows,
     },
   ];

@@ -60,3 +60,17 @@ import {
     });
   };
   
+  export const useMultiPatch = (options: MutationType = {}) => {
+    return useMutation({
+      mutationKey: ["multi-patch"],
+      mutationFn: async (
+        requests: { path: string; data: any }[]
+      ): Promise<any[]> => {
+        const responses = await Promise.all(
+          requests.map(({ path, data }) => axios.patch(path, data))
+        );
+        return responses.map((response) => response.data);
+      },
+      ...options,
+    });
+  };
