@@ -2,52 +2,102 @@ import ContentWrapper from '@/components/ContentWrapper';
 import { DynamicModal } from '@/components/DynamicModal';
 import DynamicTable from '@/components/DynamicTable';
 import { errorNotification, successNotification } from '@/helpers/notification';
-import { useDelete, useGet } from '@/hooks/react-query/react-query';
+import { useDelete, useGet, usePatch } from '@/hooks/react-query/react-query';
 import useDashboardSelector from '@/hooks/useDashboardSelector';
 import { formatIsoDate } from '@/utils/formatters';
-import { ActionIcon, Menu, Table } from '@mantine/core';
+import { ActionIcon, Badge, Menu, Table } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import {
   IconCancel,
   IconDotsVertical,
   IconFileDescription,
+  IconSend2,
   IconTrash,
 } from '@tabler/icons-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import ListModal from './ListModal';
+import { getDeliveryStatus } from '@/utils';
 
 function Deliveries() {
   useDashboardSelector('deliveries');
   const navigate = useNavigate();
-  const [params, setParams] = useState({ search: '', limit: '', page: '' });
+  const [pendingParams, setPendingParams] = useState({
+    search: '',
+    limit: '',
+    page: '',
+    'filter.status': '$eq:2',
+  });
+  const [activeParams, setActiveParams] = useState({
+    search: '',
+    limit: '',
+    page: '',
+    'filter.status': '$eq:3',
+  });
+  const [completeParams, setCompleteParams] = useState({
+    search: '',
+    limit: '',
+    page: '',
+    'filter.status': '$lt:2',
+  });
   const [deleteId, setDeleteId] = useState('');
   const [viewId, setViewId] = useState('');
+  const [dispatchRef, setDispatchRef] = useState('');
+  const [receiveRef, setReceiveRef] = useState('');
   const [deleteOpened, { open: deleteOpen, close: deleteClose }] =
     useDisclosure();
   const [viewOpened, { open: viewOpen, close: viewClose }] = useDisclosure();
 
-  const { data, isLoading, refetch } = useGet(
-    '/admin/transport',
-    ['getAllTransports'],
-    params,
-  );
+  const {
+    data: pendingData,
+    isLoading: pendingLoading,
+    refetch: pendingRefetch,
+  } = useGet('/admin/transport', ['getPendingTransports'], pendingParams);
+  const {
+    data: activeData,
+    isLoading: activeLoading,
+    refetch: activeRefetch,
+  } = useGet('/admin/transport', ['getActiveTransports'], activeParams);
+  const {
+    data: completedData,
+    isLoading: completedLoading,
+    refetch: completedRefetch,
+  } = useGet('/admin/transport', ['getCompletedTransports'], completeParams);
 
   const { mutate, isPending } = useDelete(`/admin/transport/${deleteId}`);
 
-  console.log('trnas', data);
+  const { mutate: dispatch, isPending: dispatchPending } = usePatch(
+    '/admin/transport/dispatch',
+  );
+  const { mutate: receive, isPending: receivePending } = usePatch(
+    '/admin/transport/receive',
+  );
 
-  const rows = data?.docs?.map((val: any, index: any) => (
-    <Table.Tr key={index}>
-      <Table.Td>{val?.ref}</Table.Td>
-      <Table.Td>{val?.driver_name ?? 'N/A'}</Table.Td>
-      <Table.Td>{val?.origin_name ?? ''}</Table.Td>
-      <Table.Td>{val?.destination_name ?? ''}</Table.Td>
-      <Table.Td>{val?.vehicle ?? 'N/A'}</Table.Td>
+  const [dispatchOpened, { open: dispatchOpen, close: dispatchClose }] =
+    useDisclosure();
+  const [receiveOpened, { open: receiveOpen, close: receiveClose }] =
+    useDisclosure();
+
+  const Row = ({ data, type }: any) => (
+    <Table.Tr key={data?._id}>
+      <Table.Td>{data?.ref}</Table.Td>
+      <Table.Td>{data?.driver_name ?? 'N/A'}</Table.Td>
+      <Table.Td>{data?.origin_name ?? ''}</Table.Td>
+      <Table.Td>{data?.destination_name ?? ''}</Table.Td>
+      <Table.Td>{data?.vehicle ?? 'N/A'}</Table.Td>
       <Table.Td>
-        {val?.createdAt ? formatIsoDate(val?.createdAt) : 'N/A'}
+        {data?.createdAt ? formatIsoDate(data?.createdAt) : 'N/A'}
       </Table.Td>
-      <Table.Td>{val?.status ?? 'N/A'}</Table.Td>
+      <Table.Td>
+        {data?.status ? (
+          <Badge color={getDeliveryStatus(data.status).color}>
+            {getDeliveryStatus(data.status).label}
+          </Badge>
+        ) : (
+          'N/A'
+        )}
+      </Table.Td>
+
       <Table.Td>
         <Menu>
           <Menu.Target>
@@ -57,51 +107,90 @@ function Deliveries() {
           </Menu.Target>
           <Menu.Dropdown>
             <Menu.Label>Actions</Menu.Label>
+            {type === 'pending' && (
+              <Menu.Item
+                leftSection={<IconSend2 size={14} />}
+                disabled={dispatchPending}
+                color="teal"
+                onClick={() => {
+                  setDispatchRef(data?.ref);
+                  dispatchOpen();
+                }}
+              >
+                Dispatch
+              </Menu.Item>
+            )}
             <Menu.Item
               leftSection={<IconFileDescription size={14} />}
               onClick={() => {
-                setViewId(val?._id);
+                setViewId(data?._id);
                 viewOpen();
               }}
             >
               View List
             </Menu.Item>
             <Menu.Label>Danger zone</Menu.Label>
+            {type === 'active' && (
+              <>
+                <Menu.Item
+                  color="green"
+                  leftSection={<IconCancel size={14} />}
+                  onClick={() => {
+                    setReceiveRef(data?.ref);
+                    receiveOpen();
+                  }}
+                >
+                  Receive
+                </Menu.Item>
+                <Menu.Item
+                  color="orange"
+                  leftSection={<IconCancel size={14} />}
+                  onClick={() => {}}
+                >
+                  Cancel
+                </Menu.Item>
+              </>
+            )}
 
-            <Menu.Item
-              color="orange"
-              leftSection={<IconCancel size={14} />}
-              onClick={() => {}}
-            >
-              Cancel
-            </Menu.Item>
-            <Menu.Item
-              color="red"
-              leftSection={<IconTrash size={14} />}
-              onClick={() => {
-                setDeleteId(val?._id);
-                deleteOpen();
-              }}
-            >
-              Delete
-            </Menu.Item>
+            {type === 'pending' && (
+              <Menu.Item
+                color="red"
+                leftSection={<IconTrash size={14} />}
+                onClick={() => {
+                  setDeleteId(data?._id);
+                  deleteOpen();
+                }}
+              >
+                Delete
+              </Menu.Item>
+            )}
           </Menu.Dropdown>
         </Menu>
       </Table.Td>
     </Table.Tr>
+  );
+
+  const pendingRows = pendingData?.docs?.map((val: any, index: any) => (
+    <Row data={val} type="pending" key={index} />
+  ));
+  const activeRows = activeData?.docs?.map((val: any, index: any) => (
+    <Row data={val} type="active" key={index} />
+  ));
+  const completedRows = completedData?.docs?.map((val: any, index: any) => (
+    <Row data={val} type="completed" key={index} />
   ));
 
   const tabConfig = [
     {
-      label: 'Active',
+      label: 'Pending',
       data: {
-        docs: data?.docs || [],
-        totalDocs: data?.totalDocs,
-        pagingCounter: data?.pagingCounter,
-        totalPages: data?.totalPages,
-        page: data?.page,
+        docs: pendingData?.docs || [],
+        totalDocs: pendingData?.totalDocs,
+        pagingCounter: pendingData?.pagingCounter,
+        totalPages: pendingData?.totalPages,
+        page: pendingData?.page,
       },
-      loading: isLoading,
+      loading: pendingLoading,
       columns: [
         'Ref No.',
         'Driver',
@@ -113,7 +202,7 @@ function Deliveries() {
         'Action',
       ],
       onSearch: (value: any) => {
-        setParams((prev) => ({ ...prev, search: value }));
+        setPendingParams((prev) => ({ ...prev, search: value }));
       },
       onSort: (value: any) => {
         console.log('Sort:', value);
@@ -128,9 +217,89 @@ function Deliveries() {
         navigate('/book');
       },
       emptyMessage: 'No Deliveries to display.',
-      setParams: setParams,
-      params: params,
-      rows: rows,
+      setParams: setPendingParams,
+      params: pendingParams,
+      rows: pendingRows,
+    },
+    {
+      label: 'Active',
+      data: {
+        docs: activeData?.docs || [],
+        totalDocs: activeData?.totalDocs,
+        pagingCounter: activeData?.pagingCounter,
+        totalPages: activeData?.totalPages,
+        page: activeData?.page,
+      },
+      loading: activeLoading,
+      columns: [
+        'Ref No.',
+        'Driver',
+        'Origin',
+        'Destination',
+        'Vehicle',
+        'Date',
+        'Status',
+        'Action',
+      ],
+      onSearch: (value: any) => {
+        setActiveParams((prev) => ({ ...prev, search: value }));
+      },
+      onSort: (value: any) => {
+        console.log('Sort:', value);
+      },
+      onFilter: (value: any) => {
+        console.log('Filter:', value);
+      },
+      onExport: () => {
+        console.log('Export');
+      },
+      onAddNew: () => {
+        navigate('/book');
+      },
+      emptyMessage: 'No Deliveries to display.',
+      setParams: setActiveParams,
+      params: activeParams,
+      rows: activeRows,
+    },
+    {
+      label: 'Completed',
+      data: {
+        docs: completedData?.docs || [],
+        totalDocs: completedData?.totalDocs,
+        pagingCounter: completedData?.pagingCounter,
+        totalPages: completedData?.totalPages,
+        page: completedData?.page,
+      },
+      loading: completedLoading,
+      columns: [
+        'Ref No.',
+        'Driver',
+        'Origin',
+        'Destination',
+        'Vehicle',
+        'Date',
+        'Status',
+        'Action',
+      ],
+      onSearch: (value: any) => {
+        setCompleteParams((prev) => ({ ...prev, search: value }));
+      },
+      onSort: (value: any) => {
+        console.log('Sort:', value);
+      },
+      onFilter: (value: any) => {
+        console.log('Filter:', value);
+      },
+      onExport: () => {
+        console.log('Export');
+      },
+      onAddNew: () => {
+        navigate('/book');
+      },
+      emptyMessage: 'No Deliveries to display.',
+      setParams: setCompleteParams,
+      params: completeParams,
+      rows: completedRows,
     },
   ];
   return (
@@ -158,7 +327,7 @@ function Deliveries() {
               {
                 onSuccess: () => {
                   successNotification('Successfully deleted delivery.');
-                  refetch();
+                  pendingRefetch();
                   deleteClose();
                 },
                 onError: (e: any) => {
@@ -173,7 +342,82 @@ function Deliveries() {
         />
       )}
       {viewOpened && (
-        <ListModal close={viewClose} id={viewId} opened={viewOpened} />
+        <ListModal
+          close={() => {
+            setViewId('');
+            viewClose();
+          }}
+          id={viewId}
+          opened={viewOpened}
+        />
+      )}
+      {dispatchOpened && (
+        <DynamicModal
+          onClose={() => {
+            setDispatchRef('');
+            dispatchClose();
+          }}
+          opened={dispatchOpened}
+          title={`Dispatch transport?`}
+          type="info"
+          description="You are about to dispatch this shipment for transport. Please ensure all packages are correctly assigned and scanned before proceeding."
+          onCancel={() => {
+            setDispatchRef('');
+            dispatchClose();
+          }}
+          onProceed={() => {
+            dispatch(
+              { ref: dispatchRef },
+              {
+                onSuccess: () => {
+                  successNotification('Transport dispatched successfully.');
+                  setDispatchRef('');
+                  dispatchClose();
+                  pendingRefetch();
+                  activeRefetch();
+                },
+                onError: (e: any) => {
+                  errorNotification(`Dispatch failed. ${e?.code ?? ''}`);
+                },
+              },
+            );
+          }}
+          proceedLoading={dispatchPending}
+        />
+      )}
+      {receiveOpened && (
+        <DynamicModal
+          onClose={() => {
+            setReceiveRef('');
+            receiveClose();
+          }}
+          opened={receiveOpened}
+          title={`Dispatch transport?`}
+          type="info"
+          description="You are about to dispatch this shipment for transport. Please ensure all packages are correctly assigned and scanned before proceeding."
+          onCancel={() => {
+            setReceiveRef('');
+            receiveClose();
+          }}
+          onProceed={() => {
+            receive(
+              { ref: receiveRef },
+              {
+                onSuccess: () => {
+                  successNotification('Transport received successfully.');
+                  setReceiveRef('');
+                  receiveClose();
+                  activeRefetch();
+                  completedRefetch();
+                },
+                onError: (e: any) => {
+                  errorNotification(`Receive failed. ${e?.code ?? ''}`);
+                },
+              },
+            );
+          }}
+          proceedLoading={receivePending}
+        />
       )}
     </>
   );

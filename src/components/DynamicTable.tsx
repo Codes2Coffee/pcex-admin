@@ -49,6 +49,8 @@ export interface TabConfig {
   rows: any;
   requiredPermissions?: string[];
   topElements?: React.ReactNode;
+  addLabel?: string;
+  hidePagination?: boolean;
 }
 
 interface DynamicTableProps {
@@ -196,7 +198,7 @@ const DynamicTable: React.FC<DynamicTableProps> = ({ tabsConfig }) => {
                 leftSection={<IconPlus />}
                 onClick={activeTabConfig.onAddNew}
               >
-                Create
+                {activeTabConfig.addLabel ?? 'Create'}
               </BlueButton>
             )}
           </Group>
@@ -244,41 +246,44 @@ const DynamicTable: React.FC<DynamicTableProps> = ({ tabsConfig }) => {
               ))}
 
           {/* </Paper> */}
-          <Group justify="space-between" mt={50} mb={100}>
-            <NativeSelect
-              data={['10', '20', '50', '100']}
-              size="xs"
-              value={activeTabConfig?.params?.limit?.toString()}
-              onChange={(e) => {
-                activeTabConfig?.setParams({
-                  ...activeTabConfig?.params,
-                  limit: e.target.value,
-                });
-              }}
-            />
-            <Group align="center">
-              <Text>
-                {activeTabConfig?.data?.pagingCounter}-
-                {activeTabConfig?.data?.totalPages ===
-                activeTabConfig?.data?.page
-                  ? activeTabConfig?.data?.totalDocs
-                  : activeTabConfig?.data?.page * activeTabConfig?.data?.limit}
-                /{activeTabConfig?.data?.totalDocs}
-              </Text>
-              <Pagination
-                total={activeTabConfig?.data?.totalPages || 1}
-                value={activeTabConfig.params.page || 1}
-                defaultValue={1}
-                siblings={1}
-                onChange={(val) =>
-                  activeTabConfig.setParams((params: any) => ({
-                    ...params,
-                    page: val,
-                  }))
-                }
+          {!activeTabConfig?.hidePagination && (
+            <Group justify="space-between" mt={50} mb={100}>
+              <NativeSelect
+                data={['10', '20', '50', '100']}
+                size="xs"
+                value={activeTabConfig?.params?.limit?.toString()}
+                onChange={(e) => {
+                  activeTabConfig?.setParams({
+                    ...activeTabConfig?.params,
+                    limit: e.target.value,
+                  });
+                }}
               />
+              <Group align="center">
+                <Text>
+                  {activeTabConfig?.data?.pagingCounter}-
+                  {activeTabConfig?.data?.totalPages ===
+                  activeTabConfig?.data?.page
+                    ? activeTabConfig?.data?.totalDocs
+                    : activeTabConfig?.data?.page *
+                      activeTabConfig?.data?.limit}
+                  /{activeTabConfig?.data?.totalDocs}
+                </Text>
+                <Pagination
+                  total={activeTabConfig?.data?.totalPages || 1}
+                  value={activeTabConfig.params.page || 1}
+                  defaultValue={1}
+                  siblings={1}
+                  onChange={(val) =>
+                    activeTabConfig.setParams((params: any) => ({
+                      ...params,
+                      page: val,
+                    }))
+                  }
+                />
+              </Group>
             </Group>
-          </Group>
+          )}
         </>
       )}
     </Paper>

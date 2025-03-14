@@ -1,6 +1,6 @@
 import ContentWrapper from '@/components/ContentWrapper';
 import DynamicTable, { TabConfig } from '@/components/DynamicTable';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ActionIcon,
   Button,
@@ -22,14 +22,23 @@ import { useDelete, useGet } from '@/hooks/react-query/react-query';
 import { formatIsoDate, formatToPeso } from '@/utils/formatters';
 import { DynamicModal } from '@/components/DynamicModal';
 import { errorNotification, successNotification } from '@/helpers/notification';
+import Load from './Load';
 
 function Book() {
   useDashboardSelector('book');
-  const [params, setParams] = useState({ search: '', limit: '', page: '' });
+  const [params, setParams] = useState({
+    search: '',
+    limit: '',
+    page: '',
+    'filter.status': `$eq:3`,
+  });
   const [opened, { open, close }] = useDisclosure(false);
   const [edit, setEdit] = useState('');
   const [deleteId, setDeleteId] = useState('');
   const [selectedParcels, setSelectedParcels] = useState<string[]>([]);
+
+  const [filteredData, setFilteredData] = useState([]);
+
   const { data, isLoading, refetch } = useGet(
     '/admin/parcel',
     ['getBookingParcels'],
@@ -39,8 +48,15 @@ function Book() {
     `/admin/parcel/${deleteId}`,
   );
 
+  useEffect(() => {
+    if (data && !isLoading) {
+      setFilteredData(data.docs?.filter((val: any) => val.status === 3));
+    }
+  }, [data, isLoading]);
+
   const [deleteOpened, { open: deleteOpen, close: deleteClose }] =
     useDisclosure();
+  const [loadOpened, { open: loadOpen, close: loadClose }] = useDisclosure();
 
   const checkUnique = (selectedIds: string[], data: any[], key: string) => {
     const selectedParcels = data.filter((item) =>
@@ -52,7 +68,7 @@ function Book() {
     return uniqueData.size === 1;
   };
 
-  const rows = data?.docs?.map((par: any, index: number) => (
+  const rows = filteredData?.map((par: any, index: number) => (
     <Table.Tr key={index}>
       <Table.Td>
         <Checkbox
@@ -68,19 +84,8 @@ function Book() {
           }}
         />
       </Table.Td>
-      <Table.Td>
-        {par?.sender?.first_name} {par?.sender?.middle_name}{' '}
-        {par?.sender?.last_name}
-      </Table.Td>
-      <Table.Td>
-        {par?.receiver
-          ? par?.receiver?.first_name +
-            ' ' +
-            par?.receiver?.middle_name +
-            ' ' +
-            par?.receiver?.last_name
-          : 'N/A'}
-      </Table.Td>
+      <Table.Td>{par?.sender ?? ''}</Table.Td>
+      <Table.Td>{par?.receiver ? par?.receiver : 'N/A'}</Table.Td>
       <Table.Td>{formatToPeso(par?.shipping?.total)}</Table.Td>
       <Table.Td>{formatIsoDate(par?.created_at)}</Table.Td>
       <Table.Td>N/A</Table.Td>
@@ -142,14 +147,14 @@ function Book() {
           color="phBlue.9"
           checked={selectedParcels.length > 0}
           indeterminate={
-            selectedParcels.length < data?.docs?.length &&
+            selectedParcels.length < filteredData?.length &&
             selectedParcels.length > 0
           }
           onChange={() => {
             if (selectedParcels.length > 0) {
               setSelectedParcels([]);
             } else {
-              setSelectedParcels(data?.docs?.map((par: any) => par._id));
+              setSelectedParcels(filteredData?.map((par: any) => par._id));
             }
           }}
         />,
@@ -174,28 +179,29 @@ function Book() {
         console.log('Export');
       },
       onAddNew: open,
+      addLabel: 'Add',
       emptyMessage: 'No bookings to display.',
       setParams: setParams,
       params: params,
       rows: rows,
-      topElements:
-        selectedParcels.length > 0 ? (
-          <Group justify="flex-end">
-            <Button
-              color="green"
-              onClick={() => {
-                const isUnique = checkUnique(
-                  selectedParcels,
-                  data?.docs,
-                  'destination',
-                );
-                console.log(isUnique);
-              }}
-            >
-              Dispatch
-            </Button>
-          </Group>
-        ) : undefined,
+      topElements: (
+        <Group justify="flex-end">
+          <Button
+            color="green"
+            onClick={() => {
+              const isUnique = checkUnique(
+                selectedParcels,
+                data?.docs,
+                'destination',
+              );
+              console.log(isUnique);
+              loadOpen();
+            }}
+          >
+            {selectedParcels.length > 0 ? 'Assign' : 'Create Transport'}
+          </Button>
+        </Group>
+      ),
     },
   ];
   return (
@@ -242,6 +248,14 @@ function Book() {
             );
           }}
           proceedLoading={deletePending}
+        />
+      )}
+      {loadOpened && (
+        <Load
+          refetch={refetch}
+          close={loadClose}
+          opened={loadOpened}
+          parcels={selectedParcels}
         />
       )}
     </ContentWrapper>

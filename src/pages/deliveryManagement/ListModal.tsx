@@ -1,4 +1,5 @@
-import DynamicTable from '@/components/DynamicTable';
+import DynamicTable, { TabConfig } from '@/components/DynamicTable';
+import { useGet } from '@/hooks/react-query/react-query';
 import { formatIsoDate, formatToPeso } from '@/utils/formatters';
 import { ActionIcon, Menu, Modal, Table } from '@mantine/core';
 import { IconDotsVertical, IconLicense } from '@tabler/icons-react';
@@ -9,10 +10,19 @@ interface Props {
   close: () => void;
   id: string;
 }
-function ListModal({ close, opened }: Props) {
+function ListModal({ close, opened, id }: Props) {
   const [params, setParams] = useState({ search: '', limit: '', page: '' });
 
-  const rows = []?.map((par: any, index: number) => (
+  const { data, isLoading } = useGet(
+    `/admin/transport/${id}/parcel`,
+    ['getParcelByTransport'],
+    params,
+    !!id,
+  );
+
+  console.log('tr parcels: ', data);
+
+  const rows = data?.map((par: any, index: number) => (
     <Table.Tr key={index}>
       <Table.Td>
         {par?.sender?.first_name} {par?.sender?.middle_name}{' '}
@@ -51,17 +61,17 @@ function ListModal({ close, opened }: Props) {
       </Table.Td>
     </Table.Tr>
   ));
-  const tabConfig = [
+  const tabConfig: TabConfig[] = [
     {
       label: 'List',
       data: {
-        docs: [],
-        totalDocs: 0,
+        docs: data,
+        totalDocs: data?.length,
         pagingCounter: 0,
         totalPages: 0,
         page: 1,
       },
-      loading: false,
+      loading: isLoading,
       columns: [
         'Sender',
         'Receiver',
@@ -87,6 +97,7 @@ function ListModal({ close, opened }: Props) {
       setParams: setParams,
       params: params,
       rows: rows,
+      hidePagination: true,
     },
   ];
   return (
