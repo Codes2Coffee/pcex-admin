@@ -15,13 +15,13 @@ import {
   IconTrash,
 } from '@tabler/icons-react';
 import { useState } from 'react';
-import { useNavigate } from 'react-router';
 import ListModal from './ListModal';
 import { getDeliveryStatus } from '@/utils';
+import Load from '../book/Load';
 
 function Deliveries() {
   useDashboardSelector('deliveries');
-  const navigate = useNavigate();
+  const [loadOpened, { open: loadOpen, close: loadClose }] = useDisclosure();
   const [pendingParams, setPendingParams] = useState({
     search: '',
     limit: '',
@@ -214,7 +214,7 @@ function Deliveries() {
         console.log('Export');
       },
       onAddNew: () => {
-        navigate('/book');
+        loadOpen();
       },
       emptyMessage: 'No Deliveries to display.',
       setParams: setPendingParams,
@@ -254,7 +254,7 @@ function Deliveries() {
         console.log('Export');
       },
       onAddNew: () => {
-        navigate('/book');
+        loadOpen();
       },
       emptyMessage: 'No Deliveries to display.',
       setParams: setActiveParams,
@@ -294,7 +294,7 @@ function Deliveries() {
         console.log('Export');
       },
       onAddNew: () => {
-        navigate('/book');
+        loadOpen();
       },
       emptyMessage: 'No Deliveries to display.',
       setParams: setCompleteParams,
@@ -418,6 +418,9 @@ function Deliveries() {
           }}
           proceedLoading={receivePending}
         />
+      )}
+      {loadOpened && (
+        <Load refetch={pendingRefetch} close={loadClose} opened={loadOpened} />
       )}
     </>
   );

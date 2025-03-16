@@ -23,14 +23,14 @@ import { useState } from 'react';
 interface Props {
   close: () => void;
   opened: boolean;
-  parcels: string[];
+  parcels?: string[];
   editId?: string;
   refetch: (
     options?: RefetchOptions,
   ) => Promise<QueryObserverResult<any, Error>>;
 }
 
-function Load({ close, opened, parcels, editId, refetch }: Props) {
+function Load({ close, opened, parcels = [], editId, refetch }: Props) {
   const [selected, setSelected] = useState('new');
   const [selectedTransport, setSelectedTransport] = useState('');
   const [params, setParams] = useState({
