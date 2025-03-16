@@ -1,6 +1,6 @@
 import ContentWrapper from '@/components/ContentWrapper';
 import DynamicTable, { TabConfig } from '@/components/DynamicTable';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import {
   ActionIcon,
   Button,
@@ -37,8 +37,6 @@ function Book() {
   const [deleteId, setDeleteId] = useState('');
   const [selectedParcels, setSelectedParcels] = useState<string[]>([]);
 
-  const [filteredData, setFilteredData] = useState([]);
-
   const { data, isLoading, refetch } = useGet(
     '/admin/parcel',
     ['getBookingParcels'],
@@ -47,12 +45,6 @@ function Book() {
   const { mutate: deleteMutate, isPending: deletePending } = useDelete(
     `/admin/parcel/${deleteId}`,
   );
-
-  useEffect(() => {
-    if (data && !isLoading) {
-      setFilteredData(data.docs?.filter((val: any) => val.status === 3));
-    }
-  }, [data, isLoading]);
 
   const [deleteOpened, { open: deleteOpen, close: deleteClose }] =
     useDisclosure();
@@ -68,7 +60,7 @@ function Book() {
     return uniqueData.size === 1;
   };
 
-  const rows = filteredData?.map((par: any, index: number) => (
+  const rows = data?.docs?.map((par: any, index: number) => (
     <Table.Tr key={index}>
       <Table.Td>
         <Checkbox
@@ -147,14 +139,14 @@ function Book() {
           color="phBlue.9"
           checked={selectedParcels.length > 0}
           indeterminate={
-            selectedParcels.length < filteredData?.length &&
+            selectedParcels.length < data?.docs?.length &&
             selectedParcels.length > 0
           }
           onChange={() => {
             if (selectedParcels.length > 0) {
               setSelectedParcels([]);
             } else {
-              setSelectedParcels(filteredData?.map((par: any) => par._id));
+              setSelectedParcels(data?.docs?.map((par: any) => par._id));
             }
           }}
         />,
