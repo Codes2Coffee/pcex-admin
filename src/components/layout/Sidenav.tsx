@@ -9,7 +9,7 @@ import {
 } from '@mantine/core';
 import {
   IconAdjustmentsDollar,
-  IconCheckupList,
+  // IconCheckupList,
   IconChevronRight,
   IconExchange,
   IconLayoutDashboardFilled,
@@ -17,6 +17,7 @@ import {
   IconSettingsFilled,
   IconSteeringWheelFilled,
   IconTruck,
+  IconTruckDelivery,
   IconUserFilled,
   IconUsersGroup,
 } from '@tabler/icons-react';
@@ -98,7 +99,7 @@ const navData: NavItem[] = [
     id: 'deliveries',
     label: 'Delivery Management',
     href: '/deliveries',
-    icon: <IconCheckupList />,
+    icon: <IconTruckDelivery />,
   },
   {
     id: 'drivers',

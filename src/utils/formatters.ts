@@ -1,3 +1,5 @@
+import { deliveryType } from "./package";
+
 // dateFormatter.ts
 export const formatIsoDate = (isoDateString: string): string => {
   if (!isoDateString) {
@@ -61,3 +63,19 @@ export const formatIsoDate = (isoDateString: string): string => {
     }).format(numberValue);
   }
   
+  export function formatToPesoV2(value: string | number): string {
+    const numberValue = typeof value === "string" ? parseFloat(value) : value;
+  
+    // If the value is not a valid number, return "₱0.00"
+    if (isNaN(numberValue) || numberValue === null) {
+      return "PHP0.00";
+    }
+  
+    // Format with the peso sign and limit to 2 decimal places
+    return `PHP${numberValue.toFixed(2)}`;
+  }
+
+  export const getDeliveryTypeLabel = (value: string): string => {
+    const type = deliveryType.find((type) => type.value === value);
+    return type ? type.label : "Unknown Delivery Type";
+  };

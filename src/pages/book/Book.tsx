@@ -12,20 +12,28 @@ import {
 import { useDisclosure } from '@mantine/hooks';
 import {
   IconDotsVertical,
-  IconLicense,
+  IconEye,
   IconPencil,
   IconTrash,
 } from '@tabler/icons-react';
 import CreateBooking from './create/Create';
 import useDashboardSelector from '@/hooks/useDashboardSelector';
 import { useDelete, useGet } from '@/hooks/react-query/react-query';
-import { formatIsoDate, formatToPeso } from '@/utils/formatters';
+import {
+  formatIsoDate,
+  formatToPeso,
+  getDeliveryTypeLabel,
+} from '@/utils/formatters';
 import { DynamicModal } from '@/components/DynamicModal';
 import { errorNotification, successNotification } from '@/helpers/notification';
 import Load from './Load';
+import ParcelDetailsModal from '@/components/transactions/ParcelDetailsModal';
+import { useParcelDetailsModal } from '@/hooks/useParcelDetailsModal';
 
 function Book() {
   useDashboardSelector('book');
+  const { showParcelDetailsModal, viewClose, viewId, viewOpened } =
+    useParcelDetailsModal();
   const [params, setParams] = useState({
     search: '',
     limit: '',
@@ -76,12 +84,13 @@ function Book() {
           }}
         />
       </Table.Td>
+      <Table.Td>{par?.tracking_number ?? 'N/A'}</Table.Td>
       <Table.Td>{par?.sender ?? ''}</Table.Td>
       <Table.Td>{par?.receiver ? par?.receiver : 'N/A'}</Table.Td>
       <Table.Td>{formatToPeso(par?.shipping?.total)}</Table.Td>
       <Table.Td>{formatIsoDate(par?.created_at)}</Table.Td>
-      <Table.Td>N/A</Table.Td>
-      <Table.Td>N/A</Table.Td>
+      <Table.Td>{par?.destination_hub ?? 'N/A'}</Table.Td>
+      <Table.Td>{getDeliveryTypeLabel(par?.delivery_type ?? '')}</Table.Td>
       <Table.Td>
         <Menu>
           <Menu.Target>
@@ -92,10 +101,12 @@ function Book() {
           <Menu.Dropdown>
             <Menu.Label>Actions</Menu.Label>
             <Menu.Item
-              leftSection={<IconLicense size={14} />}
-              onClick={() => {}}
+              leftSection={<IconEye size={14} />}
+              onClick={() => {
+                showParcelDetailsModal(par._id);
+              }}
             >
-              View Waybill
+              View
             </Menu.Item>
             <Menu.Item
               leftSection={<IconPencil size={14} />}
@@ -150,6 +161,7 @@ function Book() {
             }
           }}
         />,
+        'Tracking No.',
         'Sender',
         'Receiver',
         'Total',
@@ -248,6 +260,15 @@ function Book() {
           close={loadClose}
           opened={loadOpened}
           parcels={selectedParcels}
+        />
+      )}
+      {viewOpened && (
+        <ParcelDetailsModal
+          close={() => {
+            viewClose();
+          }}
+          opened={viewOpened}
+          viewId={viewId ?? ''}
         />
       )}
     </ContentWrapper>

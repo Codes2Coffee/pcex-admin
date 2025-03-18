@@ -1,8 +1,14 @@
 import DynamicTable, { TabConfig } from '@/components/DynamicTable';
+import ParcelDetailsModal from '@/components/transactions/ParcelDetailsModal';
 import { useGet } from '@/hooks/react-query/react-query';
-import { formatIsoDate, formatToPeso } from '@/utils/formatters';
+import { useParcelDetailsModal } from '@/hooks/useParcelDetailsModal';
+import {
+  formatIsoDate,
+  formatToPeso,
+  getDeliveryTypeLabel,
+} from '@/utils/formatters';
 import { ActionIcon, Menu, Modal, Table } from '@mantine/core';
-import { IconDotsVertical, IconLicense } from '@tabler/icons-react';
+import { IconDotsVertical, IconEye } from '@tabler/icons-react';
 import { useState } from 'react';
 
 interface Props {
@@ -11,6 +17,8 @@ interface Props {
   id: string;
 }
 function ListModal({ close, opened, id }: Props) {
+  const { showParcelDetailsModal, viewClose, viewId, viewOpened } =
+    useParcelDetailsModal();
   const [params, setParams] = useState({ search: '', limit: '', page: '' });
 
   const { data, isLoading } = useGet(
@@ -39,8 +47,8 @@ function ListModal({ close, opened, id }: Props) {
       </Table.Td>
       <Table.Td>{formatToPeso(par?.shipping?.total)}</Table.Td>
       <Table.Td>{formatIsoDate(par?.created_at)}</Table.Td>
-      <Table.Td>N/A</Table.Td>
-      <Table.Td>N/A</Table.Td>
+      <Table.Td>{par?.destination_hub ?? 'N/A'}</Table.Td>
+      <Table.Td>{getDeliveryTypeLabel(par?.delivery_type ?? '')}</Table.Td>
       <Table.Td>
         <Menu>
           <Menu.Target>
@@ -51,10 +59,12 @@ function ListModal({ close, opened, id }: Props) {
           <Menu.Dropdown>
             <Menu.Label>Actions</Menu.Label>
             <Menu.Item
-              leftSection={<IconLicense size={14} />}
-              onClick={() => {}}
+              leftSection={<IconEye size={14} />}
+              onClick={() => {
+                showParcelDetailsModal(par._id);
+              }}
             >
-              View Waybill
+              View
             </Menu.Item>
           </Menu.Dropdown>
         </Menu>
@@ -103,6 +113,15 @@ function ListModal({ close, opened, id }: Props) {
   return (
     <Modal onClose={close} opened={opened} size={'xl'}>
       <DynamicTable tabsConfig={tabConfig} />
+      {viewOpened && (
+        <ParcelDetailsModal
+          close={() => {
+            viewClose();
+          }}
+          opened={viewOpened}
+          viewId={viewId ?? ''}
+        />
+      )}
     </Modal>
   );
 }
