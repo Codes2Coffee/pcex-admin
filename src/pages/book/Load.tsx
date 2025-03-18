@@ -18,7 +18,7 @@ import {
 } from '@mantine/core';
 import { useForm } from '@mantine/form';
 import { QueryObserverResult, RefetchOptions } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 interface Props {
   close: () => void;
@@ -45,6 +45,12 @@ function Load({ close, opened, parcels = [], editId, refetch }: Props) {
   const { mutate, isPending } = usePost('/admin/transport');
   const { mutate: update, isPending: updatePending } = usePatch(
     `/admin/transport/${editId}`,
+  );
+  const { data: transportDetails } = useGet(
+    ``,
+    ['getTransportDetails'],
+    undefined,
+    !!editId,
   );
   const { data: transportsData } = useGet(
     '/admin/transport',
@@ -89,6 +95,9 @@ function Load({ close, opened, parcels = [], editId, refetch }: Props) {
       },
     },
   });
+  console.log('details: ', transportDetails);
+  useEffect(() => {}, [transportDetails, editId]);
+
   const handleSubmit = (values: any) => {
     if (editId) {
       update(values, {
@@ -129,7 +138,11 @@ function Load({ close, opened, parcels = [], editId, refetch }: Props) {
         name="createTransport"
         label={
           <Text size="xl">
-            {parcels.length > 0 ? 'Assign Parcels' : 'Create Transport'}
+            {parcels.length > 0
+              ? 'Assign Parcels'
+              : editId
+                ? 'Edit Transport'
+                : 'Create Transport'}
           </Text>
         }
         description={

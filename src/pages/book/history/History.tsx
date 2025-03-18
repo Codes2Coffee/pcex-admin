@@ -1,15 +1,20 @@
 import ContentWrapper from '@/components/ContentWrapper';
 import DynamicTable from '@/components/DynamicTable';
+import ParcelDetailsModal from '@/components/transactions/ParcelDetailsModal';
 import { useGet } from '@/hooks/react-query/react-query';
 import useDashboardSelector from '@/hooks/useDashboardSelector';
+import { useParcelDetailsModal } from '@/hooks/useParcelDetailsModal';
 import { getParcelStatus } from '@/utils';
 import { formatIsoDate, formatToPeso } from '@/utils/formatters';
-import { Badge, Table } from '@mantine/core';
+import { ActionIcon, Badge, Menu, Table } from '@mantine/core';
+import { IconDotsVertical, IconEye } from '@tabler/icons-react';
 import { useState } from 'react';
 // import { useNavigate } from 'react-router';
 
 function BookingHistory() {
   useDashboardSelector('history');
+  const { showParcelDetailsModal, viewClose, viewId, viewOpened } =
+    useParcelDetailsModal();
   // const navigate = useNavigate();
   const [activeParams, setActiveParams] = useState({
     search: '',
@@ -51,6 +56,26 @@ function BookingHistory() {
         ) : (
           'N/A'
         )}
+      </Table.Td>
+      <Table.Td>
+        <Menu>
+          <Menu.Target>
+            <ActionIcon variant="subtle">
+              <IconDotsVertical />
+            </ActionIcon>
+          </Menu.Target>
+          <Menu.Dropdown>
+            <Menu.Label>Actions</Menu.Label>
+            <Menu.Item
+              leftSection={<IconEye size={14} />}
+              onClick={() => {
+                showParcelDetailsModal(data._id);
+              }}
+            >
+              View
+            </Menu.Item>
+          </Menu.Dropdown>
+        </Menu>
       </Table.Td>
     </Table.Tr>
   );
@@ -143,6 +168,15 @@ function BookingHistory() {
   return (
     <ContentWrapper>
       <DynamicTable tabsConfig={tabConfig} />
+      {viewOpened && (
+        <ParcelDetailsModal
+          close={() => {
+            viewClose();
+          }}
+          opened={viewOpened}
+          viewId={viewId ?? ''}
+        />
+      )}
     </ContentWrapper>
   );
 }

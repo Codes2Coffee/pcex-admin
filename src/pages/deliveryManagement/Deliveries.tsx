@@ -8,9 +8,10 @@ import { formatIsoDate } from '@/utils/formatters';
 import { ActionIcon, Badge, Menu, Table } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import {
-  IconCancel,
   IconDotsVertical,
   IconFileDescription,
+  IconPackageImport,
+  IconPencil,
   IconSend2,
   IconTrash,
 } from '@tabler/icons-react';
@@ -42,6 +43,7 @@ function Deliveries() {
   });
   const [deleteId, setDeleteId] = useState('');
   const [viewId, setViewId] = useState('');
+  const [editId, setEditId] = useState('');
   const [dispatchRef, setDispatchRef] = useState('');
   const [receiveRef, setReceiveRef] = useState('');
   const [deleteOpened, { open: deleteOpen, close: deleteClose }] =
@@ -129,12 +131,24 @@ function Deliveries() {
             >
               View List
             </Menu.Item>
+            {type === 'pending' && (
+              <Menu.Item
+                leftSection={<IconPencil size={14} />}
+                onClick={() => {
+                  setEditId(data?._id);
+                  loadOpen();
+                }}
+              >
+                Edit
+              </Menu.Item>
+            )}
+
             <Menu.Label>Danger zone</Menu.Label>
             {type === 'active' && (
               <>
                 <Menu.Item
                   color="green"
-                  leftSection={<IconCancel size={14} />}
+                  leftSection={<IconPackageImport size={14} />}
                   onClick={() => {
                     setReceiveRef(data?.ref);
                     receiveOpen();
@@ -142,13 +156,13 @@ function Deliveries() {
                 >
                   Receive
                 </Menu.Item>
-                <Menu.Item
+                {/* <Menu.Item
                   color="orange"
                   leftSection={<IconCancel size={14} />}
                   onClick={() => {}}
                 >
                   Cancel
-                </Menu.Item>
+                </Menu.Item> */}
               </>
             )}
 
@@ -420,7 +434,15 @@ function Deliveries() {
         />
       )}
       {loadOpened && (
-        <Load refetch={pendingRefetch} close={loadClose} opened={loadOpened} />
+        <Load
+          refetch={pendingRefetch}
+          close={() => {
+            setEditId('');
+            loadClose();
+          }}
+          opened={loadOpened}
+          editId={editId}
+        />
       )}
     </>
   );

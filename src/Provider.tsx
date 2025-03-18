@@ -130,6 +130,13 @@ const theme = createTheme({
         },
       }),
     },
+    Tabs: {
+      styles: () => ({
+        tab: {
+          outline: 0,
+        },
+      }),
+    },
   },
 });
 

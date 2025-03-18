@@ -45,6 +45,7 @@ function Shipping({ settingsData }: Props) {
       base_price: 0,
     },
     tax: 0,
+    shipping_computation_type: 0,
   };
   const form = useForm({
     initialValues: initialShippingSettings,
@@ -71,6 +72,10 @@ function Shipping({ settingsData }: Props) {
       );
       form.setFieldValue('shipping_valuation', settingsData.shipping_valuation);
       form.setFieldValue('tax', settingsData.tax);
+      form.setFieldValue(
+        'shipping_computation_type',
+        settingsData.shipping_computation_type,
+      );
     }
   }, [settingsData]);
 
@@ -140,7 +145,12 @@ function Shipping({ settingsData }: Props) {
           <Text size="md" fw={'600'}>
             Zone Fee
           </Text>
-          <Switch />
+          <Switch
+            checked={form.values.shipping_computation_type === 0}
+            onChange={() => {
+              form.setFieldValue('shipping_computation_type', 0);
+            }}
+          />
         </Flex>
         <Grid mt={'md'}>
           <Grid.Col span={{ base: 12, md: 4 }}>
@@ -183,7 +193,12 @@ function Shipping({ settingsData }: Props) {
           <Text size="md" fw={'600'}>
             Distance
           </Text>
-          <Switch />
+          <Switch
+            checked={form.values.shipping_computation_type === 1}
+            onChange={() => {
+              form.setFieldValue('shipping_computation_type', 1);
+            }}
+          />
         </Flex>
         <Grid mt={'md'}>
           <Grid.Col span={{ base: 12, md: 4 }}>
