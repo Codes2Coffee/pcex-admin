@@ -91,7 +91,7 @@ const navData: NavItem[] = [
       />
     ),
     sublinks: [
-      { label: 'Book A Delivery', href: '/book', id: 'book' },
+      { label: 'Create Parcel', href: '/create-parcel', id: 'create-parcel' },
       { label: 'History', href: '/history', id: 'history' },
     ],
   },

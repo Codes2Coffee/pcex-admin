@@ -46,6 +46,7 @@ function Shipping({ settingsData }: Props) {
     },
     tax: 0,
     shipping_computation_type: 0,
+    rate_per_km: 0,
   };
   const form = useForm({
     initialValues: initialShippingSettings,
@@ -76,6 +77,7 @@ function Shipping({ settingsData }: Props) {
         'shipping_computation_type',
         settingsData.shipping_computation_type,
       );
+      form.setFieldValue('rate_per_km', settingsData.rate_per_km);
     }
   }, [settingsData]);
 
@@ -202,7 +204,11 @@ function Shipping({ settingsData }: Props) {
         </Flex>
         <Grid mt={'md'}>
           <Grid.Col span={{ base: 12, md: 4 }}>
-            <NumberInput label="Rate/km" />
+            <NumberInput
+              label="Rate/km"
+              {...form.getInputProps('rate_per_km')}
+              required
+            />
           </Grid.Col>
         </Grid>
       </Paper>
