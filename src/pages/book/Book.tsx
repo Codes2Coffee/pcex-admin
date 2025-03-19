@@ -31,7 +31,7 @@ import ParcelDetailsModal from '@/components/transactions/ParcelDetailsModal';
 import { useParcelDetailsModal } from '@/hooks/useParcelDetailsModal';
 
 function Book() {
-  useDashboardSelector('book');
+  useDashboardSelector('create-parcel');
   const { showParcelDetailsModal, viewClose, viewId, viewOpened } =
     useParcelDetailsModal();
   const [params, setParams] = useState({
@@ -135,7 +135,7 @@ function Book() {
   ));
   const tabConfig: TabConfig[] = [
     {
-      label: 'Book',
+      label: 'Create Parcel',
       data: {
         docs: data?.docs || [],
         totalDocs: data?.totalDocs,
@@ -184,7 +184,7 @@ function Book() {
       },
       onAddNew: open,
       addLabel: 'Add',
-      emptyMessage: 'No bookings to display.',
+      emptyMessage: 'No parcels to display.',
       setParams: setParams,
       params: params,
       rows: rows,

@@ -122,7 +122,7 @@ function AppRoutes() {
       <Route path="history" element={<Outlet />}>
         <Route index element={<BookingHistory />} />
       </Route>
-      <Route path="book" element={<Outlet />}>
+      <Route path="create-parcel" element={<Outlet />}>
         <Route index element={<Book />} />
       </Route>
       <Route path="settings" element={<Settings />} />
