@@ -135,7 +135,7 @@ function CreateBooking({ close, opened, edit, refetch }: Props) {
         length: '',
         width: '',
       },
-      delivery_type: '',
+      delivery_type: 'regular',
       // destinationHub: '',
       item: {
         description: '',
@@ -144,7 +144,7 @@ function CreateBooking({ close, opened, edit, refetch }: Props) {
       // nextHub: '',
       // originHub: '',
       package: {
-        type: '',
+        type: 'pouch_sm',
         weight: '',
       },
       payment: {
@@ -205,7 +205,7 @@ function CreateBooking({ close, opened, edit, refetch }: Props) {
           length: '',
           width: '',
         },
-        delivery_type: '',
+        delivery_type: 'regular',
         // destinationHub: '',
         item: {
           description: '',
@@ -214,7 +214,7 @@ function CreateBooking({ close, opened, edit, refetch }: Props) {
         // nextHub: '',
         // originHub: '',
         package: {
-          type: '',
+          type: 'pouch_sm',
           weight: '',
         },
         payment: {

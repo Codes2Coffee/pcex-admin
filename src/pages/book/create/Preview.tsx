@@ -1,10 +1,20 @@
 import { PackageForm, ReceiverForm, SenderForm } from '@/types/values';
 import { boxSizes, findPackageType, pouchSizes } from '@/utils/package';
-import { Anchor, Flex, Paper, Stack, Text } from '@mantine/core';
+import {
+  Anchor,
+  Divider,
+  Flex,
+  Group,
+  Paper,
+  Stack,
+  Text,
+} from '@mantine/core';
 import { SelectedAddress } from './Create';
 import { formatToPeso } from '@/utils/formatters';
 import { useGet } from '@/hooks/react-query/react-query';
 import { useEffect, useState } from 'react';
+import { computePrice, PriceParams } from '@/utils';
+import { SettingsData } from '@/types/settings';
 
 interface PreviewProps {
   data: {
@@ -31,6 +41,9 @@ function Preview({
   const { data: hubSelect } = useGet('/admin/hub/select', ['getHubSelect']);
   const [selectedOrigin, setSelectedOrigin] = useState('');
   const [selectedDestination, setSelectedDestination] = useState('');
+  const { data: settingsData } = useGet<SettingsData>('/admin/settings', [
+    'getSettingsData',
+  ]);
 
   useEffect(() => {
     if (hubSelect) {
@@ -45,6 +58,44 @@ function Preview({
       setSelectedDestination(destination);
     }
   }, [hubSelect]);
+
+  const getVolumetricWeight = () => {
+    if (step3.package.type === 'custom') {
+      const weight =
+        parseFloat(step3.custom_package_size.length) *
+        parseFloat(step3.custom_package_size.width) *
+        parseFloat(step3.custom_package_size.height);
+      return weight;
+    } else {
+      const packageType = step3.package.type;
+
+      const dimensions = settingsData?.[packageType];
+
+      const weight = dimensions
+        ? dimensions.length * dimensions.width * dimensions.height
+        : 0; // Default to 0 if dimensions are undefined
+      return weight;
+    }
+  };
+
+  const pricePrams: PriceParams = {
+    actualWeight: parseFloat(step3.package.weight),
+    actualWeightFee: settingsData?.shipping_weight_fee?.actual_weight ?? 0,
+    baseRate: settingsData?.shipping_base_rate ?? 0,
+    computationType: settingsData?.shipping_computation_type ?? 0,
+    deliveryTypeFee:
+      settingsData?.shipping_delivery_type_fee[step3.delivery_type] ?? 0,
+    // todo
+    distanceKm: 100,
+    handlingFee: settingsData?.tax ?? 0,
+    ratePerKm: settingsData?.rate_per_km ?? 0,
+    volumetricWeight: getVolumetricWeight(),
+    volumeWeightFee: settingsData?.shipping_weight_fee?.volumetric_weight ?? 0,
+    // todo
+    zoneMultiplier: settingsData?.shipping_zone_fee?.national ?? 0,
+  };
+
+  const fee = computePrice(pricePrams);
   return (
     <Stack>
       <Flex align={'center'} gap={10}>
@@ -289,6 +340,47 @@ function Preview({
           )}
         </Stack>
       </Paper>
+      <Group justify="flex-end">
+        <Stack w={'70%'} maw={'100%'}>
+          <Flex justify={'space-between'} w={'100%'}>
+            <Text fw={600} c={'phBlue.9'}>
+              Discount:
+            </Text>
+            <Text c={'phBlue.9'}>0</Text>
+          </Flex>
+          <Flex justify={'space-between'} w={'100%'}>
+            <Text fw={600}>Sub Total:</Text>
+            <Text>{formatToPeso(fee.subTotal)}</Text>
+          </Flex>
+          <Flex justify={'space-between'} w={'100%'}>
+            <Text fw={600}>Additional Fee:</Text>
+            <Text>{formatToPeso(0)}</Text>
+          </Flex>
+          <Flex justify={'space-between'} w={'100%'}>
+            <Text fw={600}>Handling Fee:</Text>
+            <Text>{formatToPeso(settingsData?.tax ?? 0)}</Text>
+          </Flex>
+          <Flex justify={'space-between'} w={'100%'}>
+            <Text fw={600}>Delivery Type Fee ({step3.delivery_type}):</Text>
+            <Text>
+              {formatToPeso(
+                settingsData?.shipping_delivery_type_fee[step3.delivery_type] ??
+                  0,
+              )}
+            </Text>
+          </Flex>
+          <Divider />
+          <Flex justify={'space-between'} w={'100%'}>
+            <Text fw={700} size="lg">
+              Grand Total:
+            </Text>
+            <Text fw={600} size="lg">
+              {formatToPeso(fee.grandTotal)}
+            </Text>
+          </Flex>
+        </Stack>
+      </Group>
+      <Divider />
     </Stack>
   );
 }

@@ -5,7 +5,7 @@ import {
   } from "@tanstack/react-query";
   import { axios } from "@/config/axios.ts";
   
-  export const useGet = (
+  export const useGet = <T=any>(
     path: string,
     queryKey: any[],
     params: any = undefined,
@@ -15,12 +15,17 @@ import {
       queryKey.push(params);
       path = path + "?" + new URLSearchParams(params).toString();
     }
-    return useQuery({
+  
+    return useQuery<T>({
       queryKey,
-      queryFn: async (): Promise<any> => await axios.get(path),
+      queryFn: async (): Promise<T> => {
+        const response = await axios.get(path);
+        return response.data; // Ensure you're returning `response.data`
+      },
       enabled,
     });
   };
+  
   
   type MutationType = Omit<
     UseMutationOptions<any, unknown, any, unknown>,

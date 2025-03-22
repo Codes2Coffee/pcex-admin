@@ -23,7 +23,7 @@ interface Sender {
   }
   
   interface Package {
-    type: string; // Use a specific type if "type" has a defined structure
+    type: 'custom'|'pouch_sm'|'pouch_md'|'pouch_lg'|'pouch_xl'|'box_sm'|'box_md'|'box_lg'|'box_xl';
     weight: string;
   }
   
@@ -67,7 +67,7 @@ export interface PackageForm {
   package: Package;
   custom_package_size: CustomPackageSize;
   item: Item;
-  delivery_type: string;
+  delivery_type: 'regular'|'express'|'same_day';
   // originHub: string;
   // nextHub: string;
   // destinationHub: string;
