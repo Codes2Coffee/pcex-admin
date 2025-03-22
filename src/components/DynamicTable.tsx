@@ -14,6 +14,7 @@ import {
   Stack,
   Center,
   Flex,
+  ScrollArea,
 } from '@mantine/core';
 import {
   IconSearch,
@@ -25,10 +26,6 @@ import {
   IconProps,
 } from '@tabler/icons-react';
 import BlueButton from './BlueButton';
-import { useDebounce } from '@/hooks/useDebounce';
-import { useAuth } from './AuthProvider';
-import { hasPermission } from '@/utils/permission';
-
 
 export interface TabConfig {
   label: string;
@@ -47,10 +44,12 @@ export interface TabConfig {
   setParams: React.Dispatch<React.SetStateAction<any>>;
   params: any;
   rows: any;
-  requiredPermissions?: string[];
+  createLabel?: string;
+  hidePagination?: boolean;
   topElements?: React.ReactNode;
   addLabel?: string;
-  hidePagination?: boolean;
+  scrollable?: boolean;
+  minWidth?: number;
 }
 
 interface DynamicTableProps {
@@ -59,31 +58,46 @@ interface DynamicTableProps {
 
 const DynamicTable: React.FC<DynamicTableProps> = ({ tabsConfig }) => {
   const [activeTab, setActiveTab] = useState(0);
-  // const [currentPage, setCurrentPage] = useState(1);
+  const [currentPage, setCurrentPage] = useState(1);
   const [searchTerm, setSearchTerm] = useState('');
-  const { permissions, currentUser } = useAuth();
 
   useEffect(() => {
-    activeTabConfig.setParams((prev: any) => ({ ...prev, page: 1 }));
+    setCurrentPage(1);
     setSearchTerm('');
-    if (activeTabConfig.onSearch) {
-      activeTabConfig.onSearch('');
-    }
   }, [activeTab]);
 
   const activeTabConfig = tabsConfig[activeTab];
+
   const handleSearch = (event: React.ChangeEvent<HTMLInputElement>) => {
-    setSearchTerm(event.currentTarget.value); // Update search term immediately
+    const value = event.currentTarget.value;
+    setSearchTerm(value);
+    if (activeTabConfig.onSearch) {
+      activeTabConfig.onSearch(value);
+    }
   };
 
-  const debouncedSearchTerm = useDebounce(searchTerm, 1000);
-
-  useEffect(() => {
-    // Always trigger API call, including when the search term is empty
-    if (activeTabConfig.onSearch) {
-      activeTabConfig.onSearch(debouncedSearchTerm);
-    }
-  }, [debouncedSearchTerm]);
+  const renderTable = () => (
+    <Table
+      highlightOnHover
+      mt={50}
+      miw={
+        activeTabConfig.scrollable && activeTabConfig.minWidth
+          ? activeTabConfig.minWidth
+          : undefined
+      } // Apply minWidth only if scrollable is true and minWidth is provided
+    >
+      <Table.Thead>
+        <Table.Tr>
+          {activeTabConfig.columns.map((column, index) => (
+            <Table.Th key={index}>{column}</Table.Th>
+          ))}
+        </Table.Tr>
+      </Table.Thead>
+      <Table.Tbody>
+        {!activeTabConfig.loading && activeTabConfig.rows}
+      </Table.Tbody>
+    </Table>
+  );
 
   return (
     <Paper>
@@ -91,37 +105,30 @@ const DynamicTable: React.FC<DynamicTableProps> = ({ tabsConfig }) => {
         {activeTabConfig.topElements && activeTabConfig.topElements}
         {tabsConfig.length > 1 && (
           <Flex gap={10}>
-            {tabsConfig
-              .filter((tab) =>
-                tab.requiredPermissions
-                  ? currentUser?.super_user ||
-                    hasPermission({
-                      I: tab.requiredPermissions,
-                      permissions: permissions,
-                    })
-                  : true,
-              )
-              .map((tab, index) => (
-                <BlueButton
-                  style={{ outline: 0 }}
-                  color={activeTab === index ? 'phBlue.9' : 'gray'}
-                  variant={activeTab === index ? 'filled' : 'light'}
-                  key={index}
-                  onClick={() => setActiveTab(index)}
-                  leftSection={tab.tabIcon ? <tab.tabIcon /> : null}
-                >
-                  {tab.label}
-                </BlueButton>
-              ))}
+            {tabsConfig.map((tab, index) => (
+              <BlueButton
+                style={{ outline: 0 }}
+                color={activeTab === index ? 'phBlue.9' : 'gray'}
+                variant={activeTab === index ? 'filled' : 'light'}
+                key={index}
+                onClick={() => setActiveTab(index)}
+                leftSection={tab.tabIcon ? <tab.tabIcon /> : null}
+              >
+                {tab.label}
+              </BlueButton>
+            ))}
           </Flex>
         )}
         <Group justify="space-between">
-          <TextInput
-            leftSection={<IconSearch size={16} />}
-            placeholder="Search"
-            value={searchTerm}
-            onChange={handleSearch}
-          />
+          {activeTabConfig.onSearch && (
+            <TextInput
+              leftSection={<IconSearch size={16} />}
+              placeholder="Search"
+              value={searchTerm}
+              onChange={handleSearch}
+            />
+          )}
+
           <Group>
             {activeTabConfig.onSort && (
               <Menu>
@@ -219,19 +226,20 @@ const DynamicTable: React.FC<DynamicTableProps> = ({ tabsConfig }) => {
         </Center>
       ) : (
         <>
-          {/* <Paper mt="md" withBorder shadow="sm" p="md"> */}
-          <Table highlightOnHover mt={50}>
-            <Table.Thead>
-              <Table.Tr>
-                {activeTabConfig.columns.map((column, index) => (
-                  <Table.Th key={index}>{column}</Table.Th>
-                ))}
-              </Table.Tr>
-            </Table.Thead>
-            <Table.Tbody>
-              {!activeTabConfig.loading && activeTabConfig.rows}
-            </Table.Tbody>
-          </Table>
+          {activeTabConfig.scrollable ? (
+            <ScrollArea
+              w={'100%'}
+              scrollbars="x"
+              type="always"
+              offsetScrollbars
+              scrollbarSize={10}
+            >
+              {renderTable()}
+            </ScrollArea>
+          ) : (
+            renderTable()
+          )}
+
           {activeTabConfig.loading &&
             Array(5)
               .fill(0)
@@ -253,10 +261,8 @@ const DynamicTable: React.FC<DynamicTableProps> = ({ tabsConfig }) => {
                 size="xs"
                 value={activeTabConfig?.params?.limit?.toString()}
                 onChange={(e) => {
-                  activeTabConfig?.setParams({
-                    ...activeTabConfig?.params,
-                    limit: e.target.value,
-                  });
+                  console.log(e);
+                  // props.refetch();
                 }}
               />
               <Group align="center">
@@ -271,15 +277,10 @@ const DynamicTable: React.FC<DynamicTableProps> = ({ tabsConfig }) => {
                 </Text>
                 <Pagination
                   total={activeTabConfig?.data?.totalPages || 1}
-                  value={activeTabConfig.params.page || 1}
+                  value={currentPage}
                   defaultValue={1}
                   siblings={1}
-                  onChange={(val) =>
-                    activeTabConfig.setParams((params: any) => ({
-                      ...params,
-                      page: val,
-                    }))
-                  }
+                  onChange={setCurrentPage}
                 />
               </Group>
             </Group>

@@ -9,21 +9,21 @@ import {
   Stack,
   Text,
 } from '@mantine/core';
-import { useMediaQuery } from '@mantine/hooks';
 import { Dispatch, SetStateAction, useEffect, useState } from 'react';
 import { IconBellFilled, IconSettingsFilled } from '@tabler/icons-react';
 import DynamicBreadcrumbs from '../DynamicBreadcrumbs';
 import { useAuth } from '../AuthProvider';
+import { useNavigate } from 'react-router';
 
 interface HeaderProps {
   setOpened: Dispatch<SetStateAction<boolean>>;
 }
 
 function Header({ setOpened }: HeaderProps) {
+  const navigate = useNavigate();
   const [open, setOpen] = useState(false);
-  const matches = useMediaQuery('(min-width: 768px)');
-  console.log(matches);
   const { currentUser } = useAuth();
+  console.log(currentUser);
   useEffect(() => {
     setOpened(open);
   }, [open]);
@@ -47,12 +47,17 @@ function Header({ setOpened }: HeaderProps) {
         </Flex>
 
         <Flex gap={16} align={'center'}>
-          <ActionIcon variant="outline" color="phBlue.9" size={42}>
+          <ActionIcon variant="outline" color="phBlue.9" size={42} disabled>
             <Indicator color="yellow">
               <IconBellFilled />
             </Indicator>
           </ActionIcon>
-          <ActionIcon variant="outline" size={42} color="phBlue.9">
+          <ActionIcon
+            variant="outline"
+            size={42}
+            color="phBlue.9"
+            onClick={() => navigate('settings')}
+          >
             <IconSettingsFilled />
           </ActionIcon>
           <Flex gap={20} align={'center'}>
@@ -66,7 +71,9 @@ function Header({ setOpened }: HeaderProps) {
                 {currentUser?.lastname ?? ''}
               </Text>
               <Badge size="xs" variant="dot" color="green">
-                {currentUser?.role?.name ?? 'User'}
+                {currentUser?.super_user
+                  ? 'Super Admin'
+                  : (currentUser?.role?.name ?? 'User')}
               </Badge>
             </Stack>
           </Flex>

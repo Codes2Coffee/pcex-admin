@@ -1,5 +1,5 @@
 import ContentWrapper from '@/components/ContentWrapper';
-import DynamicTable from '@/components/DynamicTable';
+import DynamicTable, { TabConfig } from '@/components/DynamicTable';
 import ParcelDetailsModal from '@/components/transactions/ParcelDetailsModal';
 import { useGet } from '@/hooks/react-query/react-query';
 import useDashboardSelector from '@/hooks/useDashboardSelector';
@@ -87,7 +87,7 @@ function BookingHistory() {
     <Rows data={val} key={index} />
   ));
 
-  const tabConfig = [
+  const tabConfig: TabConfig[] = [
     {
       label: 'Active',
       data: {
@@ -125,6 +125,8 @@ function BookingHistory() {
       setParams: setActiveParams,
       params: activeParams,
       rows: activeRows,
+      scrollable: true,
+      minWidth: 1200,
     },
     {
       label: 'Completed',
@@ -163,6 +165,8 @@ function BookingHistory() {
       setParams: setCompletedParams,
       params: completedParams,
       rows: completedRows,
+      scrollable: true,
+      minWidth: 1200,
     },
   ];
   return (

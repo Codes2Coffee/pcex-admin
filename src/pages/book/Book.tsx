@@ -183,7 +183,6 @@ function Book() {
         console.log('Export');
       },
       onAddNew: open,
-      addLabel: 'Add',
       emptyMessage: 'No parcels to display.',
       setParams: setParams,
       params: params,

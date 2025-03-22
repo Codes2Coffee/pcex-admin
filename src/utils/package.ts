@@ -72,7 +72,7 @@ export const deliveryType = [
     label: 'Express (Door to Door)',
   },
   {
-    value: 'sameday',
+    value: 'same_day',
     label: 'Same Day',
   },
 ];
