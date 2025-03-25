@@ -169,6 +169,28 @@ function Sender({
       setSelectedProvince(parcelData.sender_address.province.main_id ?? '');
       setSelectedCity(parcelData.sender_address.city.main_id ?? '');
       setSelectedBrgy(parcelData.sender_address.barangay.main_id ?? '');
+      const currentregion = regionsState.find(
+        (reg) => reg.main_id === parcelData.sender_address.region.main_id,
+      );
+      const currentProvince = provincesState.find(
+        (prov) => prov.main_id === parcelData.sender_address.province.main_id,
+      );
+      const currentCity = citiesState.find(
+        (city) => city.main_id === parcelData.sender_address.city.main_id,
+      );
+      const currentBrgy = brgysState.find(
+        (brgy) => brgy.main_id === parcelData.sender_address.barangay.main_id,
+      );
+      setSelectedAddress((prev) => ({
+        ...prev,
+        sender: {
+          ...prev.sender,
+          region: currentregion?.region_name ?? '',
+          province: currentProvince?.province_name ?? '',
+          city: currentCity?.city_name ?? '',
+          barangay: currentBrgy?.barangay_name ?? '',
+        },
+      }));
     }
   }, [edit, parcelData, regionsState, provincesState, citiesState, brgysState]);
 
