@@ -1,11 +1,6 @@
 import BlueButton from '@/components/BlueButton';
 import { errorNotification, successNotification } from '@/helpers/notification';
-import {
-  useGet,
-  useMultiPatch,
-  usePatch,
-  usePost,
-} from '@/hooks/react-query/react-query';
+import { useGet, usePatch, usePost } from '@/hooks/react-query/react-query';
 import {
   Button,
   Flex,
@@ -47,7 +42,7 @@ function Load({ close, opened, parcels = [], editId, refetch }: Props) {
     `/admin/transport/${editId}`,
   );
   const { data: transportDetails } = useGet(
-    ``,
+    `admin/transport/${editId}`,
     ['getTransportDetails'],
     undefined,
     !!editId,
@@ -57,16 +52,9 @@ function Load({ close, opened, parcels = [], editId, refetch }: Props) {
     ['getTransports'],
     params,
   );
-  const mutation = useMultiPatch({
-    onSuccess: () => {
-      successNotification('Parcel(s) Assigned Successfully');
-    },
-    onError: (error) => {
-      errorNotification(
-        `Something went wrong while assigning parcel(s). ${(error as any)?.code ?? ''}`,
-      );
-    },
-  });
+  const { mutate: load, isPending: loadLoading } = usePatch(
+    `/admin/transport/${selectedTransport}/parcel`,
+  );
   const form = useForm({
     initialValues: {
       origin: '',
@@ -88,15 +76,20 @@ function Load({ close, opened, parcels = [], editId, refetch }: Props) {
         if (!value) return 'Vehicle is required';
         return null;
       },
-      parcels: (value) => {
-        if (!value || value.length === 0)
-          return 'At least one parcel is required';
-        return null;
-      },
     },
   });
-  console.log('details: ', transportDetails);
-  useEffect(() => {}, [transportDetails, editId]);
+  useEffect(() => {
+    if (editId && transportDetails) {
+      const details = Array.isArray(transportDetails)
+        ? transportDetails[0]
+        : transportDetails;
+      form.setFieldValue('description', details?.description ?? '');
+      form.setFieldValue('destination', details?.destination?._id ?? '');
+      form.setFieldValue('origin', details?.origin?._id ?? '');
+      form.setFieldValue('parcels', details?.parcels ?? []);
+      form.setFieldValue('vehicle', details?.vehicle ?? []);
+    }
+  }, [transportDetails, editId]);
 
   const handleSubmit = (values: any) => {
     if (editId) {
@@ -117,19 +110,39 @@ function Load({ close, opened, parcels = [], editId, refetch }: Props) {
           refetch();
           close();
         },
-        onError: () => {
-          errorNotification('Something went wrong while creating transport.');
+        onError: (e: any) => {
+          if (e?.code === 'EQUAL_ORIGIN_DESTINATION') {
+            errorNotification(`Origin and destination can't be the same.`);
+          } else {
+            errorNotification(
+              `Something went wrong while creating transport. ${e?.code ? e?.code : (e?.message ?? '')}`,
+            );
+          }
         },
       });
     }
   };
 
   const handleSubmitExisting = () => {
-    const assignValues = parcels.map((val) => ({
-      path: `/admin/transport/${selectedTransport}/parcel`,
-      data: { parcel_ref: val },
-    }));
-    mutation.mutate(assignValues);
+    load(
+      { parcel_ref: parcels },
+      {
+        onSuccess: () => {
+          successNotification('Successfully created transport.');
+          refetch();
+          close();
+        },
+        onError: (e: any) => {
+          if (e?.code === 'EQUAL_ORIGIN_DESTINATION') {
+            errorNotification(`Origin and destination can't be the same.`);
+          } else {
+            errorNotification(
+              `Something went wrong while creating transport. ${e?.code ?? ''}`,
+            );
+          }
+        },
+      },
+    );
   };
   return (
     <Modal onClose={close} opened={opened}>
@@ -162,11 +175,7 @@ function Load({ close, opened, parcels = [], editId, refetch }: Props) {
       </Radio.Group>
 
       {selected === 'new' ? (
-        <form
-          onSubmit={(event) =>
-            form.onSubmit(() => handleSubmit(form.values))(event)
-          }
-        >
+        <form onSubmit={form.onSubmit(handleSubmit)}>
           <Select
             label="Select Origin"
             data={hubData?.map((hub: any) => ({
@@ -175,6 +184,7 @@ function Load({ close, opened, parcels = [], editId, refetch }: Props) {
             }))}
             {...form.getInputProps('origin')}
             required
+            disabled={editId ? true : false}
           />
           <Select
             label="Select Destination"
@@ -185,6 +195,7 @@ function Load({ close, opened, parcels = [], editId, refetch }: Props) {
             mt={'md'}
             {...form.getInputProps('destination')}
             required
+            disabled={editId ? true : false}
           />
           <Select
             label="Select Vehicle"
@@ -216,7 +227,7 @@ function Load({ close, opened, parcels = [], editId, refetch }: Props) {
               loading={isPending || updatePending}
               disabled={isPending || updatePending}
             >
-              Create
+              {editId ? 'Update' : 'Create'}
             </BlueButton>
           </Flex>
         </form>
@@ -230,7 +241,6 @@ function Load({ close, opened, parcels = [], editId, refetch }: Props) {
             }))}
             searchable
             onSearchChange={(value) => {
-              console.log(value);
               setParams((prev) => ({ ...prev, search: value }));
             }}
             value={selectedTransport}
@@ -238,8 +248,8 @@ function Load({ close, opened, parcels = [], editId, refetch }: Props) {
           />
           <Group align="center" justify="center" mt={'xl'}>
             <BlueButton
-              disabled={mutation.isPending || !selectedTransport}
-              loading={mutation.isPending}
+              disabled={loadLoading || !selectedTransport}
+              loading={loadLoading}
               onClick={handleSubmitExisting}
             >
               Assign

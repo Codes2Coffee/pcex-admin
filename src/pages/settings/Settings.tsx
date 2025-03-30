@@ -10,8 +10,14 @@ function Settings() {
   //
   const [active, setActive] = useState<'shipping' | 'package'>('shipping');
   //
-  const { data: settingsData } = useGet('/admin/settings', ['getSettings']);
-  console.log('sett', settingsData);
+  const {
+    data: settingsData,
+    isLoading,
+    error,
+  } = useGet('/admin/settings', ['getSettingsData']);
+
+  console.log({ settingsData, isLoading, error });
+
 
   return (
     <Stack align="flex-start" mt={'md'}>

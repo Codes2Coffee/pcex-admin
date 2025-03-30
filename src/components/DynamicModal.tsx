@@ -6,6 +6,7 @@ import {
   IconInfoCircleFilled,
   IconAlertHexagonFilled,
 } from '@tabler/icons-react';
+import BlueButton from './BlueButton';
 
 type ModalType = 'error' | 'warning' | 'info' | 'success';
 
@@ -85,13 +86,9 @@ export const DynamicModal: React.FC<DynamicModalProps> = ({
           </Button>
         )}
         {onProceed && (
-          <Button
-            color={'phBlue.9'}
-            onClick={onProceed}
-            loading={proceedLoading}
-          >
+          <BlueButton onClick={onProceed} loading={proceedLoading}>
             {proceedLabel}
-          </Button>
+          </BlueButton>
         )}
       </Group>
     </Modal>

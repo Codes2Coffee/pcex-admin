@@ -3,9 +3,10 @@ import { Address } from "@/types/parcel";
 export const getDeliveryStatus = (statusCode: number): { label: string; color: string } => {
     const statusMap: Record<number, { label: string; color: string }> = {
       0: { label: 'Cancelled', color: 'red' },
-      1: { label: 'Delivered', color: 'green' },
+      1: { label: 'Completed', color: 'green' },
       2: { label: 'Pending', color: 'yellow' },
       3: { label: 'In Transit', color: 'blue' },
+      4: { label: 'Received', color: 'purple' }, 
     };
 
     return statusMap[statusCode] || { label: 'Unknown Status', color: 'gray' };
@@ -36,9 +37,15 @@ export const getDeliveryStatus = (statusCode: number): { label: string; color: s
     distanceKm: number;
     deliveryTypeFee: number;
     handlingFee: number;
+    itemValue: number;
+    shippingValuation: {
+      base_price: number;
+      min_amount: number;
+      percentage:number
+    }
   };
   
-  export const computePrice = (params: PriceParams): { grandTotal: number; subTotal: number } => {
+  export const computePrice = (params: PriceParams): { grandTotal: number; subTotal: number, valuationCharge:number } => {
     const {
       baseRate,
       actualWeightFee,
@@ -51,19 +58,23 @@ export const getDeliveryStatus = (statusCode: number): { label: string; color: s
       distanceKm,
       deliveryTypeFee,
       handlingFee,
+      itemValue,
+      shippingValuation,
     } = params;
   
     const weight = Math.max(actualWeight, volumetricWeight);
     const weightFee = actualWeight > volumetricWeight ? actualWeightFee : volumeWeightFee;
+    const valuationCharge = itemValue<=shippingValuation.min_amount ? shippingValuation.base_price : itemValue * (shippingValuation.percentage/100);
   
     const subTotal =
       baseRate +
       weightFee * weight +
       (computationType === 0 ? zoneMultiplier : ratePerKm * distanceKm);
   
-    const grandTotal = subTotal + deliveryTypeFee + handlingFee;
+    const grandTotal = subTotal + deliveryTypeFee + handlingFee + valuationCharge;
+
   
-    return { grandTotal, subTotal };
+    return { grandTotal, subTotal, valuationCharge };
   };
 
   export function getShippingZone(origin: Address, destination: Address): string {
@@ -80,4 +91,24 @@ export const getDeliveryStatus = (statusCode: number): { label: string; color: s
     }
   
     return "national";
+  }
+
+  export const getZoneMultiplier=(zone: string, shippingZoneFee:any)=>{
+    switch (zone) {
+      case 'local':
+        
+        return shippingZoneFee?.local;
+      case 'provincial':
+        
+        return shippingZoneFee?.provincial;
+      case 'regional':
+        
+        return shippingZoneFee?.regional;
+      case 'national':
+        
+        return shippingZoneFee?.national;
+    
+      default:
+        return shippingZoneFee?.national;
+    }
   }

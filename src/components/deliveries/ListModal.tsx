@@ -28,7 +28,14 @@ function ListModal({ close, opened, id }: Props) {
     !!id,
   );
 
-  console.log('tr parcels: ', data);
+  const { data: historyData } = useGet(
+    `/admin/transport/${id}/history`,
+    ['getDeliveryHistory'],
+    undefined,
+    !!id,
+  );
+
+  console.log('history: ', historyData);
 
   const rows = data?.map((par: any, index: number) => (
     <Table.Tr key={index}>
@@ -91,18 +98,18 @@ function ListModal({ close, opened, id }: Props) {
         'Shipping Type',
         'Action',
       ],
-      onSearch: (value: any) => {
-        setParams((prev) => ({ ...prev, search: value }));
-      },
-      onSort: (value: any) => {
-        console.log('Sort:', value);
-      },
-      onFilter: (value: any) => {
-        console.log('Filter:', value);
-      },
-      onExport: () => {
-        console.log('Export');
-      },
+      // onSearch: (value: any) => {
+      //   setParams((prev) => ({ ...prev, search: value }));
+      // },
+      // onSort: (value: any) => {
+      //   console.log('Sort:', value);
+      // },
+      // onFilter: (value: any) => {
+      //   console.log('Filter:', value);
+      // },
+      // onExport: () => {
+      //   console.log('Export');
+      // },
       emptyMessage: 'No Parcels to display.',
       setParams: setParams,
       params: params,

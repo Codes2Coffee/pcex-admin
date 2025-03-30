@@ -1,3 +1,4 @@
+import { Libraries, useJsApiLoader } from '@react-google-maps/api';
 import { PackageForm, ReceiverForm, SenderForm } from '@/types/values';
 import { boxSizes, findPackageType, pouchSizes } from '@/utils/package';
 import {
@@ -8,13 +9,23 @@ import {
   Paper,
   Stack,
   Text,
+  LoadingOverlay,
 } from '@mantine/core';
 import { SelectedAddress } from './Create';
 import { formatToPeso } from '@/utils/formatters';
+import {
+  computePrice,
+  getShippingZone,
+  getZoneMultiplier,
+  PriceParams,
+} from '@/utils';
 import { useGet } from '@/hooks/react-query/react-query';
-import { useEffect, useState } from 'react';
-import { computePrice, PriceParams } from '@/utils';
-import { SettingsData } from '@/types/settings';
+import { useEffect, useState, useMemo } from 'react';
+import {
+  IconFlag3Filled,
+  IconMapPinFilled,
+  IconPointFilled,
+} from '@tabler/icons-react';
 
 interface PreviewProps {
   data: {
@@ -28,6 +39,8 @@ interface PreviewProps {
   setReceiverEdit: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
+const libraries: Libraries = ['places', 'maps'] as const;
+
 function Preview({
   data,
   onEdit,
@@ -38,67 +51,279 @@ function Preview({
   const step1 = data?.step1;
   const step2 = data?.step2;
   const step3 = data?.step3;
-  const { data: hubSelect } = useGet('/admin/hub/select', ['getHubSelect']);
-  const [selectedOrigin, setSelectedOrigin] = useState('');
-  const [selectedDestination, setSelectedDestination] = useState('');
-  const { data: settingsData } = useGet<SettingsData>('/admin/settings', [
-    'getSettingsData',
-  ]);
+
+  // Load Google Maps API
+  const { isLoaded } = useJsApiLoader({
+    id: 'google-map-script',
+    googleMapsApiKey: import.meta.env.VITE_GOOGLE_MAP_API_KEY,
+    libraries,
+  });
+
+  // State for route calculation
+  const [routeData, setRouteData] = useState<{
+    distance: number;
+    duration: string;
+  } | null>(null);
+  const [isRouteLoading, setIsRouteLoading] = useState(false);
+  const [routeError, setRouteError] = useState<string | null>(null);
+  const [shippingZone, setShippingZone] = useState('');
+
+  const { data: settingsData, isLoading: settingsLoading } = useGet(
+    '/admin/settings',
+    ['getSettingsData'],
+  );
+
+  const { data: destinationData, isLoading: destinationLoading } = useGet(
+    `/admin/hub/${step2.destination_hub}`,
+    ['getDestinationHub', step2.destination_hub],
+    undefined,
+    !!step2.destination_hub,
+  );
+  const { data: originData, isLoading: originLoading } = useGet(
+    `/admin/hub/${step1.origin_hub}`,
+    ['getDestinationHub', step1.origin_hub],
+    undefined,
+    !!step1.origin_hub,
+  );
 
   useEffect(() => {
-    if (hubSelect) {
-      const origin = hubSelect.find(
-        (hub: { name: string; _id: string }) => hub._id === step1.origin_hub,
-      )?.name;
-      setSelectedOrigin(origin);
-      const destination = hubSelect.find(
-        (hub: { name: string; _id: string }) =>
-          hub._id === step2.destination_hub,
-      )?.name;
-      setSelectedDestination(destination);
+    if (destinationData && originData) {
+      const zone = getShippingZone(originData.address, destinationData.address);
+      setShippingZone(zone);
     }
-  }, [hubSelect]);
+  }, [destinationData, originData]);
 
-  const getVolumetricWeight = () => {
+  // Calculate route when data is available
+  useEffect(() => {
+    const calculateRoute = async () => {
+      if (!isLoaded || !originData || !destinationData) return;
+
+      setIsRouteLoading(true);
+      setRouteError(null);
+
+      try {
+        const directionsService = new window.google.maps.DirectionsService();
+        const origin = new window.google.maps.LatLng(
+          originData.latLng.lat,
+          originData.latLng.lng,
+        );
+        const destination = new window.google.maps.LatLng(
+          destinationData.latLng.lat,
+          destinationData.latLng.lng,
+        );
+
+        const response = await new Promise<google.maps.DirectionsResult>(
+          (resolve, reject) => {
+            directionsService.route(
+              {
+                origin,
+                destination,
+                travelMode: google.maps.TravelMode.DRIVING,
+                avoidTolls: false,
+              },
+              (result, status) => {
+                if (status === 'OK' && result) {
+                  resolve(result);
+                } else {
+                  reject(new Error('Failed to calculate route'));
+                }
+              },
+            );
+          },
+        );
+
+        const route = response.routes[0];
+        let totalDistance = 0;
+        let totalDuration = 0;
+
+        route.legs.forEach((leg) => {
+          if (leg.distance?.value && leg.duration?.value) {
+            totalDistance += leg.distance.value;
+            totalDuration += leg.duration.value;
+          }
+        });
+
+        // Convert to hours and minutes
+        const hours = Math.floor(totalDuration / 3600);
+        const minutes = Math.floor((totalDuration % 3600) / 60);
+        const durationText = `${hours > 0 ? `${hours} hr ` : ''}${minutes} min`;
+
+        setRouteData({
+          distance: totalDistance / 1000, // Convert to km
+          duration: durationText,
+        });
+      } catch (error) {
+        console.error('Route calculation error:', error);
+        setRouteError('Failed to calculate distance');
+      } finally {
+        setIsRouteLoading(false);
+      }
+    };
+
+    calculateRoute();
+  }, [isLoaded, originData, destinationData]);
+
+  // Memoized volumetric weight calculation
+  const volumetricWeight = useMemo(() => {
+    if (!settingsData) return 0;
+
     if (step3.package.type === 'custom') {
       const weight =
         parseFloat(step3.custom_package_size.length) *
         parseFloat(step3.custom_package_size.width) *
         parseFloat(step3.custom_package_size.height);
-      return weight;
-    } else {
-      const packageType = step3.package.type;
-
-      const dimensions = settingsData?.[packageType];
-
-      const weight = dimensions
-        ? dimensions.length * dimensions.width * dimensions.height
-        : 0; // Default to 0 if dimensions are undefined
-      return weight;
+      return weight / settingsData.shipping_volumetric_divisor;
     }
-  };
 
-  const pricePrams: PriceParams = {
-    actualWeight: parseFloat(step3.package.weight),
-    actualWeightFee: settingsData?.shipping_weight_fee?.actual_weight ?? 0,
-    baseRate: settingsData?.shipping_base_rate ?? 0,
-    computationType: settingsData?.shipping_computation_type ?? 0,
-    deliveryTypeFee:
-      settingsData?.shipping_delivery_type_fee[step3.delivery_type] ?? 0,
-    // todo
-    distanceKm: 100,
-    handlingFee: settingsData?.tax ?? 0,
-    ratePerKm: settingsData?.rate_per_km ?? 0,
-    volumetricWeight: getVolumetricWeight(),
-    volumeWeightFee: settingsData?.shipping_weight_fee?.volumetric_weight ?? 0,
-    // todo
-    zoneMultiplier: settingsData?.shipping_zone_fee?.national ?? 0,
-  };
+    const packageType = step3.package.type;
+    const dimensions = settingsData?.[packageType];
+    const weight = dimensions
+      ? dimensions.length * dimensions.width * dimensions.height
+      : 0;
+    return weight / settingsData.shipping_volumetric_divisor;
+  }, [step3, settingsData]);
 
-  const fee = computePrice(pricePrams);
+  // Price calculation with route distance
+  const priceParams: PriceParams = useMemo(
+    () => ({
+      actualWeight: parseFloat(step3.package.weight),
+      actualWeightFee: settingsData?.shipping_weight_fee?.actual_weight ?? 0,
+      baseRate: settingsData?.shipping_base_rate ?? 0,
+      computationType: settingsData?.shipping_computation_type ?? 0,
+      deliveryTypeFee:
+        settingsData?.shipping_delivery_type_fee[step3.delivery_type] ?? 0,
+      distanceKm: routeData?.distance ?? 0,
+      handlingFee: settingsData?.tax ?? 0,
+      ratePerKm: settingsData?.rate_per_km ?? 0,
+      volumetricWeight: volumetricWeight,
+      volumeWeightFee:
+        settingsData?.shipping_weight_fee?.volumetric_weight ?? 0,
+      zoneMultiplier:
+        getZoneMultiplier(shippingZone, settingsData?.shipping_zone_fee) ?? 0,
+      itemValue: parseFloat(step3.item.value),
+      shippingValuation: {
+        base_price: settingsData?.shipping_valuation?.base_price ?? 0,
+        min_amount: settingsData?.shipping_valuation?.min_amount ?? 0,
+        percentage: settingsData?.shipping_valuation?.min_amount ?? 0,
+      },
+    }),
+    [step3, settingsData, routeData, volumetricWeight, shippingZone],
+  );
+
+  const fee = computePrice(priceParams);
+
+  // Render sections
+  const renderPersonSection = (
+    person: any,
+    address: any,
+    type: 'sender' | 'receiver',
+  ) => (
+    <Paper shadow="sm" p={20}>
+      <Stack>
+        <Flex justify="space-between">
+          <Text c="gray">First Name:</Text>
+          <Text>{person?.first_name ?? ''}</Text>
+        </Flex>
+        {person?.middle_name && (
+          <Flex justify="space-between">
+            <Text c="gray">Middle Name:</Text>
+            <Text>{person?.middle_name}</Text>
+          </Flex>
+        )}
+        <Flex justify="space-between">
+          <Text c="gray">Last Name:</Text>
+          <Text>{person?.last_name ?? ''}</Text>
+        </Flex>
+        <Flex justify="space-between">
+          <Text c="gray">Mobile Number:</Text>
+          <Text>{person?.phone ?? ''}</Text>
+        </Flex>
+        {person?.email && (
+          <Flex justify="space-between">
+            <Text c="gray">Email:</Text>
+            <Text>{person?.email}</Text>
+          </Flex>
+        )}
+        <Flex justify="space-between">
+          <Text c="gray">Address Line:</Text>
+          <Text>{address?.addressLine ?? ''}</Text>
+        </Flex>
+        <Flex justify="space-between">
+          <Text c="gray">Barangay:</Text>
+          <Text>{selectedAddress[type].barangay}</Text>
+        </Flex>
+        <Flex justify="space-between">
+          <Text c="gray">City/Municipality:</Text>
+          <Text>{selectedAddress[type].city}</Text>
+        </Flex>
+        <Flex justify="space-between">
+          <Text c="gray">Province:</Text>
+          <Text>{selectedAddress[type].province}</Text>
+        </Flex>
+        <Flex justify="space-between">
+          <Text c="gray">Region:</Text>
+          <Text>{selectedAddress[type].region}</Text>
+        </Flex>
+        <Flex justify="space-between">
+          <Text c="gray">Postal Code:</Text>
+          <Text>{address?.postal_code ?? ''}</Text>
+        </Flex>
+      </Stack>
+    </Paper>
+  );
+
   return (
-    <Stack>
-      <Flex align={'center'} gap={10}>
+    <Stack pos="relative">
+      <LoadingOverlay
+        visible={
+          destinationLoading ||
+          originLoading ||
+          isRouteLoading ||
+          settingsLoading
+        }
+        zIndex={1000}
+        overlayProps={{ radius: 'sm', blur: 2 }}
+        loaderProps={{ color: 'phBlue.9', type: 'bars' }}
+      />
+      {routeError && (
+        <Paper withBorder p="md" mb="md" bg="red.1">
+          <Text c="red">{routeError}</Text>
+        </Paper>
+      )}
+      {/* Horizontal */}
+      {/* <Flex my={20} align={'center'} justify={'space-between'} gap={10}>
+        <Flex align="center" gap={10}>
+          <IconMapPinFilled color="blue" size={20} />
+          <Text fw={600}>{currentUser?.hub?.name}</Text>
+        </Flex>
+
+        <Divider variant="dashed" w={'70%'} />
+
+        <Flex align="center" gap={10}>
+          <IconFlag3Filled color="red" size={20} />
+          <Text fw={600}>{destinationData?.name}</Text>
+        </Flex>
+      </Flex> */}
+
+      {/* Vertical */}
+      <Stack my={20} gap={4}>
+        <Flex align="center" gap={10}>
+          <IconMapPinFilled color="blue" size={20} />
+          <Text fw={600}>{originData.name}</Text>
+        </Flex>
+        <Flex ml={5} direction="column" gap={2}>
+          <IconPointFilled size={8} color="gray" />
+          <IconPointFilled size={8} color="gray" />
+          <IconPointFilled size={8} color="gray" />
+        </Flex>
+        <Flex align="center" gap={10}>
+          <IconFlag3Filled color="red" size={20} />
+          <Text fw={600}>{destinationData?.name}</Text>
+        </Flex>
+      </Stack>
+
+      {/* Sender Section */}
+      <Flex align="center" gap={10}>
         <Text fw={500} size="lg">
           Sender
         </Text>
@@ -112,81 +337,9 @@ function Preview({
           Edit
         </Anchor>
       </Flex>
-      <Paper shadow="sm" p={20}>
-        <Stack>
-          {/* {Object.entries(data.step1 || {}).map(
-            ([key, value]: any, index) =>
-              value && (
-                <Flex key={index} justify="space-between">
-                  <Text c="gray">{formatKey(key)}:</Text>
-                  <Text>
-                    {typeof value !== 'object'
-                      ? value
-                      : value.sender_address.brgy_name ||
-                        value.city_name ||
-                        value.province_name ||
-                        value.region_name}
-                  </Text>
-                </Flex>
-              ),
-          )} */}
-          {selectedOrigin && (
-            <Flex justify="space-between">
-              <Text c="gray">Origin:</Text>
-              <Text>{selectedOrigin}</Text>
-            </Flex>
-          )}
-          <Flex justify="space-between">
-            <Text c="gray">First Name:</Text>
-            <Text>{step1?.sender.first_name ?? ''}</Text>
-          </Flex>
-          {step1?.sender.middle_name && (
-            <Flex justify="space-between">
-              <Text c="gray">Middle Name:</Text>
-              <Text>{step1?.sender.middle_name}</Text>
-            </Flex>
-          )}
-          <Flex justify="space-between">
-            <Text c="gray">Last Name:</Text>
-            <Text>{step1?.sender.last_name ?? ''}</Text>
-          </Flex>
-          <Flex justify="space-between">
-            <Text c="gray">Mobile Number:</Text>
-            <Text>{step1?.sender.phone ?? ''}</Text>
-          </Flex>
-          {step1?.sender.email && (
-            <Flex justify="space-between">
-              <Text c="gray">Email:</Text>
-              <Text>{step1?.sender.email}</Text>
-            </Flex>
-          )}
-          <Flex justify="space-between">
-            <Text c="gray">Address Line:</Text>
-            <Text>{step1?.sender_address.addressLine ?? ''}</Text>
-          </Flex>
-          <Flex justify="space-between">
-            <Text c="gray">Barangay:</Text>
-            <Text>{selectedAddress.sender.barangay}</Text>
-          </Flex>
-          <Flex justify="space-between">
-            <Text c="gray">City/Municipality:</Text>
-            <Text>{selectedAddress.sender.city}</Text>
-          </Flex>
-          <Flex justify="space-between">
-            <Text c="gray">Province:</Text>
-            <Text>{selectedAddress.sender.province}</Text>
-          </Flex>
-          <Flex justify="space-between">
-            <Text c="gray">Region:</Text>
-            <Text>{selectedAddress.sender.region}</Text>
-          </Flex>
-          <Flex justify="space-between">
-            <Text c="gray">Postal Code:</Text>
-            <Text>{step1?.sender_address.postal_code ?? ''}</Text>
-          </Flex>
-        </Stack>
-      </Paper>
-      <Flex align={'center'} gap={10}>
+      {renderPersonSection(step1?.sender, step1?.sender_address, 'sender')}
+      {/* Receiver Section */}
+      <Flex align="center" gap={10}>
         <Text fw={500} size="lg">
           Receiver
         </Text>
@@ -200,66 +353,13 @@ function Preview({
           Edit
         </Anchor>
       </Flex>
-      <Paper shadow="sm" p={20}>
-        <Stack>
-          {selectedDestination && (
-            <Flex justify="space-between">
-              <Text c="gray">Destination:</Text>
-              <Text>{selectedDestination}</Text>
-            </Flex>
-          )}
-
-          <Flex justify="space-between">
-            <Text c="gray">First Name:</Text>
-            <Text>{step2?.receiver.first_name ?? ''}</Text>
-          </Flex>
-          {step2?.receiver.middle_name && (
-            <Flex justify="space-between">
-              <Text c="gray">Middle Name:</Text>
-              <Text>{step2?.receiver.middle_name}</Text>
-            </Flex>
-          )}
-          <Flex justify="space-between">
-            <Text c="gray">Last Name:</Text>
-            <Text>{step2?.receiver.last_name ?? ''}</Text>
-          </Flex>
-          <Flex justify="space-between">
-            <Text c="gray">Mobile Number:</Text>
-            <Text>{step2?.receiver.phone ?? ''}</Text>
-          </Flex>
-          {step2?.receiver.email && (
-            <Flex justify="space-between">
-              <Text c="gray">Email:</Text>
-              <Text>{step2?.receiver.email}</Text>
-            </Flex>
-          )}
-          <Flex justify="space-between">
-            <Text c="gray">Address Line:</Text>
-            <Text>{step2?.receiver_address.addressLine ?? ''}</Text>
-          </Flex>
-          <Flex justify="space-between">
-            <Text c="gray">Barangay:</Text>
-            <Text>{selectedAddress.receiver.barangay}</Text>
-          </Flex>
-          <Flex justify="space-between">
-            <Text c="gray">City/Municipality:</Text>
-            <Text>{selectedAddress.receiver.city}</Text>
-          </Flex>
-          <Flex justify="space-between">
-            <Text c="gray">Province:</Text>
-            <Text>{selectedAddress.receiver.province}</Text>
-          </Flex>
-          <Flex justify="space-between">
-            <Text c="gray">Region:</Text>
-            <Text>{selectedAddress.receiver.region}</Text>
-          </Flex>
-          <Flex justify="space-between">
-            <Text c="gray">Postal Code:</Text>
-            <Text>{step2?.receiver_address.postal_code ?? ''}</Text>
-          </Flex>
-        </Stack>
-      </Paper>
-      <Flex align={'center'} gap={10}>
+      {renderPersonSection(
+        step2?.receiver,
+        step2?.receiver_address,
+        'receiver',
+      )}
+      {/* Package Section */}
+      <Flex align="center" gap={10}>
         <Text fw={500} size="lg">
           Package
         </Text>
@@ -279,11 +379,7 @@ function Preview({
             <Text c="gray">Package Size:</Text>
             {step3?.package.type === 'custom' ? (
               <Text autoCapitalize="on">
-                {step3.custom_package_size.length +
-                  ' X ' +
-                  step3.custom_package_size.width +
-                  ' X ' +
-                  step3.custom_package_size.height}
+                {`${step3.custom_package_size.length} × ${step3.custom_package_size.width} × ${step3.custom_package_size.height}`}
               </Text>
             ) : (
               <Text autoCapitalize="on">
@@ -340,8 +436,26 @@ function Preview({
           )}
         </Stack>
       </Paper>
+      <Divider />
+      {/* Pricing Summary */}
       <Group justify="flex-end">
         <Stack w={'70%'} maw={'100%'}>
+          {/* {routeData && (
+            <>
+              <Flex justify="space-between" w="100%">
+                <Text fw={600} c="phBlue.9">
+                  Distance:
+                </Text>
+                <Text c="phBlue.9">{routeData.distance.toFixed(2)} km</Text>
+              </Flex>
+              <Flex justify="space-between" w="100%">
+                <Text fw={600} c="phBlue.9">
+                  Estimated Duration:
+                </Text>
+                <Text c="phBlue.9">{routeData.duration}</Text>
+              </Flex>
+            </>
+          )} */}
           <Flex justify={'space-between'} w={'100%'}>
             <Text fw={600} c={'phBlue.9'}>
               Discount:
@@ -352,10 +466,13 @@ function Preview({
             <Text fw={600}>Sub Total:</Text>
             <Text>{formatToPeso(fee.subTotal)}</Text>
           </Flex>
-          <Flex justify={'space-between'} w={'100%'}>
-            <Text fw={600}>Additional Fee:</Text>
-            <Text>{formatToPeso(0)}</Text>
-          </Flex>
+          {fee.valuationCharge > 0 && (
+            <Flex justify={'space-between'} w={'100%'}>
+              <Text fw={600}>Insurance:</Text>
+              <Text>{formatToPeso(fee.valuationCharge)}</Text>
+            </Flex>
+          )}
+
           <Flex justify={'space-between'} w={'100%'}>
             <Text fw={600}>Handling Fee:</Text>
             <Text>{formatToPeso(settingsData?.tax ?? 0)}</Text>

@@ -8,6 +8,7 @@ import { formatIsoDate } from '@/utils/formatters';
 import { ActionIcon, Badge, Menu, Table } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import {
+  IconCheck,
   IconDotsVertical,
   IconFileDescription,
   IconPackageImport,
@@ -16,9 +17,10 @@ import {
   IconTrash,
 } from '@tabler/icons-react';
 import { useState } from 'react';
-import ListModal from './ListModal';
 import { getDeliveryStatus } from '@/utils';
 import Load from '../book/Load';
+import ListModal from '@/components/deliveries/ListModal';
+import ReceiveModal from '@/components/deliveries/ReceiveModal';
 
 function Deliveries() {
   useDashboardSelector('deliveries');
@@ -35,6 +37,12 @@ function Deliveries() {
     page: '',
     'filter.status': '$eq:3',
   });
+  const [receivedParams, setReceivedParams] = useState({
+    search: '',
+    limit: '',
+    page: '',
+    'filter.status': '$eq:4',
+  });
   const [completeParams, setCompleteParams] = useState({
     search: '',
     limit: '',
@@ -46,6 +54,7 @@ function Deliveries() {
   const [editId, setEditId] = useState('');
   const [dispatchRef, setDispatchRef] = useState('');
   const [receiveRef, setReceiveRef] = useState('');
+  const [completeRef, setCompleteRef] = useState({ ref: '', id: '' });
   const [deleteOpened, { open: deleteOpen, close: deleteClose }] =
     useDisclosure();
   const [viewOpened, { open: viewOpen, close: viewClose }] = useDisclosure();
@@ -60,6 +69,11 @@ function Deliveries() {
     isLoading: activeLoading,
     refetch: activeRefetch,
   } = useGet('/admin/transport', ['getActiveTransports'], activeParams);
+  const {
+    data: receivedData,
+    isLoading: receivedLoading,
+    refetch: receivedRefetch,
+  } = useGet('/admin/transport', ['getReceivedTransports'], receivedParams);
   const {
     data: completedData,
     isLoading: completedLoading,
@@ -78,6 +92,8 @@ function Deliveries() {
   const [dispatchOpened, { open: dispatchOpen, close: dispatchClose }] =
     useDisclosure();
   const [receiveOpened, { open: receiveOpen, close: receiveClose }] =
+    useDisclosure();
+  const [completeOpened, { open: completeOpen, close: completeClose }] =
     useDisclosure();
 
   const Row = ({ data, type }: any) => (
@@ -147,7 +163,7 @@ function Deliveries() {
             {type === 'active' && (
               <>
                 <Menu.Item
-                  color="green"
+                  color="purple"
                   leftSection={<IconPackageImport size={14} />}
                   onClick={() => {
                     setReceiveRef(data?.ref);
@@ -164,6 +180,19 @@ function Deliveries() {
                   Cancel
                 </Menu.Item> */}
               </>
+            )}
+
+            {type === 'received' && (
+              <Menu.Item
+                leftSection={<IconCheck size={14} />}
+                color="green"
+                onClick={() => {
+                  setCompleteRef({ ref: data?.ref, id: data?._id });
+                  completeOpen();
+                }}
+              >
+                Complete
+              </Menu.Item>
             )}
 
             {type === 'pending' && (
@@ -189,6 +218,9 @@ function Deliveries() {
   ));
   const activeRows = activeData?.docs?.map((val: any, index: any) => (
     <Row data={val} type="active" key={index} />
+  ));
+  const receivedRows = receivedData?.docs?.map((val: any, index: any) => (
+    <Row data={val} type="received" key={index} />
   ));
   const completedRows = completedData?.docs?.map((val: any, index: any) => (
     <Row data={val} type="completed" key={index} />
@@ -274,6 +306,46 @@ function Deliveries() {
       setParams: setActiveParams,
       params: activeParams,
       rows: activeRows,
+    },
+    {
+      label: 'Received',
+      data: {
+        docs: receivedData?.docs || [],
+        totalDocs: receivedData?.totalDocs,
+        pagingCounter: receivedData?.pagingCounter,
+        totalPages: receivedData?.totalPages,
+        page: receivedData?.page,
+      },
+      loading: receivedLoading,
+      columns: [
+        'Ref No.',
+        'Driver',
+        'Origin',
+        'Destination',
+        'Vehicle',
+        'Date',
+        'Status',
+        'Action',
+      ],
+      onSearch: (value: any) => {
+        setReceivedParams((prev) => ({ ...prev, search: value }));
+      },
+      onSort: (value: any) => {
+        console.log('Sort:', value);
+      },
+      onFilter: (value: any) => {
+        console.log('Filter:', value);
+      },
+      onExport: () => {
+        console.log('Export');
+      },
+      onAddNew: () => {
+        loadOpen();
+      },
+      emptyMessage: 'No Deliveries to display.',
+      setParams: setReceivedParams,
+      params: receivedParams,
+      rows: receivedRows,
     },
     {
       label: 'Completed',
@@ -406,9 +478,9 @@ function Deliveries() {
             receiveClose();
           }}
           opened={receiveOpened}
-          title={`Dispatch transport?`}
+          title={`Receive transport?`}
           type="info"
-          description="You are about to dispatch this shipment for transport. Please ensure all packages are correctly assigned and scanned before proceeding."
+          description="You are about to receive this delivery."
           onCancel={() => {
             setReceiveRef('');
             receiveClose();
@@ -422,6 +494,7 @@ function Deliveries() {
                   setReceiveRef('');
                   receiveClose();
                   activeRefetch();
+                  receivedRefetch();
                   completedRefetch();
                 },
                 onError: (e: any) => {
@@ -442,6 +515,20 @@ function Deliveries() {
           }}
           opened={loadOpened}
           editId={editId}
+        />
+      )}
+
+      {completeOpened && (
+        <ReceiveModal
+          close={() => {
+            setCompleteRef({ ref: '', id: '' });
+            completeClose();
+          }}
+          transportRef={completeRef.ref}
+          id={completeRef.id}
+          opened={completeOpened}
+          completedRefetch={completedRefetch}
+          receivedRefetch={receivedRefetch}
         />
       )}
     </>
