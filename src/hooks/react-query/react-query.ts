@@ -5,7 +5,7 @@ import {
   } from "@tanstack/react-query";
   import { axios } from "@/config/axios.ts";
   
-  export const useGet = <T=any>(
+  export const useGet = (
     path: string,
     queryKey: any[],
     params: any = undefined,
@@ -15,13 +15,9 @@ import {
       queryKey.push(params);
       path = path + "?" + new URLSearchParams(params).toString();
     }
-  
-    return useQuery<T>({
+    return useQuery({
       queryKey,
-      queryFn: async (): Promise<T> => {
-        const response = await axios.get(path);
-        return response.data; // Ensure you're returning `response.data`
-      },
+      queryFn: async (): Promise<any> => await axios.get(path),
       enabled,
     });
   };
