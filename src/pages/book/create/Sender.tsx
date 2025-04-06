@@ -232,6 +232,7 @@ function Sender({
                 label: hub.name,
                 value: hub._id,
               }))}
+              required
             />
           </Grid.Col>
         </Grid>

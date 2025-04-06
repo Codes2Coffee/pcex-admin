@@ -58,16 +58,6 @@ function Book() {
     useDisclosure();
   const [loadOpened, { open: loadOpen, close: loadClose }] = useDisclosure();
 
-  const checkUnique = (selectedIds: string[], data: any[], key: string) => {
-    const selectedParcels = data.filter((item) =>
-      selectedIds.includes(item._id),
-    );
-
-    const uniqueData = new Set(selectedParcels.map((item) => item[key]));
-
-    return uniqueData.size === 1;
-  };
-
   const rows = data?.docs?.map((par: any, index: number) => (
     <Table.Tr key={index}>
       <Table.Td>
@@ -187,21 +177,15 @@ function Book() {
       setParams: setParams,
       params: params,
       rows: rows,
-      topElements: (
+      topElements: selectedParcels.length > 0 && (
         <Group justify="flex-end">
           <Button
             color="green"
             onClick={() => {
-              const isUnique = checkUnique(
-                selectedParcels,
-                data?.docs,
-                'destination',
-              );
-              console.log(isUnique);
               loadOpen();
             }}
           >
-            {selectedParcels.length > 0 ? 'Assign' : 'Create Transport'}
+            Assign
           </Button>
         </Group>
       ),

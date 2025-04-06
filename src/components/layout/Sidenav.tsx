@@ -80,8 +80,8 @@ const navData: NavItem[] = [
     ],
   },
   {
-    id: 'transactions',
-    label: 'Transactions',
+    id: 'parcel-management',
+    label: 'Parcel Management',
     icon: <IconExchange />,
     rightSection: (
       <IconChevronRight
@@ -91,7 +91,7 @@ const navData: NavItem[] = [
       />
     ),
     sublinks: [
-      { label: 'Create Parcel', href: '/create-parcel', id: 'create-parcel' },
+      { label: 'Create', href: '/create-parcel', id: 'create-parcel' },
       { label: 'History', href: '/history', id: 'history' },
     ],
   },

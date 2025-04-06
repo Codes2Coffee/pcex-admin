@@ -8,13 +8,13 @@ import {
   Menu,
   Text,
   NativeSelect,
-  // useMantineColorScheme,
   Skeleton,
   Paper,
   Stack,
   Center,
   Flex,
   ScrollArea,
+  Box,
 } from '@mantine/core';
 import {
   IconSearch,
@@ -22,17 +22,13 @@ import {
   IconSortAscending,
   IconFileExport,
   IconPlus,
-  Icon,
-  IconProps,
 } from '@tabler/icons-react';
 import BlueButton from './BlueButton';
 
 export interface TabConfig {
   label: string;
   data: any;
-  tabIcon?: React.ForwardRefExoticComponent<
-    IconProps & React.RefAttributes<Icon>
-  >;
+  tabIcon?: React.ComponentType<any>;
   loading: boolean;
   columns: (string | React.ReactNode)[];
   onSearch?: (value: string) => void;
@@ -71,20 +67,13 @@ const DynamicTable: React.FC<DynamicTableProps> = ({ tabsConfig }) => {
   const handleSearch = (event: React.ChangeEvent<HTMLInputElement>) => {
     const value = event.currentTarget.value;
     setSearchTerm(value);
-    if (activeTabConfig.onSearch) {
-      activeTabConfig.onSearch(value);
-    }
+    activeTabConfig.onSearch?.(value);
   };
 
   const renderTable = () => (
     <Table
       highlightOnHover
-      mt={50}
-      miw={
-        activeTabConfig.scrollable && activeTabConfig.minWidth
-          ? activeTabConfig.minWidth
-          : undefined
-      } // Apply minWidth only if scrollable is true and minWidth is provided
+      miw={activeTabConfig.scrollable ? activeTabConfig.minWidth : undefined}
     >
       <Table.Thead>
         <Table.Tr>
@@ -100,194 +89,179 @@ const DynamicTable: React.FC<DynamicTableProps> = ({ tabsConfig }) => {
   );
 
   return (
-    <Paper>
-      <Stack>
-        {activeTabConfig.topElements && activeTabConfig.topElements}
-        {tabsConfig.length > 1 && (
-          <Flex gap={10}>
-            {tabsConfig.map((tab, index) => (
-              <BlueButton
-                style={{ outline: 0 }}
-                color={activeTab === index ? 'phBlue.9' : 'gray'}
-                variant={activeTab === index ? 'filled' : 'light'}
-                key={index}
-                onClick={() => setActiveTab(index)}
-                leftSection={tab.tabIcon ? <tab.tabIcon /> : null}
-              >
-                {tab.label}
-              </BlueButton>
-            ))}
-          </Flex>
-        )}
-        <Group justify="space-between">
-          {activeTabConfig.onSearch && (
-            <TextInput
-              leftSection={<IconSearch size={16} />}
-              placeholder="Search"
-              value={searchTerm}
-              onChange={handleSearch}
-            />
-          )}
+    <Box style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+      <Paper
+        style={{
+          flex: 1,
+          display: 'flex',
+          flexDirection: 'column',
+          overflow: 'hidden',
+        }}
+      >
+        <Stack style={{ flex: 1, overflow: 'hidden' }}>
+          {activeTabConfig.topElements && activeTabConfig.topElements}
 
-          <Group>
-            {activeTabConfig.onSort && (
-              <Menu>
-                <Menu.Target>
-                  <Button
-                    variant="subtle"
-                    leftSection={<IconSortAscending size={16} />}
-                  >
-                    Sort
-                  </Button>
-                </Menu.Target>
-                <Menu.Dropdown>
-                  {/* Add your sort options here */}
-                  <Menu.Item
-                    onClick={() =>
-                      activeTabConfig.onSort && activeTabConfig.onSort('alpha')
-                    }
-                  >
-                    A-Z
-                  </Menu.Item>
-                  <Menu.Item
-                    onClick={() =>
-                      activeTabConfig.onSort && activeTabConfig.onSort('alpha')
-                    }
-                  >
-                    Z-A
-                  </Menu.Item>
-                  <Menu.Item
-                    onClick={() =>
-                      activeTabConfig.onSort && activeTabConfig.onSort('alpha')
-                    }
-                  >
-                    Date
-                  </Menu.Item>
-                </Menu.Dropdown>
-              </Menu>
-            )}
-
-            {activeTabConfig.onFilter && (
-              <Menu>
-                <Menu.Target>
-                  <Button
-                    variant="subtle"
-                    leftSection={<IconFilter size={16} />}
-                  >
-                    Filter
-                  </Button>
-                </Menu.Target>
-                <Menu.Dropdown>
-                  {/* Add your filter options here */}
-                  <Menu.Item
-                    onClick={() =>
-                      activeTabConfig.onFilter &&
-                      activeTabConfig.onFilter('filterValue')
-                    }
-                  >
-                    Filter Option 1
-                  </Menu.Item>
-                </Menu.Dropdown>
-              </Menu>
-            )}
-
-            {activeTabConfig.onExport && (
-              <Button
-                leftSection={<IconFileExport size={16} />}
-                onClick={activeTabConfig.onExport}
-                variant="subtle"
-              >
-                Export
-              </Button>
-            )}
-            {activeTabConfig.onAddNew && (
-              <BlueButton
-                leftSection={<IconPlus />}
-                onClick={activeTabConfig.onAddNew}
-              >
-                {activeTabConfig.addLabel ?? 'Create'}
-              </BlueButton>
-            )}
-          </Group>
-        </Group>
-      </Stack>
-      {activeTabConfig?.data?.docs?.length === 0 && !activeTabConfig.loading ? (
-        // <EmptyState
-        //   mt={40}
-        //   message={
-        //     activeTabConfig.emptyMessage
-        //       ? activeTabConfig.emptyMessage
-        //       : "Get started by adding some for you to get any data here"
-        //   }
-        //   onAddNew={activeTabConfig.onAddNew}
-        // />
-        <Center mt={60}>
-          <Text>{activeTabConfig.emptyMessage ?? 'No Data to Display'}</Text>
-        </Center>
-      ) : (
-        <>
-          {activeTabConfig.scrollable ? (
-            <ScrollArea
-              w={'100%'}
-              scrollbars="x"
-              type="always"
-              offsetScrollbars
-              scrollbarSize={10}
-            >
-              {renderTable()}
-            </ScrollArea>
-          ) : (
-            renderTable()
-          )}
-
-          {activeTabConfig.loading &&
-            Array(5)
-              .fill(0)
-              .map((_, index) => (
-                <Skeleton
-                  w={'100%'}
+          {tabsConfig.length > 1 && (
+            <Flex gap={10}>
+              {tabsConfig.map((tab, index) => (
+                <BlueButton
                   key={index}
-                  h={28}
-                  mt="sm"
-                  animate={true}
-                />
+                  style={{ outline: 0 }}
+                  color={activeTab === index ? 'phBlue.9' : 'gray'}
+                  variant={activeTab === index ? 'filled' : 'light'}
+                  onClick={() => setActiveTab(index)}
+                  leftSection={tab.tabIcon && <tab.tabIcon />}
+                >
+                  {tab.label}
+                </BlueButton>
               ))}
-
-          {/* </Paper> */}
-          {!activeTabConfig?.hidePagination && (
-            <Group justify="space-between" mt={50} mb={100}>
-              <NativeSelect
-                data={['10', '20', '50', '100']}
-                size="xs"
-                value={activeTabConfig?.params?.limit?.toString()}
-                onChange={(e) => {
-                  console.log(e);
-                  // props.refetch();
-                }}
-              />
-              <Group align="center">
-                <Text>
-                  {activeTabConfig?.data?.pagingCounter}-
-                  {activeTabConfig?.data?.totalPages ===
-                  activeTabConfig?.data?.page
-                    ? activeTabConfig?.data?.totalDocs
-                    : activeTabConfig?.data?.page *
-                      activeTabConfig?.data?.limit}
-                  /{activeTabConfig?.data?.totalDocs}
-                </Text>
-                <Pagination
-                  total={activeTabConfig?.data?.totalPages || 1}
-                  value={currentPage}
-                  defaultValue={1}
-                  siblings={1}
-                  onChange={setCurrentPage}
-                />
-              </Group>
-            </Group>
+            </Flex>
           )}
-        </>
-      )}
-    </Paper>
+
+          <Group justify="space-between">
+            {activeTabConfig.onSearch && (
+              <TextInput
+                leftSection={<IconSearch size={16} />}
+                placeholder="Search"
+                value={searchTerm}
+                onChange={handleSearch}
+              />
+            )}
+
+            <Group>
+              {activeTabConfig.onSort && (
+                <Menu>
+                  <Menu.Target>
+                    <Button
+                      variant="subtle"
+                      leftSection={<IconSortAscending size={16} />}
+                    >
+                      Sort
+                    </Button>
+                  </Menu.Target>
+                  <Menu.Dropdown>
+                    <Menu.Item
+                      onClick={() => activeTabConfig.onSort?.('alpha')}
+                    >
+                      A-Z
+                    </Menu.Item>
+                    <Menu.Item
+                      onClick={() => activeTabConfig.onSort?.('alpha')}
+                    >
+                      Z-A
+                    </Menu.Item>
+                    <Menu.Item onClick={() => activeTabConfig.onSort?.('date')}>
+                      Date
+                    </Menu.Item>
+                  </Menu.Dropdown>
+                </Menu>
+              )}
+
+              {activeTabConfig.onFilter && (
+                <Menu>
+                  <Menu.Target>
+                    <Button
+                      variant="subtle"
+                      leftSection={<IconFilter size={16} />}
+                    >
+                      Filter
+                    </Button>
+                  </Menu.Target>
+                  <Menu.Dropdown>
+                    <Menu.Item
+                      onClick={() => activeTabConfig.onFilter?.('filterValue')}
+                    >
+                      Filter Option 1
+                    </Menu.Item>
+                  </Menu.Dropdown>
+                </Menu>
+              )}
+
+              {activeTabConfig.onExport && (
+                <Button
+                  leftSection={<IconFileExport size={16} />}
+                  onClick={activeTabConfig.onExport}
+                  variant="subtle"
+                >
+                  Export
+                </Button>
+              )}
+
+              {activeTabConfig.onAddNew && (
+                <BlueButton
+                  leftSection={<IconPlus />}
+                  onClick={activeTabConfig.onAddNew}
+                >
+                  {activeTabConfig.addLabel ?? 'Create'}
+                </BlueButton>
+              )}
+            </Group>
+          </Group>
+
+          {activeTabConfig?.data?.docs?.length === 0 &&
+          !activeTabConfig.loading ? (
+            <Center style={{ flex: 1 }}>
+              <Text>
+                {activeTabConfig.emptyMessage ?? 'No Data to Display'}
+              </Text>
+            </Center>
+          ) : (
+            <>
+              <Box style={{ flex: 1, overflow: 'auto' }}>
+                {activeTabConfig.scrollable ? (
+                  <ScrollArea w="100%" scrollbars="x" type="always">
+                    {renderTable()}
+                  </ScrollArea>
+                ) : (
+                  <ScrollArea w="100%" style={{ height: '100%' }}>
+                    {renderTable()}
+                  </ScrollArea>
+                )}
+
+                {activeTabConfig.loading &&
+                  Array(5)
+                    .fill(0)
+                    .map((_, index) => (
+                      <Skeleton key={index} w="100%" h={28} mt="sm" animate />
+                    ))}
+              </Box>
+
+              {!activeTabConfig?.hidePagination && (
+                <Group justify="space-between" mt="md">
+                  <NativeSelect
+                    data={['10', '20', '50', '100']}
+                    size="xs"
+                    value={activeTabConfig?.params?.limit?.toString()}
+                    onChange={(e) => {
+                      console.log(e);
+                      // props.refetch();
+                    }}
+                  />
+                  <Group align="center">
+                    <Text>
+                      {activeTabConfig?.data?.pagingCounter}-
+                      {activeTabConfig?.data?.totalPages ===
+                      activeTabConfig?.data?.page
+                        ? activeTabConfig?.data?.totalDocs
+                        : activeTabConfig?.data?.page *
+                          activeTabConfig?.data?.limit}
+                      /{activeTabConfig?.data?.totalDocs}
+                    </Text>
+                    <Pagination
+                      total={activeTabConfig?.data?.totalPages || 1}
+                      value={currentPage}
+                      defaultValue={1}
+                      siblings={1}
+                      onChange={setCurrentPage}
+                    />
+                  </Group>
+                </Group>
+              )}
+            </>
+          )}
+        </Stack>
+      </Paper>
+    </Box>
   );
 };
 

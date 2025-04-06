@@ -155,6 +155,7 @@ function CreateBooking({ close, opened, edit, refetch }: Props) {
         account_number: '',
         bank_type: '',
       },
+      with_insurance: false,
     }, // Step 3 data
   });
 
@@ -225,6 +226,7 @@ function CreateBooking({ close, opened, edit, refetch }: Props) {
           type: '',
           bank_type: '',
         },
+        with_insurance: false,
       },
     });
   };

@@ -309,7 +309,7 @@ function Preview({
       <Stack my={20} gap={4}>
         <Flex align="center" gap={10}>
           <IconMapPinFilled color="blue" size={20} />
-          <Text fw={600}>{originData.name}</Text>
+          <Text fw={600}>{originData?.name}</Text>
         </Flex>
         <Flex ml={5} direction="column" gap={2}>
           <IconPointFilled size={8} color="gray" />
@@ -433,6 +433,11 @@ function Preview({
                 <Text>{formatToPeso(step3?.payment.amount)}</Text>
               </Flex>
             </>
+          )}
+          {step3.with_insurance && (
+            <Flex justify="flex-end">
+              <Text>(Insurance Claimed)</Text>
+            </Flex>
           )}
         </Stack>
       </Paper>
