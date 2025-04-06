@@ -2,12 +2,23 @@ import DynamicTable, { TabConfig } from '@/components/DynamicTable';
 import ParcelDetailsModal from '@/components/transactions/ParcelDetailsModal';
 import { useGet } from '@/hooks/react-query/react-query';
 import { useParcelDetailsModal } from '@/hooks/useParcelDetailsModal';
+import { getActivityLogIcon, getActivityLogType } from '@/utils';
 import {
   formatIsoDate,
   formatToPeso,
   getDeliveryTypeLabel,
 } from '@/utils/formatters';
-import { ActionIcon, Menu, Modal, Table } from '@mantine/core';
+import {
+  ActionIcon,
+  Flex,
+  LoadingOverlay,
+  Menu,
+  Modal,
+  Stack,
+  Table,
+  Text,
+  Timeline,
+} from '@mantine/core';
 import { IconDotsVertical, IconEye } from '@tabler/icons-react';
 import { useState } from 'react';
 
@@ -21,19 +32,31 @@ function ListModal({ close, opened, id }: Props) {
     useParcelDetailsModal();
   const [params, setParams] = useState({ search: '', limit: '', page: '' });
 
-  const { data, isLoading } = useGet(
+  const { data, isLoading, isRefetching } = useGet(
     `/admin/transport/${id}/parcel`,
     ['getParcelByTransport'],
     params,
     !!id,
   );
 
-  const { data: historyData } = useGet(
+  const {
+    data: historyData,
+    isLoading: historyLoading,
+    isRefetching: historyRefetching,
+  } = useGet(
     `/admin/transport/${id}/history`,
     ['getDeliveryHistory'],
     undefined,
     !!id,
   );
+
+  const {
+    data: details,
+    isLoading: detailsLoading,
+    isRefetching: detailsRefetching,
+  } = useGet(`/admin/transport/${id}`, ['getDeliveryDetails'], undefined, !!id);
+
+  const detailsData = Array.isArray(details) ? details[0] : details;
 
   console.log('history: ', historyData);
 
@@ -118,8 +141,65 @@ function ListModal({ close, opened, id }: Props) {
     },
   ];
   return (
-    <Modal onClose={close} opened={opened} size={'xl'}>
+    <Modal
+      onClose={close}
+      opened={opened}
+      size={'xl'}
+      title={
+        <Text size="lg" fw={600} c={'phBlue.9'}>
+          Transport Manifest
+        </Text>
+      }
+    >
+      <LoadingOverlay
+        visible={
+          isLoading ||
+          historyLoading ||
+          detailsLoading ||
+          isRefetching ||
+          historyRefetching ||
+          detailsRefetching
+        }
+        zIndex={1000}
+        overlayProps={{ radius: 'sm', blur: 2 }}
+      />
+      <Flex align={'center'} gap={10}>
+        <Text c={'dimmed'}>{detailsData?.ref}</Text>
+        <Text c={'dimmed'}>•</Text>
+        <Text c={'dimmed'}>
+          {detailsData?.origin?.name} - {detailsData?.destination?.name}
+        </Text>
+      </Flex>
       <DynamicTable tabsConfig={tabConfig} />
+      <Stack mt={'lg'}>
+        <Text fw={700} size="md">
+          Activity Logs
+        </Text>
+        {historyData?.length > 0 ? (
+          <Timeline
+            color="red"
+            active={historyData?.length - 1}
+            bulletSize={25}
+          >
+            {historyData?.map((data: any, index: number) => (
+              <Timeline.Item
+                title={getActivityLogType(data?.type)}
+                bullet={getActivityLogIcon(data?.type)}
+                key={index}
+              >
+                <Text c="dimmed" size="sm">
+                  {data?.user_type}: {data?.user ?? ''}
+                </Text>
+                <Text size="xs" mt={4}>
+                  {formatIsoDate(data?.updated_at)}
+                </Text>
+              </Timeline.Item>
+            ))}
+          </Timeline>
+        ) : (
+          <Text>No Activities.</Text>
+        )}
+      </Stack>
       {viewOpened && (
         <ParcelDetailsModal
           close={() => {

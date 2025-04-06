@@ -72,4 +72,5 @@ export interface PackageForm {
   // nextHub: string;
   // destinationHub: string;
   payment: Payment;
+  with_insurance: boolean;
 }

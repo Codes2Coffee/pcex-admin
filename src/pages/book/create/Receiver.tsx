@@ -141,10 +141,7 @@ function Receiver({
       citiesState &&
       brgysState
     ) {
-      form.setFieldValue(
-        'destination_hub',
-        parcelData.destination_hub[0]._id ?? '',
-      );
+      form.setFieldValue('destination_hub', parcelData.destination_hub ?? '');
       form.setFieldValue('receiver', parcelData.receiver ?? '');
       form.setFieldValue(
         'receiver_address.addressLine',
@@ -246,6 +243,7 @@ function Receiver({
                 label: hub.name,
                 value: hub._id,
               }))}
+              required
             />
           </Grid.Col>
         </Grid>

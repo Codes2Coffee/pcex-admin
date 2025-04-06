@@ -145,7 +145,7 @@ function Deliveries() {
                 viewOpen();
               }}
             >
-              View List
+              View Manifest
             </Menu.Item>
             {type === 'pending' && (
               <Menu.Item

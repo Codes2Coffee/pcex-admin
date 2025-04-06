@@ -10,7 +10,7 @@ import {
   paymentType,
   findPackageType,
 } from '@/utils/package';
-import { Grid, Select, Stack, Text, TextInput } from '@mantine/core';
+import { Grid, Select, Stack, Switch, Text, TextInput } from '@mantine/core';
 import { useForm } from '@mantine/form';
 import { useEffect, useState } from 'react';
 
@@ -47,6 +47,7 @@ function Package({ data, onSubmit, edit, parcelData }: Props) {
         account_number: '',
         bank_type: '',
       },
+      with_insurance: false,
     },
   });
 
@@ -109,6 +110,7 @@ function Package({ data, onSubmit, edit, parcelData }: Props) {
         parcelData.payment.account_number,
       );
       form.setFieldValue('payment.bank', parcelData.payment.bank);
+      form.setFieldValue('with_insurance', parcelData.with_insurance ?? false);
     }
   }, [edit, parcelData]);
 
@@ -353,6 +355,15 @@ function Package({ data, onSubmit, edit, parcelData }: Props) {
               placeholder="Select Delivery Type"
               data={deliveryType}
               {...form.getInputProps('delivery_type')}
+            />
+          </Grid.Col>
+          <Grid.Col span={12}>
+            <Switch
+              label="Claim Insurance"
+              checked={form.values.with_insurance}
+              onChange={(e) =>
+                form.setFieldValue('with_insurance', e.currentTarget.checked)
+              }
             />
           </Grid.Col>
         </Grid>
