@@ -188,7 +188,8 @@ function ListModal({ close, opened, id }: Props) {
                 key={index}
               >
                 <Text c="dimmed" size="sm">
-                  {data?.user_type}: {data?.user ?? ''}
+                  {data?.user_type}:{' '}
+                  {`${data?.user?.firstname} ${data?.user?.lastname}`}
                 </Text>
                 <Text size="xs" mt={4}>
                   {formatIsoDate(data?.updated_at)}

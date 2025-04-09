@@ -17,6 +17,7 @@ import CreateDriver from './pages/drivers/Create';
 import Vehicles from './pages/vehicles/Vehicles';
 import CreateVehicle from './pages/vehicles/Create';
 import Settings from './pages/settings/Settings';
+import Parcels from './pages/book/Parcels';
 
 function AppRoutes() {
   return (
@@ -124,6 +125,9 @@ function AppRoutes() {
       </Route>
       <Route path="create-parcel" element={<Outlet />}>
         <Route index element={<Book />} />
+      </Route>
+      <Route path="parcels" element={<Outlet />}>
+        <Route index element={<Parcels />} />
       </Route>
       <Route path="settings" element={<Settings />} />
       <Route path="*" element={<NotFoundPage />} />

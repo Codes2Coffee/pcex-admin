@@ -2,6 +2,8 @@ import { AppShell, Stack } from '@mantine/core';
 import { ReactNode, useState } from 'react';
 import Sidenav from './Sidenav';
 import Header from './Header';
+import { useSessionStore } from '@/store/sessionStore';
+import { DynamicModal } from '../DynamicModal';
 
 interface LayoutProps {
   children: ReactNode;
@@ -9,6 +11,7 @@ interface LayoutProps {
 
 function Layout({ children }: LayoutProps) {
   const [opened, setOpened] = useState(false);
+  const { expired, setExpired } = useSessionStore();
   return (
     <AppShell
       navbar={{
@@ -27,6 +30,23 @@ function Layout({ children }: LayoutProps) {
           <Header setOpened={setOpened} />
           <div style={{ zIndex: 4 }}>{children}</div>
         </Stack>
+        {expired && (
+          <DynamicModal
+            onClose={() => {
+              window.location.reload();
+              setExpired(false);
+            }}
+            opened={expired}
+            title="Session Expired"
+            description="Please login again."
+            type="info"
+            proceedLabel="Login"
+            onProceed={() => {
+              window.location.reload();
+              setExpired(false);
+            }}
+          />
+        )}
       </AppShell.Main>
     </AppShell>
   );
