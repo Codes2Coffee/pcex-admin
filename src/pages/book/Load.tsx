@@ -23,9 +23,17 @@ interface Props {
   refetch: (
     options?: RefetchOptions,
   ) => Promise<QueryObserverResult<any, Error>>;
+  onSuccess?: () => void;
 }
 
-function Load({ close, opened, parcels = [], editId, refetch }: Props) {
+function Load({
+  close,
+  opened,
+  parcels = [],
+  editId,
+  refetch,
+  onSuccess,
+}: Props) {
   const [selected, setSelected] = useState('new');
   const [selectedTransport, setSelectedTransport] = useState('');
   const [params, setParams] = useState({
@@ -92,23 +100,29 @@ function Load({ close, opened, parcels = [], editId, refetch }: Props) {
   }, [transportDetails, editId]);
 
   const handleSubmit = (values: any) => {
+    const { vehicle, description } = values;
     if (editId) {
-      update(values, {
-        onSuccess: () => {
-          successNotification('Successfully updated transport.');
-          refetch();
-          close();
+      update(
+        { vehicle, description },
+        {
+          onSuccess: () => {
+            successNotification('Successfully updated transport.');
+            refetch();
+            close();
+            onSuccess?.();
+          },
+          onError: () => {
+            errorNotification('Something went wrong while updating transport.');
+          },
         },
-        onError: () => {
-          errorNotification('Something went wrong while updating transport.');
-        },
-      });
+      );
     } else {
       mutate(values, {
         onSuccess: () => {
           successNotification('Successfully created transport.');
           refetch();
           close();
+          onSuccess?.();
         },
         onError: (e: any) => {
           if (e?.code === 'EQUAL_ORIGIN_DESTINATION') {
@@ -131,6 +145,7 @@ function Load({ close, opened, parcels = [], editId, refetch }: Props) {
           successNotification('Successfully created transport.');
           refetch();
           close();
+          onSuccess?.();
         },
         onError: (e: any) => {
           if (e?.code === 'EQUAL_ORIGIN_DESTINATION') {

@@ -83,18 +83,24 @@ const navData: NavItem[] = [
     id: 'parcel-management',
     label: 'Parcel Management',
     icon: <IconExchange />,
-    rightSection: (
-      <IconChevronRight
-        size="1rem"
-        stroke={1.5}
-        className="mantine-rotate-rtl"
-      />
-    ),
-    sublinks: [
-      { label: 'Create', href: '/create-parcel', id: 'create-parcel' },
-      { label: 'History', href: '/history', id: 'history' },
-    ],
+    href: '/parcels',
   },
+  // {
+  //   id: 'parcel-management',
+  //   label: 'Parcel Management',
+  //   icon: <IconExchange />,
+  //   rightSection: (
+  //     <IconChevronRight
+  //       size="1rem"
+  //       stroke={1.5}
+  //       className="mantine-rotate-rtl"
+  //     />
+  //   ),
+  //   sublinks: [
+  //     { label: 'Create', href: '/create-parcel', id: 'create-parcel' },
+  //     { label: 'History', href: '/history', id: 'history' },
+  //   ],
+  // },
   {
     id: 'deliveries',
     label: 'Delivery Management',

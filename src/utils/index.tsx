@@ -27,11 +27,16 @@ export const getParcelStatus = (
 ): { label: string; color: string } => {
   const statusMap: Record<number, { label: string; color: string }> = {
     0: { label: 'Cancelled', color: 'red' },
-    1: { label: 'Delivered', color: 'green' },
+    1: { label: 'Delivered', color: 'green' }, // completed
     2: { label: 'Pending', color: 'yellow' },
     3: { label: 'In Hub', color: 'blue' },
-    4: { label: 'Assigned', color: 'purple' },
+    4: { label: 'Assigned to Transport', color: 'purple' },
     5: { label: 'In Transit', color: 'teal' },
+    6: { label: 'Arrived at Hub', color: 'indigo' },
+    7: { label: 'Damaged', color: 'orange' },
+    8: { label: 'Missing', color: 'pink' },
+    9: { label: 'Mismatched', color: 'grape' },
+    10: { label: 'Refunded (Damaged)', color: 'cyan' },
   };
 
   return statusMap[statusCode] || { label: 'Unknown Status', color: 'gray' };

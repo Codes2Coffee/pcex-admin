@@ -104,7 +104,7 @@ function Deliveries() {
       <Table.Td>{data?.destination_name ?? ''}</Table.Td>
       <Table.Td>{data?.vehicle ?? 'N/A'}</Table.Td>
       <Table.Td>
-        {data?.createdAt ? formatIsoDate(data?.createdAt) : 'N/A'}
+        {data?.created_at ? formatIsoDate(data?.created_at) : 'N/A'}
       </Table.Td>
       <Table.Td>
         {data?.status ? (
@@ -391,7 +391,7 @@ function Deliveries() {
   return (
     <>
       <ContentWrapper>
-        <DynamicTable tabsConfig={tabConfig} />
+        <DynamicTable tabsConfig={tabConfig} tabType="segmented" />
       </ContentWrapper>
       {deleteOpened && (
         <DynamicModal
