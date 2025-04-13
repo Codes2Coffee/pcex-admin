@@ -132,3 +132,10 @@ export function findPackageType(
   
     return { type: '', label: '' };
   }
+  
+  export enum PARCEL_ISSUE_TYPE {
+    damaged = 7,
+    missing = 8,
+    mismatched = 9
+  }
+  

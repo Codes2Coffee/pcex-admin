@@ -284,7 +284,7 @@ function Users() {
   return (
     <>
       <ContentWrapper>
-        <DynamicTable tabsConfig={tabConfig} />
+        <DynamicTable tabType="segmented" tabsConfig={tabConfig} />
       </ContentWrapper>
       {opened && (
         <CreateRole
