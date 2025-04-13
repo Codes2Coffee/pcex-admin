@@ -1,4 +1,3 @@
-import { Libraries, useJsApiLoader } from '@react-google-maps/api';
 import { PackageForm, ReceiverForm, SenderForm } from '@/types/values';
 import { boxSizes, findPackageType, pouchSizes } from '@/utils/package';
 import {
@@ -13,19 +12,14 @@ import {
 } from '@mantine/core';
 import { SelectedAddress } from './Create';
 import { formatToPeso } from '@/utils/formatters';
-import {
-  computePrice,
-  getShippingZone,
-  getZoneMultiplier,
-  PriceParams,
-} from '@/utils';
-import { useGet } from '@/hooks/react-query/react-query';
-import { useEffect, useState, useMemo } from 'react';
+import { useGet, usePost } from '@/hooks/react-query/react-query';
+import { useEffect, useState, useMemo, useRef } from 'react';
 import {
   IconFlag3Filled,
   IconMapPinFilled,
   IconPointFilled,
 } from '@tabler/icons-react';
+import { errorNotification } from '@/helpers/notification';
 
 interface PreviewProps {
   data: {
@@ -39,8 +33,6 @@ interface PreviewProps {
   setReceiverEdit: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
-const libraries: Libraries = ['places', 'maps'] as const;
-
 function Preview({
   data,
   onEdit,
@@ -52,27 +44,10 @@ function Preview({
   const step2 = data?.step2;
   const step3 = data?.step3;
 
-  // Load Google Maps API
-  const { isLoaded } = useJsApiLoader({
-    id: 'google-map-script',
-    googleMapsApiKey: import.meta.env.VITE_GOOGLE_MAP_API_KEY,
-    libraries,
-  });
-
-  // State for route calculation
-  const [routeData, setRouteData] = useState<{
-    distance: number;
-    duration: string;
-  } | null>(null);
-  const [isRouteLoading, setIsRouteLoading] = useState(false);
-  const [routeError, setRouteError] = useState<string | null>(null);
-  const [shippingZone, setShippingZone] = useState('');
-
-  const { data: settingsData, isLoading: settingsLoading } = useGet(
-    '/admin/settings',
-    ['getSettingsData'],
-  );
-
+  //
+  const hasFetchedPreview = useRef(false);
+  const [calculation, setCalculation] = useState<any>();
+  //
   const { data: destinationData, isLoading: destinationLoading } = useGet(
     `/admin/hub/${step2.destination_hub}`,
     ['getDestinationHub', step2.destination_hub],
@@ -85,132 +60,121 @@ function Preview({
     undefined,
     !!step1.origin_hub,
   );
-
-  useEffect(() => {
-    if (destinationData && originData) {
-      const zone = getShippingZone(originData.address, destinationData.address);
-      setShippingZone(zone);
-    }
-  }, [destinationData, originData]);
-
-  // Calculate route when data is available
-  useEffect(() => {
-    const calculateRoute = async () => {
-      if (!isLoaded || !originData || !destinationData) return;
-
-      setIsRouteLoading(true);
-      setRouteError(null);
-
-      try {
-        const directionsService = new window.google.maps.DirectionsService();
-        const origin = new window.google.maps.LatLng(
-          originData.latLng.lat,
-          originData.latLng.lng,
-        );
-        const destination = new window.google.maps.LatLng(
-          destinationData.latLng.lat,
-          destinationData.latLng.lng,
-        );
-
-        const response = await new Promise<google.maps.DirectionsResult>(
-          (resolve, reject) => {
-            directionsService.route(
-              {
-                origin,
-                destination,
-                travelMode: google.maps.TravelMode.DRIVING,
-                avoidTolls: false,
-              },
-              (result, status) => {
-                if (status === 'OK' && result) {
-                  resolve(result);
-                } else {
-                  reject(new Error('Failed to calculate route'));
-                }
-              },
-            );
-          },
-        );
-
-        const route = response.routes[0];
-        let totalDistance = 0;
-        let totalDuration = 0;
-
-        route.legs.forEach((leg) => {
-          if (leg.distance?.value && leg.duration?.value) {
-            totalDistance += leg.distance.value;
-            totalDuration += leg.duration.value;
-          }
-        });
-
-        // Convert to hours and minutes
-        const hours = Math.floor(totalDuration / 3600);
-        const minutes = Math.floor((totalDuration % 3600) / 60);
-        const durationText = `${hours > 0 ? `${hours} hr ` : ''}${minutes} min`;
-
-        setRouteData({
-          distance: totalDistance / 1000, // Convert to km
-          duration: durationText,
-        });
-      } catch (error) {
-        console.error('Route calculation error:', error);
-        setRouteError('Failed to calculate distance');
-      } finally {
-        setIsRouteLoading(false);
-      }
+  //
+  const previewRequestData = useMemo(() => {
+    const mergedData = {
+      ...step1,
+      ...step2,
+      ...step3,
     };
 
-    calculateRoute();
-  }, [isLoaded, originData, destinationData]);
+    const {
+      custom_package_size,
+      package: pkg,
+      sender,
+      receiver,
+      item,
+      payment,
+      destination_hub,
+      ...newData
+    } = mergedData;
 
-  // Memoized volumetric weight calculation
-  const volumetricWeight = useMemo(() => {
-    if (!settingsData) return 0;
+    const { email: receiverEmail, ...newReceiver } = receiver || {};
+    const { email: senderEmail, ...newSender } = sender || {};
 
-    if (step3.package.type === 'custom') {
-      const weight =
-        parseFloat(step3.custom_package_size.length) *
-        parseFloat(step3.custom_package_size.width) *
-        parseFloat(step3.custom_package_size.height);
-      return weight / settingsData.shipping_volumetric_divisor;
+    const {
+      account_name,
+      account_number,
+      amount,
+      bank,
+      bank_type,
+      type,
+      ...newPaymentValues
+    }: any = payment;
+
+    const paymentData = {
+      ...newPaymentValues,
+      type: type ? parseInt(type) : undefined,
+    };
+
+    if (type === '1') {
+      paymentData.account_name = account_name;
+      paymentData.account_number = account_number;
+      paymentData.amount = amount ? parseFloat(amount) : 0;
+      paymentData.bank = bank;
+      paymentData.bank_type = bank_type ? parseInt(bank_type) : undefined;
     }
 
-    const packageType = step3.package.type;
-    const dimensions = settingsData?.[packageType];
-    const weight = dimensions
-      ? dimensions.length * dimensions.width * dimensions.height
-      : 0;
-    return weight / settingsData.shipping_volumetric_divisor;
-  }, [step3, settingsData]);
-
-  // Price calculation with route distance
-  const priceParams: PriceParams = useMemo(
-    () => ({
-      actualWeight: parseFloat(step3.package.weight),
-      actualWeightFee: settingsData?.shipping_weight_fee?.actual_weight ?? 0,
-      baseRate: settingsData?.shipping_base_rate ?? 0,
-      computationType: settingsData?.shipping_computation_type ?? 0,
-      deliveryTypeFee:
-        settingsData?.shipping_delivery_type_fee[step3.delivery_type] ?? 0,
-      distanceKm: routeData?.distance ?? 0,
-      handlingFee: settingsData?.tax ?? 0,
-      ratePerKm: settingsData?.rate_per_km ?? 0,
-      volumetricWeight: volumetricWeight,
-      volumeWeightFee:
-        settingsData?.shipping_weight_fee?.volumetric_weight ?? 0,
-      zoneMultiplier:
-        getZoneMultiplier(shippingZone, settingsData?.shipping_zone_fee) ?? 0,
-      itemValue: parseFloat(step3.item.value),
-      shippingValuation: {
-        base_price: settingsData?.shipping_valuation?.base_price ?? 0,
-        min_amount: settingsData?.shipping_valuation?.min_amount ?? 0,
-        percentage: settingsData?.shipping_valuation?.min_amount ?? 0,
+    return {
+      ...newData,
+      origin_hub: originData?._id,
+      package: {
+        ...pkg,
+        weight: pkg?.weight ? parseFloat(pkg.weight) : 0,
       },
-    }),
-    [step3, settingsData, routeData, volumetricWeight, shippingZone],
+      ...(pkg?.type === 'custom' &&
+        custom_package_size && {
+          custom_package_size: {
+            length: custom_package_size.length
+              ? parseFloat(custom_package_size.length)
+              : 0,
+            width: custom_package_size.width
+              ? parseFloat(custom_package_size.width)
+              : 0,
+            height: custom_package_size.height
+              ? parseFloat(custom_package_size.height)
+              : 0,
+          },
+        }),
+      item: {
+        ...item,
+        value: item?.value ? parseFloat(item.value) : 0,
+      },
+      payment: paymentData,
+      sender: {
+        ...newSender,
+        ...(senderEmail ? { email: senderEmail } : {}),
+      },
+      receiver: {
+        ...newReceiver,
+        ...(receiverEmail ? { email: receiverEmail } : {}),
+      },
+      destination_hub: destination_hub,
+    };
+  }, [step1, step2, step3, originData]);
+
+  // Preview data mutation
+  const { mutate: getPreview, isPending: previewLoading } = usePost(
+    '/admin/parcel/shipping/preview',
   );
 
-  const fee = computePrice(priceParams);
+  useEffect(() => {
+    if (
+      !hasFetchedPreview.current &&
+      previewRequestData &&
+      Object.keys(previewRequestData).length > 0 &&
+      originData &&
+      !originLoading
+    ) {
+      getPreview(previewRequestData, {
+        onSuccess: (data) => {
+          hasFetchedPreview.current = true;
+          setCalculation(data);
+        },
+        onError: (error) => {
+          console.error('Preview error:', error);
+          errorNotification(
+            'Something went wrong while fetching calculations.',
+          );
+        },
+      });
+    }
+  }, [previewRequestData, getPreview, originData]);
+
+  const { data: settingsData, isLoading: settingsLoading } = useGet(
+    '/admin/settings',
+    ['getSettingsData'],
+  );
 
   // Render sections
   const renderPersonSection = (
@@ -278,18 +242,14 @@ function Preview({
         visible={
           destinationLoading ||
           originLoading ||
-          isRouteLoading ||
-          settingsLoading
+          settingsLoading ||
+          previewLoading
         }
         zIndex={1000}
         overlayProps={{ radius: 'sm', blur: 2 }}
         loaderProps={{ color: 'phBlue.9', type: 'bars' }}
       />
-      {routeError && (
-        <Paper withBorder p="md" mb="md" bg="red.1">
-          <Text c="red">{routeError}</Text>
-        </Paper>
-      )}
+
       {/* Horizontal */}
       {/* <Flex my={20} align={'center'} justify={'space-between'} gap={10}>
         <Flex align="center" gap={10}>
@@ -465,16 +425,18 @@ function Preview({
             <Text fw={600} c={'phBlue.9'}>
               Discount:
             </Text>
-            <Text c={'phBlue.9'}>0</Text>
+            <Text c={'phBlue.9'}>
+              {formatToPeso(calculation?.discount ?? 0)}
+            </Text>
           </Flex>
           <Flex justify={'space-between'} w={'100%'}>
             <Text fw={600}>Sub Total:</Text>
-            <Text>{formatToPeso(fee.subTotal)}</Text>
+            <Text>{formatToPeso(calculation?.amount ?? 0)}</Text>
           </Flex>
-          {fee.valuationCharge > 0 && (
+          {calculation?.valuation > 0 && (
             <Flex justify={'space-between'} w={'100%'}>
               <Text fw={600}>Insurance:</Text>
-              <Text>{formatToPeso(fee.valuationCharge)}</Text>
+              <Text>{formatToPeso(calculation?.valuation ?? 0)}</Text>
             </Flex>
           )}
 
@@ -497,7 +459,7 @@ function Preview({
               Grand Total:
             </Text>
             <Text fw={600} size="lg">
-              {formatToPeso(fee.grandTotal)}
+              {formatToPeso(calculation?.total ?? 0)}
             </Text>
           </Flex>
         </Stack>

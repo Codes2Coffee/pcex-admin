@@ -22,6 +22,7 @@ import {
 } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import {
+  IconAlertHexagon,
   IconArrowDown,
   IconArrowUp,
   IconDotsVertical,
@@ -35,6 +36,8 @@ import Load from './Load';
 import { errorNotification, successNotification } from '@/helpers/notification';
 import { DynamicModal } from '@/components/DynamicModal';
 import { useAuth } from '@/components/AuthProvider';
+import ReportIssueModal from '@/components/transactions/ReportIssueModal';
+import ResolveIssueModal from '@/components/transactions/ResolveIssueModal';
 // import { useNavigate } from 'react-router';
 
 function Parcels() {
@@ -47,10 +50,20 @@ function Parcels() {
   const [loadOpened, { open: loadOpen, close: loadClose }] = useDisclosure();
   const [deleteOpened, { open: deleteOpen, close: deleteClose }] =
     useDisclosure();
+  const [reportOpened, { open: reportOpen, close: reportClose }] =
+    useDisclosure();
+  const [resolveOpened, { open: resolveOpen, close: resolveClose }] =
+    useDisclosure();
   //
   const [edit, setEdit] = useState('');
   const [deleteId, setDeleteId] = useState('');
   const [selectedParcels, setSelectedParcels] = useState<string[]>([]);
+  const [reportId, setReportId] = useState({ id: '', trackingNumber: '' });
+  const [resolveData, setResolveData] = useState<{
+    id: string;
+    status?: number;
+    trackingNumber: string;
+  }>({ id: '', status: undefined, trackingNumber: '' });
 
   //
   const [unassignedParams, setUnassignedParams] = useState({
@@ -90,16 +103,16 @@ function Parcels() {
     page: '',
     'filter.status': '$eq:6',
   });
-  const { data: activeData, isLoading: activeLoading } = useGet(
-    '/admin/parcel',
-    ['getActiveParcels'],
-    activeParams,
-  );
-  const { data: completedData, isLoading: completedLoading } = useGet(
-    '/admin/parcel',
-    ['getCompletedParcels'],
-    completedParams,
-  );
+  const {
+    data: activeData,
+    isLoading: activeLoading,
+    refetch: activeRefetch,
+  } = useGet('/admin/parcel', ['getActiveParcels'], activeParams);
+  const {
+    data: completedData,
+    isLoading: completedLoading,
+    refetch: completedRefetch,
+  } = useGet('/admin/parcel', ['getCompletedParcels'], completedParams);
   const {
     data: unassignedData,
     isLoading: unassignedLoading,
@@ -110,16 +123,16 @@ function Parcels() {
     isLoading: assignedLoading,
     refetch: assignedRefetch,
   } = useGet('/admin/parcel', ['getAssignedParcels'], assignedParams);
-  const { data: arriveData, isLoading: arriveLoading } = useGet(
-    '/admin/parcel',
-    ['getArriveParcels'],
-    arriveParams,
-  );
-  const { data: issueData, isLoading: issueLoading } = useGet(
-    '/admin/parcel',
-    ['getIssueParcels'],
-    issuesParams,
-  );
+  const {
+    data: arriveData,
+    isLoading: arriveLoading,
+    refetch: arriveRefetch,
+  } = useGet('/admin/parcel', ['getArriveParcels'], arriveParams);
+  const {
+    data: issueData,
+    isLoading: issueLoading,
+    refetch: issueRefetch,
+  } = useGet('/admin/parcel', ['getIssueParcels'], issuesParams);
 
   const { mutate: deleteMutate, isPending: deletePending } = useDelete(
     `/admin/parcel/${deleteId}`,
@@ -212,6 +225,35 @@ function Parcels() {
                   Delete
                 </Menu.Item>
               </>
+            )}
+            <Menu.Item
+              leftSection={<IconAlertHexagon size={14} />}
+              color="orange"
+              onClick={() => {
+                setReportId({
+                  id: data?._id,
+                  trackingNumber: data?.tracking_number,
+                });
+                reportOpen();
+              }}
+            >
+              Report Issue
+            </Menu.Item>
+            {[7, 8, 9].includes(data?.status) && (
+              <Menu.Item
+                leftSection={<IconAlertHexagon size={14} />}
+                color="teal"
+                onClick={() => {
+                  setResolveData({
+                    id: data?._id,
+                    status: data?.status,
+                    trackingNumber: data?.tracking_number,
+                  });
+                  resolveOpen();
+                }}
+              >
+                Resolve Issue
+              </Menu.Item>
             )}
           </Menu.Dropdown>
         </Menu>
@@ -595,6 +637,45 @@ function Parcels() {
           opened={loadOpened}
           parcels={selectedParcels}
           onSuccess={onLoadSuccess}
+        />
+      )}
+      {reportOpened && (
+        <ReportIssueModal
+          close={() => {
+            setReportId({ id: '', trackingNumber: '' });
+            reportClose();
+          }}
+          opened={reportOpened}
+          id={reportId.id}
+          trackingNumber={reportId.trackingNumber}
+          refetch={() => {
+            unassignedRefetch();
+            assignedRefetch();
+            activeRefetch();
+            completedRefetch();
+            arriveRefetch();
+            issueRefetch();
+          }}
+        />
+      )}
+      {resolveOpened && (
+        <ResolveIssueModal
+          close={() => {
+            setResolveData({ id: '', status: undefined, trackingNumber: '' });
+            resolveClose();
+          }}
+          opened={resolveOpened}
+          id={resolveData.id}
+          status={resolveData.status ?? 7}
+          trackingNumber={resolveData.trackingNumber}
+          refetch={() => {
+            unassignedRefetch();
+            assignedRefetch();
+            activeRefetch();
+            completedRefetch();
+            arriveRefetch();
+            issueRefetch();
+          }}
         />
       )}
     </ContentWrapper>
