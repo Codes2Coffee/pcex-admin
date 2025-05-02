@@ -9,6 +9,8 @@ import {
 } from '@mantine/core';
 import {
   IconAdjustmentsDollar,
+  IconCalendarDollar,
+  IconCash,
   // IconCheckupList,
   IconChevronRight,
   IconExchange,
@@ -118,6 +120,18 @@ const navData: NavItem[] = [
     label: 'Vehicle Management',
     href: '/vehicles',
     icon: <IconTruck />,
+  },
+  {
+    id: 'remittance',
+    label: 'Remittance',
+    href: '/remittance',
+    icon: <IconCalendarDollar />,
+  },
+  {
+    id: 'payout',
+    label: 'Payout',
+    href: '/payout',
+    icon: <IconCash />,
   },
   {
     id: 'wallet',

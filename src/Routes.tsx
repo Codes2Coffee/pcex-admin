@@ -18,6 +18,8 @@ import Vehicles from './pages/vehicles/Vehicles';
 import CreateVehicle from './pages/vehicles/Create';
 import Settings from './pages/settings/Settings';
 import Parcels from './pages/book/Parcels';
+import Remittance from './pages/remittance/Remittance';
+import Payout from './pages/payout/Payout';
 
 function AppRoutes() {
   return (
@@ -119,6 +121,12 @@ function AppRoutes() {
         <Route index element={<Vehicles />} />
         <Route path="create" element={<CreateVehicle />} />
         <Route path="edit" element={<CreateVehicle />} />
+      </Route>
+      <Route path="remittance" element={<Outlet />}>
+        <Route index element={<Remittance />} />
+      </Route>
+      <Route path="payout" element={<Outlet />}>
+        <Route index element={<Payout />} />
       </Route>
       <Route path="history" element={<Outlet />}>
         <Route index element={<BookingHistory />} />

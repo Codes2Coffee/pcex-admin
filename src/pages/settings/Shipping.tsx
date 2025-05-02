@@ -285,6 +285,24 @@ function Shipping({ settingsData }: Props) {
           </Grid.Col>
         </Grid>
       </Paper>
+      <Paper p={40} w={'100%'} mt={'lg'}>
+        <Flex align="center" gap={10}>
+          <Text size="md" fw={'600'}>
+            Calculations
+          </Text>
+        </Flex>
+        <Grid mt={'md'}>
+          <Grid.Col span={{ base: 12, md: 4 }}>
+            <NumberInput rightSection={'%'} label="Receiving Hub" />
+          </Grid.Col>
+          <Grid.Col span={{ base: 12, md: 4 }}>
+            <NumberInput rightSection={'%'} label="Contingency" />
+          </Grid.Col>
+          <Grid.Col span={{ base: 12, md: 4 }}>
+            <NumberInput rightSection={'%'} label="Service Fee" />
+          </Grid.Col>
+        </Grid>
+      </Paper>
       <Group justify="center" p={50}>
         <BlueButton
           type="submit"
