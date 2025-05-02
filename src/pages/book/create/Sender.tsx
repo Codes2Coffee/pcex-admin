@@ -1,4 +1,12 @@
-import { Grid, Select, Stack, Text, TextInput } from '@mantine/core';
+import {
+  Checkbox,
+  Flex,
+  Grid,
+  Select,
+  Stack,
+  Text,
+  TextInput,
+} from '@mantine/core';
 import { useForm } from '@mantine/form';
 import { useEffect, useState } from 'react';
 
@@ -24,6 +32,9 @@ function Sender({
   edit,
   parcelData,
 }: Props) {
+  const [usePreviousSender, setUsePreviousSender] = useState(false);
+  const [hasLastSender, setHasLastSender] = useState(false);
+  //
   const [regionsState, setRegionsState] = useState<Region[]>([]);
   const [provincesState, setProvincesState] = useState<Province[]>([]);
   const [citiesState, setCitiesState] = useState<City[]>([]);
@@ -54,6 +65,11 @@ function Sender({
     { 'filter.main_city_id': `$eq:${selectedCity}` },
     !!selectedCity,
   );
+  //
+  useEffect(() => {
+    const lastSender = localStorage.getItem('lastSender');
+    setHasLastSender(!!lastSender);
+  }, []);
   //
   useEffect(() => {
     setRegionsState(
@@ -217,8 +233,61 @@ function Sender({
     }
   }, [senderEdit, selectedBrgy]);
 
+  // use previous sender effect
+  useEffect(() => {
+    if (usePreviousSender) {
+      const lastSender = localStorage.getItem('lastSender');
+      if (lastSender) {
+        const parsed = JSON.parse(lastSender);
+
+        setSelectedRegion(parsed.sender_address.region);
+        setSelectedProvince('');
+        setSelectedCity('');
+        setSelectedBrgy('');
+
+        form.setValues(parsed);
+      }
+    }
+  }, [usePreviousSender]);
+
+  useEffect(() => {
+    if (usePreviousSender && selectedRegion && provinceData) {
+      const lastSender = localStorage.getItem('lastSender');
+      if (lastSender) {
+        const parsed = JSON.parse(lastSender);
+        setSelectedProvince(parsed.sender_address.province);
+      }
+    }
+  }, [selectedRegion, provinceData, usePreviousSender]);
+
+  useEffect(() => {
+    if (usePreviousSender && selectedProvince && citiesData) {
+      const lastSender = localStorage.getItem('lastSender');
+      if (lastSender) {
+        const parsed = JSON.parse(lastSender);
+        setSelectedCity(parsed.sender_address.city);
+      }
+    }
+  }, [selectedProvince, citiesData, usePreviousSender]);
+
+  useEffect(() => {
+    if (usePreviousSender && selectedCity && brgydata) {
+      const lastSender = localStorage.getItem('lastSender');
+      if (lastSender) {
+        const parsed = JSON.parse(lastSender);
+        setSelectedBrgy(parsed.sender_address.barangay);
+      }
+    }
+  }, [selectedCity, brgydata, usePreviousSender]);
+
   return (
-    <form id="step-1-form" onSubmit={form.onSubmit(onSubmit)}>
+    <form
+      id="step-1-form"
+      onSubmit={form.onSubmit((values) => {
+        localStorage.setItem('lastSender', JSON.stringify(values));
+        onSubmit(values);
+      })}
+    >
       <Stack>
         <Grid>
           <Grid.Col span={12}>
@@ -236,6 +305,18 @@ function Sender({
             />
           </Grid.Col>
         </Grid>
+        <Flex w={'100%'} mt={'md'} justify={'flex-end'}>
+          {hasLastSender && (
+            <Checkbox
+              label="Use Previous Sender"
+              labelPosition="left"
+              checked={usePreviousSender}
+              onChange={(event) =>
+                setUsePreviousSender(event.currentTarget.checked)
+              }
+            />
+          )}
+        </Flex>
         <Text size="lg" fw={500}>
           Personal Information
         </Text>
