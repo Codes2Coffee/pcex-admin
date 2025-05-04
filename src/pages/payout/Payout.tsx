@@ -7,7 +7,11 @@ import {
   truncateString,
 } from '@/utils/formatters';
 import { ActionIcon, Badge, Menu, Table, Text } from '@mantine/core';
-import { IconDotsVertical } from '@tabler/icons-react';
+import {
+  IconCreditCardPay,
+  IconDotsVertical,
+  IconEye,
+} from '@tabler/icons-react';
 import { useState } from 'react';
 
 const dummyPayoutData = [
@@ -219,8 +223,17 @@ function Payout() {
               </ActionIcon>
             </Menu.Target>
             <Menu.Dropdown>
-              <Menu.Item>View Details</Menu.Item>
-              {data.status === 'Generated' && <Menu.Item>Disburse</Menu.Item>}
+              <Menu.Item leftSection={<IconEye size={14} />}>
+                View Details
+              </Menu.Item>
+              {data.status === 'Generated' && (
+                <Menu.Item
+                  leftSection={<IconCreditCardPay size={14} />}
+                  color="green"
+                >
+                  Disburse
+                </Menu.Item>
+              )}
             </Menu.Dropdown>
           </Menu>
         </Table.Td>
