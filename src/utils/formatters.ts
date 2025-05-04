@@ -79,3 +79,60 @@ export const formatIsoDate = (isoDateString: string): string => {
     const type = deliveryType.find((type) => type.value === value);
     return type ? type.label : "Unknown Delivery Type";
   };
+
+  interface MaskOptions {
+    type?: 'bank' | 'ewallet' ;
+    maskChar?: string;       
+    visibleStart?: number;   
+    visibleEnd?: number;    
+    prefix?: string;
+  }
+  
+  export function maskAccountNumber(
+    accountNumber: string | undefined,
+    options: MaskOptions = {}
+  ): string {
+    if (!accountNumber) return 'N/A';
+    
+    const {
+      type = 'bank',
+      maskChar = '•',
+      visibleStart,
+      visibleEnd,
+      prefix = ''
+    } = options;
+  
+    // Determine visible characters
+    let startChars = visibleStart;
+    let endChars = visibleEnd;
+  
+    if (startChars === undefined || endChars === undefined) {
+      // Set defaults based on account type
+      switch (type) {
+        case 'bank':
+          startChars = 4;
+          endChars = 4;
+          break;
+        case 'ewallet':
+          startChars = 3;
+          endChars = 2;
+          break;
+        default: 
+          startChars = 3;
+          endChars = 3;
+      }
+    }
+  
+    // Sanity checks
+    if (accountNumber.length <= startChars + endChars) {
+      return prefix ? `${prefix} ${accountNumber}` : accountNumber;
+    }
+  
+    const maskedSection = maskChar.repeat(
+      Math.max(accountNumber.length - startChars - endChars, 4)
+    );
+  
+    const result = `${accountNumber.substring(0, startChars)}${maskedSection}${accountNumber.slice(-endChars)}`;
+    
+    return prefix ? `${prefix} ${result}` : result;
+  }

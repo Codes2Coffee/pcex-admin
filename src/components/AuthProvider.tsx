@@ -7,6 +7,7 @@ import {
 } from 'react';
 import { login, LoginRequest } from '../api/auth';
 import { axios } from '../config/axios';
+import { useSessionStore } from '@/store/sessionStore';
 
 type AuthContextType = {
   authToken?: string | null;
@@ -59,6 +60,7 @@ export default function AuthProvider({ children }: AuthProviderProps) {
 
       // Store token in localStorage
       localStorage.setItem('token', JSON.stringify(response));
+      useSessionStore.getState().setExpired(false);
       setAuthToken(response);
 
       // Fetch user profile and permissions
