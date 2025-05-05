@@ -5,7 +5,6 @@ import {
   Group,
   TextInput,
   Button,
-  Menu,
   Text,
   NativeSelect,
   Skeleton,
@@ -20,6 +19,7 @@ import {
   NavLink,
   Badge,
   Divider,
+  ActionIcon,
 } from '@mantine/core';
 import {
   IconSearch,
@@ -27,25 +27,34 @@ import {
   IconSortAscending,
   IconFileExport,
   IconPlus,
+  IconArrowUp,
+  IconArrowDown,
 } from '@tabler/icons-react';
 import BlueButton from './BlueButton';
 
 export type TabType = 'buttons' | 'chips' | 'segmented' | 'sidebar';
+
+export interface ColumnConfig {
+  label: string | React.ReactNode;
+  key?: string;
+  onSort?: (key: string, direction: 'asc' | 'desc') => void;
+  sortable?: boolean;
+}
 
 export interface TabConfig {
   label: string;
   data: any;
   tabIcon?: React.ComponentType<any>;
   loading: boolean;
-  columns: (string | React.ReactNode)[];
+  columns: (string | React.ReactNode | ColumnConfig)[];
   onSearch?: (value: string) => void;
   onSort?: (value: string) => void;
-  onFilter?: (value: string) => void;
+  onFilter?: (value?: any) => void;
   onExport?: () => void;
   onAddNew?: () => void;
   emptyMessage?: string;
-  setParams: React.Dispatch<React.SetStateAction<any>>;
-  params: any;
+  setParams?: React.Dispatch<React.SetStateAction<any>>;
+  params?: any;
   rows: any;
   createLabel?: string;
   hidePagination?: boolean;
@@ -70,6 +79,9 @@ const DynamicTable: React.FC<DynamicTableProps> = ({
   const [activeTab, setActiveTab] = useState(0);
   const [currentPage, setCurrentPage] = useState(1);
   const [searchTerm, setSearchTerm] = useState('');
+  const [sortState, setSortState] = useState<Record<string, 'asc' | 'desc'>>(
+    {},
+  );
 
   useEffect(() => {
     setCurrentPage(1);
@@ -84,6 +96,73 @@ const DynamicTable: React.FC<DynamicTableProps> = ({
     activeTabConfig.onSearch?.(value);
   };
 
+  const handleColumnSort = (column: ColumnConfig) => {
+    if (!column.key) return;
+
+    const newDirection = sortState[column.key] === 'asc' ? 'desc' : 'asc';
+    const newSortState = { [column.key]: newDirection } as Record<
+      string,
+      'asc' | 'desc'
+    >;
+
+    setSortState(newSortState);
+
+    // First try to use column-specific sort handler
+    if (column.onSort) {
+      column.onSort(column.key, newDirection);
+    }
+    // Fall back to global sort handler (backward compatible)
+    else if (activeTabConfig.onSort) {
+      activeTabConfig.onSort(`${column.key}:${newDirection}`);
+    }
+  };
+
+  const isColumnConfig = (
+    col: string | ColumnConfig | React.ReactNode,
+  ): col is ColumnConfig => {
+    return typeof col === 'object' && col !== null && 'label' in col;
+  };
+
+  const renderColumnHeader = (
+    column: string | ColumnConfig | React.ReactNode,
+    index: number,
+  ) => {
+    if (typeof column === 'string' || !isColumnConfig(column)) {
+      return <Table.Th key={index}>{column}</Table.Th>;
+    }
+
+    const columnConfig = column;
+    const isSortable =
+      columnConfig.sortable ??
+      (!!columnConfig.key &&
+        (!!columnConfig.onSort || !!activeTabConfig.onSort));
+    const currentSort = columnConfig.key ? sortState[columnConfig.key] : null;
+
+    return (
+      <Table.Th key={index}>
+        <Group gap="xs" align="center" wrap="nowrap">
+          {columnConfig.label}
+          {isSortable && (
+            <ActionIcon
+              variant="subtle"
+              size="sm"
+              onClick={() => handleColumnSort(columnConfig)}
+              style={{ cursor: 'pointer' }}
+            >
+              {currentSort === 'asc' ? (
+                <IconArrowUp size={14} />
+              ) : currentSort === 'desc' ? (
+                <IconArrowDown size={14} />
+              ) : (
+                <IconSortAscending size={14} />
+              )}
+            </ActionIcon>
+          )}
+        </Group>
+      </Table.Th>
+    );
+  };
+
   const renderTable = () => (
     <>
       <Table
@@ -92,9 +171,9 @@ const DynamicTable: React.FC<DynamicTableProps> = ({
       >
         <Table.Thead>
           <Table.Tr>
-            {activeTabConfig.columns.map((column, index) => (
-              <Table.Th key={index}>{column}</Table.Th>
-            ))}
+            {activeTabConfig.columns.map((column, index) =>
+              renderColumnHeader(column, index),
+            )}
           </Table.Tr>
         </Table.Thead>
         <Table.Tbody>
@@ -133,13 +212,13 @@ const DynamicTable: React.FC<DynamicTableProps> = ({
         return (
           <Flex>
             <SegmentedControl
+              color="phBlue.9"
               value={activeTab.toString()}
               onChange={(value) => setActiveTab(parseInt(value))}
               data={tabsConfig.map((tab, index) => ({
                 value: index.toString(),
                 label: tab.label,
               }))}
-              color="phBlue.9"
               mb="md"
             />
           </Flex>
@@ -212,7 +291,7 @@ const DynamicTable: React.FC<DynamicTableProps> = ({
         )}
 
         <Group>
-          {activeTabConfig.onSort && (
+          {/* {activeTabConfig.onSort && (
             <Menu>
               <Menu.Target>
                 <Button
@@ -234,23 +313,16 @@ const DynamicTable: React.FC<DynamicTableProps> = ({
                 </Menu.Item>
               </Menu.Dropdown>
             </Menu>
-          )}
+          )} */}
 
           {activeTabConfig.onFilter && (
-            <Menu>
-              <Menu.Target>
-                <Button variant="subtle" leftSection={<IconFilter size={16} />}>
-                  Filter
-                </Button>
-              </Menu.Target>
-              <Menu.Dropdown>
-                <Menu.Item
-                  onClick={() => activeTabConfig.onFilter?.('filterValue')}
-                >
-                  Filter Option 1
-                </Menu.Item>
-              </Menu.Dropdown>
-            </Menu>
+            <Button
+              variant="subtle"
+              onClick={activeTabConfig.onFilter}
+              leftSection={<IconFilter size={16} />}
+            >
+              Filter
+            </Button>
           )}
 
           {activeTabConfig.onExport && (
@@ -310,7 +382,7 @@ const DynamicTable: React.FC<DynamicTableProps> = ({
                 size="xs"
                 value={activeTabConfig?.params?.limit?.toString() || '10'}
                 onChange={(e) => {
-                  activeTabConfig.setParams((prev: any) => ({
+                  activeTabConfig.setParams?.((prev: any) => ({
                     ...prev,
                     limit: parseInt(e.currentTarget.value),
                   }));
