@@ -8,6 +8,8 @@ import {
   Modal,
   Radio,
   Select,
+  SelectProps,
+  Stack,
   Text,
   Textarea,
 } from '@mantine/core';
@@ -63,6 +65,33 @@ function Load({
   const { mutate: load, isPending: loadLoading } = usePatch(
     `/admin/transport/${selectedTransport}/parcel`,
   );
+
+  const renderTransportOption: SelectProps['renderOption'] = ({
+    option,
+    checked,
+  }) => {
+    const currentTransport = transportsData?.docs?.find(
+      (val: any) => val._id === option.value,
+    );
+    return (
+      <Flex
+        bg={checked ? 'blue.1' : undefined}
+        gap="md"
+        align={'center'}
+        p={'xs'}
+        w={'100%'}
+      >
+        <Stack>
+          <Text>{option.label}</Text>
+          <Text c={'dimmed'} size="sm">
+            {currentTransport?.origin_name} →{' '}
+            {currentTransport?.destination_name}
+          </Text>
+        </Stack>
+      </Flex>
+    );
+  };
+
   const form = useForm({
     initialValues: {
       origin: '',
@@ -254,6 +283,7 @@ function Load({
               label: val?.ref,
               value: val?._id,
             }))}
+            renderOption={renderTransportOption}
             searchable
             onSearchChange={(value) => {
               setParams((prev) => ({ ...prev, search: value }));
