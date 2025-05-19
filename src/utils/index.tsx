@@ -1,11 +1,16 @@
 import { Address } from '@/types/parcel';
 import {
+  IconAlertTriangle,
   IconCheck,
+  IconCircleCheck,
+  IconCircleDot,
   IconDownload,
+  IconPackage,
   IconPencil,
   IconPlus,
   IconQuestionMark,
   IconTruck,
+  IconTruckDelivery,
 } from '@tabler/icons-react';
 
 export const getDeliveryStatus = (
@@ -166,4 +171,19 @@ const activityTypeIcons: { [key: number]: JSX.Element } = {
 
 export const getActivityLogIcon = (type: number) => {
   return activityTypeIcons[type] || <IconQuestionMark />;
+};
+
+export const getParcelStatusIcon = (type: string) => {
+  const iconColorMap: any = {
+    dispatched: { icon: IconTruckDelivery, color: 'blue' },
+    arrived: { icon: IconPackage, color: 'green' },
+    missing: { icon: IconAlertTriangle, color: 'red' },
+    found_missing: { icon: IconAlertTriangle, color: 'orange' },
+    issue_resolved: { icon: IconCircleCheck, color: 'green' },
+  };
+
+  const defaultIcon = { icon: IconCircleDot, color: 'gray' };
+  const { icon: Icon, color } = iconColorMap[type] || defaultIcon;
+
+  return { Icon, color };
 };

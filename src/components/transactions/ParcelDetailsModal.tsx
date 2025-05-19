@@ -4,10 +4,12 @@ import {
   Grid,
   Group,
   Loader,
+  LoadingOverlay,
   Modal,
   Stack,
   Tabs,
   Text,
+  Timeline,
 } from '@mantine/core';
 import { pdf } from '@react-pdf/renderer';
 import bwipjs from 'bwip-js';
@@ -15,8 +17,13 @@ import BlueButton from '../BlueButton';
 import { Parcel } from '@/types/parcel';
 import { useEffect, useState } from 'react';
 import { boxSizes, findPackageType, pouchSizes } from '@/utils/package';
-import { formatToPeso } from '@/utils/formatters';
+import {
+  formatAndCapitalize,
+  formatIsoDate,
+  formatToPeso,
+} from '@/utils/formatters';
 import Waybill from '../Waybill';
+import { getParcelStatusIcon } from '@/utils';
 
 interface Props {
   close: () => void;
@@ -32,6 +39,11 @@ function ParcelDetailsModal({ close, opened, viewId }: Props) {
     undefined,
     !!viewId,
   );
+  const {
+    data: historyData,
+    isLoading: historyLoading,
+    isRefetching: historyRefetching,
+  } = useGet(`/admin/parcel/history/${viewId}`, ['getParcelHistory']);
   useEffect(() => {
     if (!isLoading && data) {
       if (Array.isArray(data)) {
@@ -165,6 +177,7 @@ function ParcelDetailsModal({ close, opened, viewId }: Props) {
               <Tabs.Tab value="sender">Sender</Tabs.Tab>
               <Tabs.Tab value="recipient">Recipient</Tabs.Tab>
               <Tabs.Tab value="package">Package</Tabs.Tab>
+              <Tabs.Tab value="history">History</Tabs.Tab>
             </Tabs.List>
             <Tabs.Panel mt={'md'} value="sender">
               <Grid gutter={'lg'}>
@@ -519,6 +532,61 @@ function ParcelDetailsModal({ close, opened, viewId }: Props) {
                   </>
                 )}
               </Grid>
+            </Tabs.Panel>
+            <Tabs.Panel mt={'md'} value="history">
+              <LoadingOverlay
+                visible={historyLoading || historyRefetching}
+                zIndex={1000}
+                overlayProps={{ radius: 'sm', blur: 2 }}
+              />
+              <Stack mt={'lg'}>
+                <Text fw={700} size="md">
+                  Activity Logs
+                </Text>
+                {historyData?.length > 0 ? (
+                  <Timeline
+                    color="red"
+                    active={historyData?.length - 1}
+                    bulletSize={25}
+                  >
+                    {historyData?.map((data: any, index: number) => {
+                      const isIssueType = [
+                        'missing',
+                        'issue_resolved',
+                      ].includes(data?.type);
+                      const showDescription = isIssueType && data?.description;
+                      const showHub = data?.hub;
+                      const Icon = getParcelStatusIcon(data?.type).Icon;
+                      const color = getParcelStatusIcon(data?.type).color;
+
+                      return (
+                        <Timeline.Item
+                          title={formatAndCapitalize(data?.type)}
+                          bullet={<Icon />}
+                          key={index}
+                          color={color}
+                        >
+                          {showDescription && (
+                            <Text c="dimmed" size="sm">
+                              Description: {data.description}
+                            </Text>
+                          )}
+                          {showHub && (
+                            <Text c="dimmed" size="sm">
+                              Hub: {data.hub}
+                            </Text>
+                          )}
+                          <Text size="xs" mt={4}>
+                            {formatIsoDate(data?.updated_at)}
+                          </Text>
+                        </Timeline.Item>
+                      );
+                    })}
+                  </Timeline>
+                ) : (
+                  <Text>No Activities.</Text>
+                )}
+              </Stack>
             </Tabs.Panel>
           </Tabs>
         </>
