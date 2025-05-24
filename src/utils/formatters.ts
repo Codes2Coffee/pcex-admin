@@ -27,6 +27,26 @@ export const formatIsoDate = (isoDateString: string): string => {
   return `${formattedDate} At ${formattedTime}`;
 };
 
+export const formatIsoDateOnly = (isoDateString: string): string => {
+  if (!isoDateString) {
+    throw new Error('Invalid date string');
+  }
+
+  const date = new Date(isoDateString);
+
+  if (isNaN(date.getTime())) {
+    throw new Error('Invalid date format');
+  }
+
+  const formattedDate = new Intl.DateTimeFormat('en-US', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  }).format(date);
+
+  return formattedDate;
+};
+
   
   export function formatToIso(date: Date): string {
     const year = date?.getFullYear();
@@ -144,4 +164,17 @@ export const formatIsoDate = (isoDateString: string): string => {
     .filter(Boolean)
     .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
     .join(' ');
+};
+
+export const getAccountTypeLabel = (type: number | string): string => {
+  const typeMap: { [key: number]: string } = {
+    3: 'REGIONAL',
+    2: 'PROVINCIAL',
+    1: 'DISTRICT',
+    0: 'HUB',
+  };
+
+  const numericType = typeof type === 'string' ? parseInt(type) : type;
+
+  return typeMap[numericType] ?? 'UNKNOWN';
 };

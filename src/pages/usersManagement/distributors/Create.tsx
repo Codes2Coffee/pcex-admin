@@ -8,7 +8,7 @@ import {
   Text,
   TextInput,
 } from '@mantine/core';
-import { IconChevronLeft, IconPercentage } from '@tabler/icons-react';
+import { IconChevronLeft } from '@tabler/icons-react';
 import ContentWrapper from '../../../components/ContentWrapper';
 import { useLocation, useNavigate } from 'react-router';
 import { useEffect, useRef, useState } from 'react';
@@ -63,6 +63,10 @@ function CreateDistributor() {
     !!selectedCity,
   );
 
+  const { data: dfoData } = useGet('/admin/hub/select?type=district', [
+    'getDfoSelect',
+  ]);
+
   //
   useEffect(() => {
     setRegionsState(
@@ -111,6 +115,7 @@ function CreateDistributor() {
       owner_last_name: '',
       phone_number: '',
       equity_stake: '',
+      district_hub: '',
       address: {
         region: '',
         province: '',
@@ -125,6 +130,7 @@ function CreateDistributor() {
         lat: '',
         lng: '',
       },
+      active: true,
     },
     validate: {
       phone_number: (value) =>
@@ -171,6 +177,8 @@ function CreateDistributor() {
       form.setFieldValue('type', hubData?.type.toString() ?? '');
       form.setFieldValue('co_founder', hubData?.co_founder ?? '');
       form.setFieldValue('equity_stake', hubData?.equity_stake ?? '');
+      form.setFieldValue('district_hub', hubData?.district_hub ?? '');
+      form.setFieldValue('active', hubData?.active ?? true);
       form.setFieldValue(
         'latLng',
         hubData?.latLng ?? {
@@ -196,8 +204,11 @@ function CreateDistributor() {
   //
   const handleSubmit = (values: any) => {
     console.log(values);
-    const { type, equity_stake, ...newvalues } = values;
+    const { type, equity_stake, district_hub, ...newvalues } = values;
     newvalues.type = parseInt(type, 10);
+    if (newvalues.type === 0) {
+      newvalues.district_hub = district_hub;
+    }
     if (newvalues.co_founder) {
       newvalues.equity_stake = parseInt(equity_stake, 10);
     } else {
@@ -207,21 +218,21 @@ function CreateDistributor() {
     if (id) {
       updateHub(newvalues, {
         onSuccess: () => {
-          successNotification('Successfully updated distributor.');
+          successNotification('Successfully updated hub.');
           navigate('/hubs');
         },
         onError: () => {
-          errorNotification('Something went wrong while updating distributor.');
+          errorNotification('Something went wrong while updating hub.');
         },
       });
     } else {
       mutate(newvalues, {
         onSuccess: () => {
-          successNotification('Successfully created distributor.');
+          successNotification('Successfully created hub.');
           navigate('/hubs');
         },
         onError: () => {
-          errorNotification('Something went wrong while creating distributor.');
+          errorNotification('Something went wrong while creating hub.');
         },
       });
     }
@@ -243,7 +254,10 @@ function CreateDistributor() {
       <Stack px={50} mt={50} gap={40}>
         <Flex justify={'space-between'} align={'center'}>
           <Button
-            onClick={() => navigate('/hubs')}
+            onClick={() => {
+              form.reset();
+              navigate('/hubs');
+            }}
             variant="transparent"
             color="defaultBlue.9"
             leftSection={<IconChevronLeft />}
@@ -255,7 +269,10 @@ function CreateDistributor() {
             <Button
               color="defaultBlue.9"
               variant="outline"
-              onClick={() => navigate('/hubs')}
+              onClick={() => {
+                form.reset();
+                navigate('/hubs');
+              }}
             >
               Cancel
             </Button>
@@ -431,34 +448,36 @@ function CreateDistributor() {
                   searchable
                   {...form.getInputProps('type')}
                   data={[
-                    { label: 'Regional', value: '0' },
-                    { label: 'Provincial', value: '1' },
-                    { label: 'City/Municipality', value: '2' },
+                    { label: 'Hub', value: '0' },
+                    { label: 'District', value: '1' },
                   ]}
                 />
               </Grid.Col>
-              <Grid.Col span={6}>
-                <Flex align={'center'} justify={'space-between'} gap={10}>
-                  <Switch
-                    label="Co-Owner"
-                    checked={form.values.co_founder}
-                    onChange={(e) =>
-                      form.setFieldValue('co_founder', e.currentTarget.checked)
-                    }
-                    color="phBlue.9"
+              {form.values.type === '0' && (
+                <Grid.Col span={6}>
+                  <Select
+                    allowDeselect={true}
+                    label="District Hub (Optional)"
+                    placeholder="Select District Hub"
+                    searchable
+                    {...form.getInputProps('district_hub')}
+                    data={dfoData?.map((data: any) => ({
+                      label: data.name,
+                      value: data._id,
+                    }))}
                   />
-                  {form.values.co_founder && (
-                    <TextInput
-                      label="Equity Stake"
-                      w={'60%'}
-                      placeholder="Enter Percentage"
-                      type="number"
-                      rightSection={<IconPercentage />}
-                      required
-                      {...form.getInputProps('equity_stake')}
-                    />
-                  )}
-                </Flex>
+                </Grid.Col>
+              )}
+
+              <Grid.Col span={12}>
+                <Switch
+                  label="Active"
+                  checked={form.values.active}
+                  onChange={(e) =>
+                    form.setFieldValue('active', e.currentTarget.checked)
+                  }
+                  color="phBlue.9"
+                />
               </Grid.Col>
             </Grid>
             <Text size="md" fw={600} ref={locRef}>

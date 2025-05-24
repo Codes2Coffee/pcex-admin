@@ -10,7 +10,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import ContentWrapper from '../../../components/ContentWrapper';
 import { useDelete, useGet } from '@/hooks/react-query/react-query';
-import { formatIsoDate } from '@/utils/formatters';
+import { formatIsoDate, getAccountTypeLabel } from '@/utils/formatters';
 import { useDisclosure } from '@mantine/hooks';
 import { DynamicModal } from '@/components/DynamicModal';
 import { errorNotification, successNotification } from '@/helpers/notification';
@@ -34,16 +34,14 @@ function Distributors() {
   const rows = hubs?.docs?.map((hub: any, index: number) => (
     <Table.Tr key={index}>
       <Table.Td>{hub?.name}</Table.Td>
-      <Table.Td>
-        <Badge color={hub?.active ? 'green' : 'red'}>
-          {hub?.active ? 'Active' : 'Disabled'}
-        </Badge>
-      </Table.Td>
+      <Table.Td>{getAccountTypeLabel(hub?.type)}</Table.Td>
       <Table.Td>
         {hub.last_log_in ? formatIsoDate(hub?.last_log_in) : 'N/A'}
       </Table.Td>
       <Table.Td>
-        {hub?.type === 0 ? 'Regional' : hub?.type === 1 ? 'Provincial' : 'City'}
+        <Badge color={hub?.active ? 'green' : 'red'}>
+          {hub?.active ? 'Active' : 'Disabled'}
+        </Badge>
       </Table.Td>
       <Table.Td>
         <Menu>
@@ -102,7 +100,7 @@ function Distributors() {
         page: hubs?.page,
       },
       loading: isLoading,
-      columns: ['Name', 'Status', 'Last Log in', 'Account Type', 'Action'],
+      columns: ['Name', 'Account Type', 'Last Log in', 'Status', 'Action'],
       onSearch: (value: any) => {
         console.log('Search:', value);
         setParams((prev) => ({ ...prev, search: value }));

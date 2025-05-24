@@ -4,6 +4,7 @@ import { SegmentedControl, Stack } from '@mantine/core';
 import { useState } from 'react';
 import Shipping from './Shipping';
 import Package from './Package';
+import Calculations from './Calculations';
 
 function Settings() {
   useDashboardSelector('settings');
@@ -26,6 +27,7 @@ function Settings() {
         data={[
           { label: 'SHIPPING', value: 'shipping' },
           { label: 'PACKAGE', value: 'package' },
+          { label: 'CALCULATIONS', value: 'calculations' },
         ]}
         color="phBlue.9"
         radius="md"
@@ -34,8 +36,10 @@ function Settings() {
       />
       {active === 'shipping' ? (
         <Shipping settingsData={settingsData} />
-      ) : (
+      ) : active === 'package' ? (
         <Package settingsData={settingsData} />
+      ) : (
+        <Calculations />
       )}
     </Stack>
   );
