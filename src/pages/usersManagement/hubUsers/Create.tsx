@@ -76,6 +76,8 @@ function CreateHubUser() {
             errorNotification(
               'The email entered is already registered in our system.',
             );
+          } else if (e?.message && Array.isArray(e?.message)) {
+            errorNotification(e?.message[0]);
           } else {
             errorNotification('Something went wrong while updating hub user.');
           }
@@ -92,6 +94,8 @@ function CreateHubUser() {
             errorNotification(
               'The email entered is already registered in our system.',
             );
+          } else if (e?.message && Array.isArray(e?.message)) {
+            errorNotification(e?.message[0]);
           } else {
             errorNotification('Something went wrong while creating hub user.');
           }

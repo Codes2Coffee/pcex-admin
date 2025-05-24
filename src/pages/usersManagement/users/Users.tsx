@@ -141,13 +141,14 @@ function Users() {
   const userRows = usersData?.docs?.map((user: any, index: number) => (
     <Table.Tr key={index}>
       <Table.Td>{user?.name ?? ''}</Table.Td>
+      <Table.Td>{formatIsoDate(user?.created_at)}</Table.Td>
       <Table.Td>{user?.role_name}</Table.Td>
       <Table.Td>
         <Badge color={user?.active ? 'green' : 'red'}>
           {user?.active ? 'Active' : 'Disabled'}
         </Badge>
       </Table.Td>
-      <Table.Td>{formatIsoDate(user?.created_at)}</Table.Td>
+
       <Table.Td>
         <Menu>
           <Menu.Target>
@@ -213,7 +214,7 @@ function Users() {
         page: usersData?.page || 1,
       },
       loading: usersLoading,
-      columns: ['Name', 'Role', 'Status', 'Date Created', 'Action'],
+      columns: ['Name', 'Date Created', 'Role', 'Status', 'Action'],
       onSearch: (value: any) => {
         setUserParams((prev) => ({ ...prev, search: value }));
       },

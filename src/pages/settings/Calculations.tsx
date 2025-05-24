@@ -1,0 +1,101 @@
+import BlueButton from '@/components/BlueButton';
+import { errorNotification, successNotification } from '@/helpers/notification';
+import { useGet, usePatch } from '@/hooks/react-query/react-query';
+import { Grid, Group, NumberInput, Paper } from '@mantine/core';
+import { useForm } from '@mantine/form';
+import { useEffect } from 'react';
+
+function Calculations() {
+  const { mutate, isPending } = usePatch('/admin/settings/profit-distribution');
+
+  const { data } = useGet('/admin/settings/profit-distribution', [
+    'getCalculations',
+  ]);
+
+  const form = useForm({
+    initialValues: {
+      destination_hub: 0,
+      contingency: 0,
+      service_fee: 0,
+      origin_hub: 0,
+      dfo_commission: 0,
+    },
+  });
+  useEffect(() => {
+    if (data) {
+      form.setValues(data);
+    }
+  }, [data]);
+  const handleSubmit = (values: any) => {
+    mutate(values, {
+      onSuccess: () => {
+        successNotification('Successfully updated calculation values.');
+      },
+      onError: () => {
+        errorNotification(
+          'Something went wrong while updating calculation values.',
+        );
+      },
+    });
+  };
+  return (
+    <form onSubmit={form.onSubmit(handleSubmit)} style={{ width: '100%' }}>
+      <Paper p={40} w={'100%'} mt={'lg'}>
+        <Grid mt={'md'}>
+          <Grid.Col span={{ base: 12, md: 6 }}>
+            <NumberInput
+              required
+              rightSection={'%'}
+              {...form.getInputProps('origin_hub')}
+              label="Origin hub"
+            />
+          </Grid.Col>
+          <Grid.Col span={{ base: 12, md: 6 }}>
+            <NumberInput
+              required
+              rightSection={'%'}
+              {...form.getInputProps('destination_hub')}
+              label="Destination Hub"
+            />
+          </Grid.Col>
+          <Grid.Col span={{ base: 12, md: 4 }}>
+            <NumberInput
+              required
+              rightSection={'%'}
+              {...form.getInputProps('dfo_commission')}
+              label="DFO Commission"
+            />
+          </Grid.Col>
+          <Grid.Col span={{ base: 12, md: 4 }}>
+            <NumberInput
+              required
+              rightSection={'%'}
+              {...form.getInputProps('contingency')}
+              label="Contingency"
+            />
+          </Grid.Col>
+          <Grid.Col span={{ base: 12, md: 4 }}>
+            <NumberInput
+              required
+              rightSection={'%'}
+              {...form.getInputProps('service_fee')}
+              label="Service Fee"
+            />
+          </Grid.Col>
+        </Grid>
+      </Paper>
+      <Group justify="center" p={50}>
+        <BlueButton
+          type="submit"
+          size="md"
+          loading={isPending}
+          disabled={isPending}
+        >
+          Update
+        </BlueButton>
+      </Group>
+    </form>
+  );
+}
+
+export default Calculations;

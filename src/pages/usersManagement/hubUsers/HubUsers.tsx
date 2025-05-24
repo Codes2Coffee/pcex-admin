@@ -4,7 +4,7 @@ import DynamicTable from '@/components/DynamicTable';
 import { errorNotification, successNotification } from '@/helpers/notification';
 import { useDelete, useGet } from '@/hooks/react-query/react-query';
 import { formatIsoDate } from '@/utils/formatters';
-import { ActionIcon, Menu, Table } from '@mantine/core';
+import { ActionIcon, Badge, Menu, Table } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import {
   // IconCircleOff,
@@ -43,6 +43,11 @@ function HubUsers() {
       <Table.Td>{user?.hub_name ?? 'N/A'}</Table.Td>
       <Table.Td>
         {user.last_log_in ? formatIsoDate(user?.last_log_in) : 'N/A'}
+      </Table.Td>
+      <Table.Td>
+        <Badge color={user?.active ? 'green' : 'red'}>
+          {user?.active ? 'Active' : 'Disabled'}
+        </Badge>
       </Table.Td>
 
       <Table.Td>
@@ -102,7 +107,7 @@ function HubUsers() {
         page: data?.page,
       },
       loading: isLoading,
-      columns: ['Name', 'Email', 'Hub', 'Last Log in', 'Action'],
+      columns: ['Name', 'Email', 'Hub', 'Last Log in', 'Status', 'Action'],
       onSearch: (value: any) => {
         console.log('Search:', value);
         setParams((prev) => ({ ...prev, search: value }));
