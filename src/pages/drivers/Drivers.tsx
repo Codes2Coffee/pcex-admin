@@ -1,4 +1,4 @@
-import { ActionIcon, Menu, Table } from '@mantine/core';
+import { ActionIcon, Badge, Menu, Table } from '@mantine/core';
 import DynamicTable from '../../components/DynamicTable';
 import { IconDotsVertical, IconPencil, IconTrash } from '@tabler/icons-react';
 import { useState } from 'react';
@@ -8,8 +8,10 @@ import { useDelete, useGet } from '@/hooks/react-query/react-query';
 import { useDisclosure } from '@mantine/hooks';
 import { DynamicModal } from '@/components/DynamicModal';
 import { errorNotification, successNotification } from '@/helpers/notification';
+import useDashboardSelector from '@/hooks/useDashboardSelector';
 
 function Drivers() {
+  useDashboardSelector('drivers');
   const navigate = useNavigate();
   const [opened, { open, close }] = useDisclosure(false);
   const [deleteId, setDeleteId] = useState('');
@@ -31,7 +33,11 @@ function Drivers() {
       <Table.Td>{`${driver?.firstname} ${driver?.middlename ?? ''} ${driver?.lastname}`}</Table.Td>
       <Table.Td>{driver?.email}</Table.Td>
       <Table.Td>{driver?.contact_number}</Table.Td>
-      <Table.Td>{driver?.status}</Table.Td>
+      <Table.Td>
+        <Badge color={driver?.status === 1 ? 'green' : 'red'}>
+          {driver?.status === 1 ? 'Active' : 'Disabled'}
+        </Badge>
+      </Table.Td>
       <Table.Td>
         <Menu>
           <Menu.Target>
@@ -67,6 +73,10 @@ function Drivers() {
     </Table.Tr>
   ));
 
+  const handleColumnSort = (key: string, direction: 'asc' | 'desc') => {
+    console.log(`Sorting by ${key} in ${direction} order`);
+  };
+
   const tabConfig = [
     {
       label: 'Drivers',
@@ -78,7 +88,33 @@ function Drivers() {
         page: drivers?.page,
       },
       loading: isLoading,
-      columns: ['Name', 'Email', 'Contact Number', 'Status', 'Action'],
+      columns: [
+        {
+          label: 'Name',
+          key: 'name',
+          sortable: true,
+          onSort: handleColumnSort,
+        },
+        {
+          label: 'Email',
+          key: 'email',
+          sortable: true,
+          onSort: handleColumnSort,
+        },
+        {
+          label: 'Contact Number',
+          key: 'contactNumber',
+          sortable: true,
+          onSort: handleColumnSort,
+        },
+        {
+          label: 'Status',
+          key: 'status',
+          sortable: true,
+          onSort: handleColumnSort,
+        },
+        'Action',
+      ],
       onSearch: (value: any) => {
         console.log('Search:', value);
         setParams((prev) => ({ ...prev, search: value }));

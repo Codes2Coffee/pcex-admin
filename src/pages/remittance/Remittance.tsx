@@ -1,113 +1,22 @@
 import ContentWrapper from '@/components/ContentWrapper';
 import DynamicTable from '@/components/DynamicTable';
+import RemitDetailsModal from '@/components/remittance/RemitDetailsModal';
+import { useGet } from '@/hooks/react-query/react-query';
 import useDashboardSelector from '@/hooks/useDashboardSelector';
-import { formatToPeso } from '@/utils/formatters';
-import { ActionIcon, Badge, Menu, Table, Text } from '@mantine/core';
+import { getRemittanceStatus } from '@/utils';
 import {
-  IconCheck,
-  IconDotsVertical,
-  IconEye,
-  IconX,
-} from '@tabler/icons-react';
+  formatIsoDate,
+  formatIsoDateOnly,
+  formatToPeso,
+} from '@/utils/formatters';
+import { ActionIcon, Badge, Menu, Table, Text } from '@mantine/core';
+import { useDisclosure } from '@mantine/hooks';
+import { IconDotsVertical, IconEye } from '@tabler/icons-react';
 import { useState } from 'react';
-
-const dummyData = [
-  {
-    id: 'REM-001',
-    date: '2023-05-15',
-    totalProfit: 12500.75,
-    status: 'Pending',
-    hub: 'Manila Main Hub',
-    overdue: false,
-    actions: ['view', 'approve'],
-  },
-  {
-    id: 'REM-002',
-    date: '2023-05-16',
-    totalProfit: 8700.5,
-    status: 'Submitted',
-    hub: 'Cebu South Hub',
-    overdue: false,
-    actions: ['view'],
-  },
-  {
-    id: 'REM-003',
-    date: '2023-05-10',
-    totalProfit: 15320.0,
-    status: 'Approved',
-    hub: 'Davao East Hub',
-    overdue: false,
-    actions: ['view', 'print'],
-  },
-  {
-    id: 'REM-004',
-    date: '2023-05-05',
-    totalProfit: 6200.25,
-    status: 'Declined',
-    hub: 'Baguio North Hub',
-    overdue: true,
-    declineReason: 'Incomplete documentation',
-    actions: ['view', 'resubmit'],
-  },
-  {
-    id: 'REM-005',
-    date: '2023-05-18',
-    totalProfit: 9800.0,
-    status: 'Pending',
-    hub: 'Bicol Hub',
-    overdue: false,
-    actions: ['view', 'approve'],
-  },
-  {
-    id: 'REM-006',
-    date: '2023-04-28',
-    totalProfit: 11500.0,
-    status: 'Overdue',
-    hub: 'Cagayan North Hub',
-    overdue: true,
-    actions: ['view', 'remind'],
-  },
-  {
-    id: 'REM-007',
-    date: '2023-05-17',
-    totalProfit: 7400.5,
-    status: 'Submitted',
-    hub: 'Bacolod South Hub',
-    overdue: false,
-    actions: ['view'],
-  },
-  {
-    id: 'REM-008',
-    date: '2023-05-12',
-    totalProfit: 18200.75,
-    status: 'Approved',
-    hub: 'Zamboanga West Hub',
-    overdue: false,
-    actions: ['view', 'print'],
-  },
-  {
-    id: 'REM-009',
-    date: '2023-05-03',
-    totalProfit: 5300.0,
-    status: 'Declined',
-    hub: 'Palawan Island Hub',
-    overdue: true,
-    declineReason: 'Incorrect amount',
-    actions: ['view', 'resubmit'],
-  },
-  {
-    id: 'REM-010',
-    date: '2023-04-30',
-    totalProfit: 12700.25,
-    status: 'Overdue',
-    hub: 'Laoag North Hub',
-    overdue: true,
-    actions: ['view', 'remind'],
-  },
-];
 
 function Remittance() {
   useDashboardSelector('remittance');
+  // states
   const [params, setParams] = useState({
     search: '',
     limit: '',
@@ -117,44 +26,82 @@ function Remittance() {
     search: '',
     limit: '',
     page: '',
+    'filter.status': '$eq:1',
   });
   const [submittedParams, setSubmittedParams] = useState({
     search: '',
     limit: '',
     page: '',
+    'filter.status': '$eq:2',
   });
   const [approvedParams, setApprovedParams] = useState({
     search: '',
     limit: '',
     page: '',
+    'filter.status': '$eq:3',
   });
   const [declinedParams, setDeclinedParams] = useState({
     search: '',
     limit: '',
     page: '',
+    'filter.status': '$eq:4',
   });
   const [overParams, setOverParams] = useState({
     search: '',
     limit: '',
     page: '',
+    'filter.status': '$eq:5',
   });
+  const [viewId, setViewId] = useState('');
+  const [viewDate, setViewDate] = useState('');
+  //
+  const [opened, { open, close }] = useDisclosure();
+  // queries
+  const { data, isLoading, isRefetching } = useGet(
+    `/admin/remittance`,
+    ['getHubRemittance'],
+    params,
+  );
+  const {
+    data: pendingData,
+    isLoading: pendingLoading,
+    isRefetching: pendingRefetching,
+  } = useGet(`/admin/remittance`, ['getPendingHubRemittance'], pendingParams);
+  const {
+    data: submittedData,
+    isLoading: submittedLoading,
+    isRefetching: submittedRefetching,
+  } = useGet(
+    `/admin/remittance`,
+    ['getSubmittedHubRemittance'],
+    submittedParams,
+  );
+  const {
+    data: approvedData,
+    isLoading: approvedLoading,
+    isRefetching: approvedRefetching,
+  } = useGet(`/admin/remittance`, ['getApprovedHubRemittance'], approvedParams);
+  const {
+    data: declineData,
+    isLoading: declineLoading,
+    isRefetching: declineRefetching,
+  } = useGet(`/admin/remittance`, ['getDeclinedHubRemittance'], declinedParams);
+  const {
+    data: overData,
+    isLoading: overLoading,
+    isRefetching: overRefetching,
+  } = useGet(`/admin/remittance`, ['getOverdueHubRemittance'], overParams);
 
   const Row = ({ data }: any) => {
-    console.log(data);
-    const statusColors: any = {
-      Pending: 'yellow',
-      Submitted: 'blue',
-      Approved: 'green',
-      Declined: 'red',
-      Overdue: 'orange',
-    };
     return (
       <Table.Tr>
-        <Table.Td>{data.date}</Table.Td>
-        <Table.Td>{data.hub}</Table.Td>
-        <Table.Td>{formatToPeso(data.totalProfit)}</Table.Td>
+        <Table.Td>{data?.hub ?? ''}</Table.Td>
+        <Table.Td>{formatIsoDate(data?.created_at)}</Table.Td>
+        <Table.Td>{formatToPeso(data?.total_profit)}</Table.Td>
         <Table.Td>
-          <Badge color={statusColors[data.status]}>{data.status}</Badge>
+          <Badge color={getRemittanceStatus(data?.status).color}>
+            {getRemittanceStatus(data.status).status}
+          </Badge>
           {data.declineReason && (
             <Text size="xs" c="dimmed" mt={4} truncate>
               {data.declineReason}
@@ -169,23 +116,21 @@ function Remittance() {
               </ActionIcon>
             </Menu.Target>
             <Menu.Dropdown>
-              <Menu.Item leftSection={<IconEye size={14} />}>
+              <Menu.Item
+                leftSection={<IconEye size={14} />}
+                onClick={() => {
+                  setViewId(data?._id);
+                  setViewDate(formatIsoDateOnly(data?.created_at));
+                  open();
+                }}
+              >
                 View Details
               </Menu.Item>
-              {data.status === 'Submitted' && (
-                <>
-                  {' '}
-                  <Menu.Item
-                    leftSection={<IconCheck size={14} />}
-                    color="green"
-                  >
-                    Approve
-                  </Menu.Item>
-                  <Menu.Item leftSection={<IconX size={14} />} color="red">
-                    Decline
-                  </Menu.Item>
-                </>
-              )}
+              {/* {data.status === '1' && (
+                <Menu.Item leftSection={<IconSend size={14} />} color="blue">
+                  Send for Approval
+                </Menu.Item>
+              )} */}
             </Menu.Dropdown>
           </Menu>
         </Table.Td>
@@ -193,35 +138,67 @@ function Remittance() {
     );
   };
 
-  const rows = dummyData.map((val) => <Row key={val.id} data={val} />);
-  const pendingRows = dummyData
-    .filter((d) => d.status === 'Pending')
-    .map((val) => <Row key={val.id} data={val} />);
-  const submittedRows = dummyData
-    .filter((d) => d.status === 'Submitted')
-    .map((val) => <Row key={val.id} data={val} />);
-  const approvedRows = dummyData
-    .filter((d) => d.status === 'Approved')
-    .map((val) => <Row key={val.id} data={val} />);
-  const declinedRows = dummyData
-    .filter((d) => d.status === 'Declined')
-    .map((val) => <Row key={val.id} data={val} />);
-  const overRows = dummyData
-    .filter((d) => d.status === 'Overdue')
-    .map((val) => <Row key={val.id} data={val} />);
+  const handleColumnSort = (key: string, direction: 'asc' | 'desc') => {
+    console.log(`Sorting by ${key} in ${direction} order`);
+  };
+
+  const rows = data?.docs?.map((val: any) => <Row key={val._id} data={val} />);
+  const pendingRows = pendingData?.docs?.map((val: any) => (
+    <Row key={val._id} data={val} />
+  ));
+  const submittedRows = submittedData?.docs?.map((val: any) => (
+    <Row key={val._id} data={val} />
+  ));
+  const approvedRows = approvedData?.docs?.map((val: any) => (
+    <Row key={val._id} data={val} />
+  ));
+  const declinedRows = declineData?.docs?.map((val: any) => (
+    <Row key={val._id} data={val} />
+  ));
+  const overRows = overData?.docs?.map((val: any) => (
+    <Row key={val._id} data={val} />
+  ));
+
+  const columnsData = [
+    {
+      label: 'Hub',
+      key: 'hub',
+      sortable: true,
+      onSort: handleColumnSort,
+    },
+    {
+      label: 'Date',
+      key: 'date',
+      sortable: true,
+      onSort: handleColumnSort,
+    },
+    {
+      label: 'Total Profit',
+      key: 'totalProfit',
+      sortable: true,
+      onSort: handleColumnSort,
+    },
+    {
+      label: 'Status',
+      key: 'status',
+      sortable: true,
+      onSort: handleColumnSort,
+    },
+    'Action',
+  ];
 
   const tabConfig = [
     {
       label: 'All',
       data: {
-        docs: dummyData,
-        totalDocs: 0,
-        pagingCounter: 1,
-        totalPages: 1,
-        page: 1,
+        docs: data?.docs || [],
+        totalDocs: data?.totalDocs,
+        pagingCounter: data?.pagingCounter,
+        totalPages: data?.totalPages,
+        page: data?.page,
       },
-      loading: false,
-      columns: ['Date', 'Hub', 'Total Profit', 'Status', 'Action'],
+      loading: isLoading || isRefetching,
+      columns: columnsData,
       onSearch: (value: any) => {
         setParams((prev) => ({ ...prev, search: value }));
       },
@@ -242,14 +219,14 @@ function Remittance() {
     {
       label: 'Pending',
       data: {
-        docs: dummyData,
-        totalDocs: 0,
-        pagingCounter: 1,
-        totalPages: 1,
-        page: 1,
+        docs: pendingData?.docs || [],
+        totalDocs: pendingData?.totalDocs,
+        pagingCounter: pendingData?.pagingCounter,
+        totalPages: pendingData?.totalPages,
+        page: pendingData?.page,
       },
-      loading: false,
-      columns: ['Date', 'Hub', 'Total Profit', 'Status', 'Action'],
+      loading: pendingLoading || pendingRefetching,
+      columns: columnsData,
       onSearch: (value: any) => {
         setPendingParams((prev) => ({ ...prev, search: value }));
       },
@@ -270,14 +247,14 @@ function Remittance() {
     {
       label: 'Submitted',
       data: {
-        docs: dummyData,
-        totalDocs: 0,
-        pagingCounter: 1,
-        totalPages: 1,
-        page: 1,
+        docs: submittedData?.docs || [],
+        totalDocs: submittedData?.totalDocs,
+        pagingCounter: submittedData?.pagingCounter,
+        totalPages: submittedData?.totalPages,
+        page: submittedData?.page,
       },
-      loading: false,
-      columns: ['Date', 'Hub', 'Total Profit', 'Status', 'Action'],
+      loading: submittedLoading || submittedRefetching,
+      columns: columnsData,
       onSearch: (value: any) => {
         setSubmittedParams((prev) => ({ ...prev, search: value }));
       },
@@ -298,14 +275,14 @@ function Remittance() {
     {
       label: 'Approved',
       data: {
-        docs: dummyData,
-        totalDocs: 0,
-        pagingCounter: 1,
-        totalPages: 1,
-        page: 1,
+        docs: approvedData?.docs || [],
+        totalDocs: approvedData?.totalDocs,
+        pagingCounter: approvedData?.pagingCounter,
+        totalPages: approvedData?.totalPages,
+        page: approvedData?.page,
       },
-      loading: false,
-      columns: ['Date', 'Hub', 'Total Profit', 'Status', 'Action'],
+      loading: approvedLoading || approvedRefetching,
+      columns: columnsData,
       onSearch: (value: any) => {
         setApprovedParams((prev) => ({ ...prev, search: value }));
       },
@@ -326,14 +303,14 @@ function Remittance() {
     {
       label: 'Declined',
       data: {
-        docs: dummyData,
-        totalDocs: 0,
-        pagingCounter: 1,
-        totalPages: 1,
-        page: 1,
+        docs: declineData?.docs || [],
+        totalDocs: declineData?.totalDocs,
+        pagingCounter: declineData?.pagingCounter,
+        totalPages: declineData?.totalPages,
+        page: declineData?.page,
       },
-      loading: false,
-      columns: ['Date', 'Hub', 'Total Profit', 'Status', 'Action'],
+      loading: declineLoading || declineRefetching,
+      columns: columnsData,
       onSearch: (value: any) => {
         setDeclinedParams((prev) => ({ ...prev, search: value }));
       },
@@ -354,14 +331,14 @@ function Remittance() {
     {
       label: 'Overdue',
       data: {
-        docs: dummyData,
-        totalDocs: 0,
-        pagingCounter: 1,
-        totalPages: 1,
-        page: 1,
+        docs: overData?.docs || [],
+        totalDocs: overData?.totalDocs,
+        pagingCounter: overData?.pagingCounter,
+        totalPages: overData?.totalPages,
+        page: overData?.page,
       },
-      loading: false,
-      columns: ['Date', 'Hub', 'Total Profit', 'Status', 'Action'],
+      loading: overLoading || overRefetching,
+      columns: columnsData,
       onSearch: (value: any) => {
         setOverParams((prev) => ({ ...prev, search: value }));
       },
@@ -385,6 +362,14 @@ function Remittance() {
       <ContentWrapper>
         <DynamicTable tabsConfig={tabConfig} tabType="segmented" />
       </ContentWrapper>
+      {opened && (
+        <RemitDetailsModal
+          close={close}
+          id={viewId}
+          opened={opened}
+          date={viewDate}
+        />
+      )}
     </>
   );
 }

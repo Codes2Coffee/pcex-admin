@@ -226,6 +226,56 @@ function Deliveries() {
     <Row data={val} type="completed" key={index} />
   ));
 
+  const handleColumnSort = (key: string, direction: 'asc' | 'desc') => {
+    console.log(`Sorting by ${key} in ${direction} order`);
+  };
+
+  const columnData = [
+    {
+      label: 'Ref No.',
+      key: 'refNo',
+      sortable: true,
+      onSort: handleColumnSort,
+    },
+    {
+      label: 'Driver',
+      key: 'driver',
+      sortable: true,
+      onSort: handleColumnSort,
+    },
+    {
+      label: 'Origin',
+      key: 'origin',
+      sortable: true,
+      onSort: handleColumnSort,
+    },
+    {
+      label: 'Destination',
+      key: 'destination',
+      sortable: true,
+      onSort: handleColumnSort,
+    },
+    {
+      label: 'Vehicle',
+      key: 'vehicle',
+      sortable: true,
+      onSort: handleColumnSort,
+    },
+    {
+      label: 'Date',
+      key: 'date',
+      sortable: true,
+      onSort: handleColumnSort,
+    },
+    {
+      label: 'Status',
+      key: 'status',
+      sortable: true,
+      onSort: handleColumnSort,
+    },
+    'Action',
+  ];
+
   const tabConfig = [
     {
       label: 'Pending',
@@ -237,16 +287,7 @@ function Deliveries() {
         page: pendingData?.page,
       },
       loading: pendingLoading,
-      columns: [
-        'Ref No.',
-        'Driver',
-        'Origin',
-        'Destination',
-        'Vehicle',
-        'Date',
-        'Status',
-        'Action',
-      ],
+      columns: columnData,
       onSearch: (value: any) => {
         setPendingParams((prev) => ({ ...prev, search: value }));
       },
@@ -277,16 +318,7 @@ function Deliveries() {
         page: activeData?.page,
       },
       loading: activeLoading,
-      columns: [
-        'Ref No.',
-        'Driver',
-        'Origin',
-        'Destination',
-        'Vehicle',
-        'Date',
-        'Status',
-        'Action',
-      ],
+      columns: columnData,
       onSearch: (value: any) => {
         setActiveParams((prev) => ({ ...prev, search: value }));
       },
@@ -317,16 +349,7 @@ function Deliveries() {
         page: receivedData?.page,
       },
       loading: receivedLoading,
-      columns: [
-        'Ref No.',
-        'Driver',
-        'Origin',
-        'Destination',
-        'Vehicle',
-        'Date',
-        'Status',
-        'Action',
-      ],
+      columns: columnData,
       onSearch: (value: any) => {
         setReceivedParams((prev) => ({ ...prev, search: value }));
       },
@@ -357,16 +380,7 @@ function Deliveries() {
         page: completedData?.page,
       },
       loading: completedLoading,
-      columns: [
-        'Ref No.',
-        'Driver',
-        'Origin',
-        'Destination',
-        'Vehicle',
-        'Date',
-        'Status',
-        'Action',
-      ],
+      columns: columnData,
       onSearch: (value: any) => {
         setCompleteParams((prev) => ({ ...prev, search: value }));
       },
