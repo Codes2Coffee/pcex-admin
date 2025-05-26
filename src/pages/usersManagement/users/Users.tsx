@@ -201,6 +201,13 @@ function Users() {
     </Table.Tr>
   ));
 
+  const handleUserColumnSort = (key: string, direction: 'asc' | 'desc') => {
+    console.log(`Sorting by ${key} in ${direction} order`);
+  };
+  const handleRolesColumnSort = (key: string, direction: 'asc' | 'desc') => {
+    console.log(`Sorting by ${key} in ${direction} order`);
+  };
+
   //
   const tabConfig = [
     {
@@ -214,7 +221,33 @@ function Users() {
         page: usersData?.page || 1,
       },
       loading: usersLoading,
-      columns: ['Name', 'Date Created', 'Role', 'Status', 'Action'],
+      columns: [
+        {
+          label: 'Name',
+          key: 'name',
+          sortable: true,
+          onSort: handleUserColumnSort,
+        },
+        {
+          label: 'Date Created',
+          key: 'dateCreated',
+          sortable: true,
+          onSort: handleUserColumnSort,
+        },
+        {
+          label: 'Role',
+          key: 'role',
+          sortable: true,
+          onSort: handleUserColumnSort,
+        },
+        {
+          label: 'Status',
+          key: 'status',
+          sortable: true,
+          onSort: handleUserColumnSort,
+        },
+        'Action',
+      ],
       onSearch: (value: any) => {
         setUserParams((prev) => ({ ...prev, search: value }));
       },
@@ -254,7 +287,21 @@ function Users() {
         page: roleData?.page || 1,
       },
       loading: roleLoading,
-      columns: ['Role Name', 'Date Created', 'Action'],
+      columns: [
+        {
+          label: 'Role Name',
+          key: 'roleName',
+          sortable: true,
+          onSort: handleRolesColumnSort,
+        },
+        {
+          label: 'Date Created',
+          key: 'dateCreated',
+          sortable: true,
+          onSort: handleRolesColumnSort,
+        },
+        'Action',
+      ],
       onSearch: (value: any) => {
         setRoleParams((prev) => ({ ...prev, search: value }));
       },

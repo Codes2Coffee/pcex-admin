@@ -1,4 +1,4 @@
-import { ActionIcon, Menu, Table } from '@mantine/core';
+import { ActionIcon, Badge, Menu, Table } from '@mantine/core';
 import DynamicTable from '../../components/DynamicTable';
 import { IconDotsVertical, IconPencil, IconTrash } from '@tabler/icons-react';
 import { useState } from 'react';
@@ -8,8 +8,10 @@ import { useDelete, useGet } from '@/hooks/react-query/react-query';
 import { useDisclosure } from '@mantine/hooks';
 import { DynamicModal } from '@/components/DynamicModal';
 import { errorNotification, successNotification } from '@/helpers/notification';
+import useDashboardSelector from '@/hooks/useDashboardSelector';
 
 function Vehicles() {
+  useDashboardSelector('vehicles');
   const navigate = useNavigate();
   const [opened, { open, close }] = useDisclosure(false);
   const [deleteId, setDeleteId] = useState('');
@@ -31,7 +33,11 @@ function Vehicles() {
       <Table.Td>{vehicle?.name}</Table.Td>
       <Table.Td>{vehicle?.driver}</Table.Td>
       <Table.Td>{vehicle?.type}</Table.Td>
-      <Table.Td>{vehicle?.active ? 'Active' : 'Inactive'}</Table.Td>
+      <Table.Td>
+        <Badge color={vehicle?.active ? 'green' : 'red'}>
+          {vehicle?.active ? 'Active' : 'Disabled'}
+        </Badge>
+      </Table.Td>
       <Table.Td>
         <Menu>
           <Menu.Target>
@@ -67,6 +73,10 @@ function Vehicles() {
     </Table.Tr>
   ));
 
+  const handleColumnSort = (key: string, direction: 'asc' | 'desc') => {
+    console.log(`Sorting by ${key} in ${direction} order`);
+  };
+
   const tabConfig = [
     {
       label: 'Vehicles',
@@ -78,7 +88,33 @@ function Vehicles() {
         page: vehicles?.page,
       },
       loading: isLoading,
-      columns: ['Name', 'Driver', 'Type', 'Status', 'Action'],
+      columns: [
+        {
+          label: 'Name',
+          key: 'name',
+          sortable: true,
+          onSort: handleColumnSort,
+        },
+        {
+          label: 'Driver',
+          key: 'driver',
+          sortable: true,
+          onSort: handleColumnSort,
+        },
+        {
+          label: 'Type',
+          key: 'type',
+          sortable: true,
+          onSort: handleColumnSort,
+        },
+        {
+          label: 'Status',
+          key: 'status',
+          sortable: true,
+          onSort: handleColumnSort,
+        },
+        'Action',
+      ],
       onSearch: (value: any) => {
         console.log('Search:', value);
         setParams((prev) => ({ ...prev, search: value }));

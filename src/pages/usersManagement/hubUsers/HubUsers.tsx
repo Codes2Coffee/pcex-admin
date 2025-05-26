@@ -96,6 +96,10 @@ function HubUsers() {
     </Table.Tr>
   ));
 
+  const handleColumnSort = (key: string, direction: 'asc' | 'desc') => {
+    console.log(`Sorting by ${key} in ${direction} order`);
+  };
+
   const tabConfig = [
     {
       label: 'Users',
@@ -107,7 +111,39 @@ function HubUsers() {
         page: data?.page,
       },
       loading: isLoading,
-      columns: ['Name', 'Email', 'Hub', 'Last Log in', 'Status', 'Action'],
+      columns: [
+        {
+          label: 'Name',
+          key: 'name',
+          sortable: true,
+          onSort: handleColumnSort,
+        },
+        {
+          label: 'Email',
+          key: 'email',
+          sortable: true,
+          onSort: handleColumnSort,
+        },
+        {
+          label: 'Hub',
+          key: 'hub',
+          sortable: true,
+          onSort: handleColumnSort,
+        },
+        {
+          label: 'Last Log in',
+          key: 'lastLogin',
+          sortable: true,
+          onSort: handleColumnSort,
+        },
+        {
+          label: 'Status',
+          key: 'status',
+          sortable: true,
+          onSort: handleColumnSort,
+        },
+        'Action',
+      ],
       onSearch: (value: any) => {
         console.log('Search:', value);
         setParams((prev) => ({ ...prev, search: value }));

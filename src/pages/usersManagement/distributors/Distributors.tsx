@@ -89,9 +89,13 @@ function Distributors() {
     </Table.Tr>
   ));
 
+  const handleColumnSort = (key: string, direction: 'asc' | 'desc') => {
+    console.log(`Sorting by ${key} in ${direction} order`);
+  };
+
   const tabConfig = [
     {
-      label: 'Distributors',
+      label: 'Hubs',
       data: {
         docs: hubs?.docs || [],
         totalDocs: hubs?.totalDocs,
@@ -100,7 +104,33 @@ function Distributors() {
         page: hubs?.page,
       },
       loading: isLoading,
-      columns: ['Name', 'Account Type', 'Last Log in', 'Status', 'Action'],
+      columns: [
+        {
+          label: 'Name',
+          key: 'name',
+          sortable: true,
+          onSort: handleColumnSort,
+        },
+        {
+          label: 'Account Type',
+          key: 'accountType',
+          sortable: true,
+          onSort: handleColumnSort,
+        },
+        {
+          label: 'Last Log in',
+          key: 'lastLogin',
+          sortable: true,
+          onSort: handleColumnSort,
+        },
+        {
+          label: 'Status',
+          key: 'status',
+          sortable: true,
+          onSort: handleColumnSort,
+        },
+        'Action',
+      ],
       onSearch: (value: any) => {
         console.log('Search:', value);
         setParams((prev) => ({ ...prev, search: value }));

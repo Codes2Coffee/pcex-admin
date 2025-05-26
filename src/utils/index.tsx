@@ -187,3 +187,25 @@ export const getParcelStatusIcon = (type: string) => {
 
   return { Icon, color };
 };
+
+type RemittanceStatus = {
+  status: string;
+  color: string;
+};
+
+export const getRemittanceStatus = (code: string): RemittanceStatus => {
+  switch (code) {
+    case '1':
+      return { status: 'Pending', color: 'yellow' };
+    case '2':
+      return { status: 'Submitted', color: 'blue' };
+    case '3':
+      return { status: 'Approved', color: 'green' };
+    case '4':
+      return { status: 'Declined', color: 'red' };
+    case '5':
+      return { status: 'Overdue', color: 'gray' };
+    default:
+      return { status: 'Unknown', color: 'black' };
+  }
+};
