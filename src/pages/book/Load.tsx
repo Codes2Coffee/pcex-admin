@@ -101,15 +101,15 @@ function Load({
       parcels: parcels ?? [],
     },
     validate: {
-      origin: (value) => {
+      origin: (value: string) => {
         if (!value) return 'Origin is required';
         return null;
       },
-      destination: (value) => {
+      destination: (value: string) => {
         if (!value) return 'Destination is required';
         return null;
       },
-      vehicle: (value) => {
+      vehicle: (value: string) => {
         if (!value) return 'Vehicle is required';
         return null;
       },
@@ -285,7 +285,7 @@ function Load({
             }))}
             renderOption={renderTransportOption}
             searchable
-            onSearchChange={(value) => {
+            onSearchChange={(value: any) => {
               setParams((prev) => ({ ...prev, search: value }));
             }}
             value={selectedTransport}

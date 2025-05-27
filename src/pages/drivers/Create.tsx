@@ -34,7 +34,7 @@ function CreateDriver() {
       status: 1,
     },
     validate: {
-      contact_number: (value) =>
+      contact_number: (value: string) =>
         value.trim().length > 0
           ? /^(09)\d{9}$/.test(value.trim())
             ? null

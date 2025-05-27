@@ -29,7 +29,7 @@ const Login: FunctionComponent = () => {
       password: '',
     },
     validate: {
-      email: (value) => (/^\S+@\S+$/.test(value) ? null : 'Invalid email'),
+      email: (value: any) => (/^\S+@\S+$/.test(value) ? null : 'Invalid email'),
     },
   });
   const handleSubmit = async (values: any) => {
