@@ -133,11 +133,11 @@ function CreateDistributor() {
       active: true,
     },
     validate: {
-      phone_number: (value) =>
+      phone_number: (value: string) =>
         /^09\d{9}$/.test(value)
           ? null
           : 'Phone number must be 11 digits and start with 09',
-      latLng: ({ lat, lng }) =>
+      latLng: ({ lat, lng }: any) =>
         lat && lng ? null : 'Please select a pinned location',
     },
   });
