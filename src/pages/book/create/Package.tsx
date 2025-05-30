@@ -81,25 +81,25 @@ function Package({ data, onSubmit, edit, parcelData }: Props) {
       form.setFieldValue('delivery_type', parcelData.delivery_type);
       form.setFieldValue('item', {
         ...parcelData.item,
-        value: parcelData.item.value.toString(),
+        value: parcelData.item.value?.toString(),
       });
       form.setFieldValue('package', {
         ...parcelData.package,
-        weight: parcelData.package.weight.toString(),
+        weight: parcelData.package.weight?.toString(),
       });
       setPackageType(
         packageTypes.find((type) =>
           parcelData.package.type.includes(type.value),
         )?.value ?? '',
       );
-      form.setFieldValue('payment.type', parcelData.payment.type.toString());
+      form.setFieldValue('payment.type', parcelData.payment.type?.toString());
       form.setFieldValue(
         'payment.amount',
-        parcelData.payment.amount.toString(),
+        parcelData.payment.amount?.toString(),
       );
       form.setFieldValue(
         'payment.bank_type',
-        parcelData.payment.bank_type.toString(),
+        parcelData.payment.bank_type?.toString(),
       );
       form.setFieldValue(
         'payment.account_name',
