@@ -86,7 +86,7 @@ function CreateVehicle() {
       <Stack px={50} mt={50} gap={40}>
         <Flex justify={'space-between'} align={'center'}>
           <Button
-            onClick={() => navigate('/drivers')}
+            onClick={() => navigate('/vehicles')}
             variant="transparent"
             color="defaultBlue.9"
             leftSection={<IconChevronLeft />}
@@ -98,7 +98,7 @@ function CreateVehicle() {
             <Button
               color="defaultBlue.9"
               variant="outline"
-              onClick={() => navigate('/drivers')}
+              onClick={() => navigate('/vehicles')}
             >
               Cancel
             </Button>
