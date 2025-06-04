@@ -111,7 +111,7 @@ const navData: NavItem[] = [
   },
   {
     id: 'drivers',
-    label: 'Drivers Management',
+    label: 'Driver Management',
     href: '/drivers',
     icon: <IconSteeringWheelFilled />,
   },

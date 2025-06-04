@@ -9,6 +9,7 @@ import { useDisclosure } from '@mantine/hooks';
 import { DynamicModal } from '@/components/DynamicModal';
 import { errorNotification, successNotification } from '@/helpers/notification';
 import useDashboardSelector from '@/hooks/useDashboardSelector';
+import { formatIsoDate } from '@/utils/formatters';
 
 function Drivers() {
   useDashboardSelector('drivers');
@@ -33,6 +34,7 @@ function Drivers() {
       <Table.Td>{`${driver?.firstname} ${driver?.middlename ?? ''} ${driver?.lastname}`}</Table.Td>
       <Table.Td>{driver?.email}</Table.Td>
       <Table.Td>{driver?.contact_number}</Table.Td>
+      <Table.Td>{formatIsoDate(driver?.created_at)}</Table.Td>
       <Table.Td>
         <Badge color={driver?.status === 1 ? 'green' : 'red'}>
           {driver?.status === 1 ? 'Active' : 'Disabled'}
@@ -104,6 +106,12 @@ function Drivers() {
         {
           label: 'Contact Number',
           key: 'contactNumber',
+          sortable: true,
+          onSort: handleColumnSort,
+        },
+        {
+          label: 'Date',
+          key: 'date',
           sortable: true,
           onSort: handleColumnSort,
         },

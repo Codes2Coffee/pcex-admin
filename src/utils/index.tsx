@@ -209,3 +209,30 @@ export const getRemittanceStatus = (code: string): RemittanceStatus => {
       return { status: 'Unknown', color: 'black' };
   }
 };
+
+export enum VEHICLE_STATUS {
+  PENDING = 'pending',
+  ACTIVE = 'active',
+  INACTIVE = 'inactive',
+  REJECTED = 'rejected',
+}
+
+type StatusDisplay = {
+  label: string;
+  color: string;
+};
+
+export function getVehicleStatusDisplay(status: string): StatusDisplay {
+  switch (status.toLowerCase()) {
+    case VEHICLE_STATUS.PENDING:
+      return { label: 'Pending', color: 'yellow' };
+    case VEHICLE_STATUS.ACTIVE:
+      return { label: 'Active', color: 'green' };
+    case VEHICLE_STATUS.INACTIVE:
+      return { label: 'Inactive', color: 'gray' };
+    case VEHICLE_STATUS.REJECTED:
+      return { label: 'Rejected', color: 'red' };
+    default:
+      return { label: 'Unknown', color: 'dark' };
+  }
+}

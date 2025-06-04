@@ -289,32 +289,8 @@ const DynamicTable: React.FC<DynamicTableProps> = ({
             style={{ flex: 1, maxWidth: 400 }}
           />
         )}
-
+        <div></div>
         <Group>
-          {/* {activeTabConfig.onSort && (
-            <Menu>
-              <Menu.Target>
-                <Button
-                  variant="subtle"
-                  leftSection={<IconSortAscending size={16} />}
-                >
-                  Sort
-                </Button>
-              </Menu.Target>
-              <Menu.Dropdown>
-                <Menu.Item onClick={() => activeTabConfig.onSort?.('alpha')}>
-                  A-Z
-                </Menu.Item>
-                <Menu.Item onClick={() => activeTabConfig.onSort?.('alpha')}>
-                  Z-A
-                </Menu.Item>
-                <Menu.Item onClick={() => activeTabConfig.onSort?.('date')}>
-                  Date
-                </Menu.Item>
-              </Menu.Dropdown>
-            </Menu>
-          )} */}
-
           {activeTabConfig.onFilter && (
             <Button
               variant="subtle"
