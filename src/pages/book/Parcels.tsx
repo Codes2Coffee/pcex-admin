@@ -389,7 +389,7 @@ function Parcels() {
       params: unassignedParams,
       rows: unassignedRows,
       scrollable: true,
-      minWidth: 1200,
+      minWidth: 1400,
       topElements: selectedParcels.length > 0 && (
         <Group justify="flex-end">
           <Button
@@ -494,7 +494,7 @@ function Parcels() {
       params: assignedParams,
       rows: assignedRows,
       scrollable: true,
-      minWidth: 1200,
+      minWidth: 1400,
     },
     {
       label: 'In Transit',
@@ -587,7 +587,7 @@ function Parcels() {
       params: activeParams,
       rows: activeRows,
       scrollable: true,
-      minWidth: 1200,
+      minWidth: 1400,
     },
     {
       label: 'Arrived',
@@ -680,7 +680,7 @@ function Parcels() {
       params: arriveParams,
       rows: arriveRows,
       scrollable: true,
-      minWidth: 1200,
+      minWidth: 1400,
     },
     {
       label: 'Completed',
@@ -773,7 +773,7 @@ function Parcels() {
       params: completedParams,
       rows: completedRows,
       scrollable: true,
-      minWidth: 1200,
+      minWidth: 1400,
     },
     {
       label: 'Issues',
@@ -866,7 +866,7 @@ function Parcels() {
       params: issuesParams,
       rows: issuesRows,
       scrollable: true,
-      minWidth: 1200,
+      minWidth: 1400,
     },
   ];
   return (

@@ -89,6 +89,7 @@ const DynamicTable: React.FC<DynamicTableProps> = ({
   }, [activeTab]);
 
   const activeTabConfig = tabsConfig[activeTab];
+  console.log('data', activeTabConfig.data);
 
   const handleSearch = (event: React.ChangeEvent<HTMLInputElement>) => {
     const value = event.currentTarget.value;
@@ -371,13 +372,21 @@ const DynamicTable: React.FC<DynamicTableProps> = ({
                   activeTabConfig?.data?.page
                     ? activeTabConfig?.data?.totalDocs
                     : activeTabConfig?.data?.page *
-                      activeTabConfig?.data?.limit}
+                      (activeTabConfig?.params?.limit
+                        ? parseInt(activeTabConfig?.params?.limit)
+                        : 10)}
                   /{activeTabConfig?.data?.totalDocs}
                 </Text>
                 <Pagination
                   total={activeTabConfig?.data?.totalPages || 1}
                   value={currentPage}
-                  onChange={setCurrentPage}
+                  onChange={(val: any) => {
+                    setCurrentPage(val);
+                    activeTabConfig?.setParams?.((prev: any) => ({
+                      ...prev,
+                      page: val,
+                    }));
+                  }}
                   size="sm"
                 />
               </Group>

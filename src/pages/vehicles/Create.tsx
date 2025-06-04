@@ -30,7 +30,7 @@ function CreateVehicle() {
   );
   const { data: vehicleData } = useGet(
     `/admin/vehicle/${id}`,
-    ['getHubUser'],
+    ['getVehicleDetails'],
     undefined,
     !!id,
   );
@@ -46,6 +46,9 @@ function CreateVehicle() {
       driver: '',
       status: '',
       rejection_notes: '',
+    },
+    validate: {
+      driver: (val: any) => (!val ? 'Driver is required.' : null),
     },
   });
 
@@ -165,9 +168,9 @@ function CreateVehicle() {
 
               <Grid.Col span={6}>
                 <Select
-                  required
                   label="Driver"
                   placeholder="Select Driver"
+                  disabled={vehicleData?.owner ? true : false}
                   searchable
                   {...form.getInputProps('driver')}
                   data={driverSelect?.map((hub: any) => ({
