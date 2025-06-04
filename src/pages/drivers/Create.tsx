@@ -1,25 +1,25 @@
 import ContentWrapper from '@/components/ContentWrapper';
 import { errorNotification, successNotification } from '@/helpers/notification';
 import { useGet, usePatch, usePost } from '@/hooks/react-query/react-query';
-import { Button, Flex, Grid, Select, Stack, TextInput } from '@mantine/core';
+import { Button, Flex, Grid, Stack, Switch, TextInput } from '@mantine/core';
 import { useForm } from '@mantine/form';
 import { IconChevronLeft } from '@tabler/icons-react';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 
 function CreateDriver() {
   const navigate = useNavigate();
   const location = useLocation();
+  const [active, setActive] = useState(true);
   const searchParams = new URLSearchParams(location.search);
   const id = searchParams.get('id');
-  const { data: hubSelect } = useGet('/admin/hub/select', ['getHubSelect']);
   const { mutate, isPending } = usePost('/admin/driver');
   const { mutate: update, isPending: updatePending } = usePatch(
     `/admin/driver/${id}`,
   );
   const { data: driverData } = useGet(
     `/admin/driver/${id}`,
-    ['getHubUser'],
+    ['getDriverDetails'],
     undefined,
     !!id,
   );
@@ -30,7 +30,6 @@ function CreateDriver() {
       middlename: '',
       email: '',
       contact_number: '',
-      hub: '',
       status: 1,
     },
     validate: {
@@ -49,9 +48,9 @@ function CreateDriver() {
       form.setFieldValue('middlename', driverData?.middlename ?? '');
       form.setFieldValue('lastname', driverData?.lastname ?? '');
       form.setFieldValue('email', driverData?.email ?? '');
-      form.setFieldValue('hub', driverData?.hub ?? '');
       form.setFieldValue('contact_number', driverData?.contact_number ?? '');
       form.setFieldValue('status', driverData?.status ?? '');
+      setActive(driverData?.status === 1 ? true : false);
     }
   }, [driverData, id]);
 
@@ -61,6 +60,7 @@ function CreateDriver() {
     if (middlename) {
       newValues.middlename = middlename;
     }
+    newValues.status = active ? 1 : 0;
     if (id) {
       update(newValues, {
         onSuccess: () => {
@@ -175,18 +175,11 @@ function CreateDriver() {
                   {...form.getInputProps('email')}
                 />
               </Grid.Col>
-              <Grid.Col span={6}>
-                <Select
-                  required
-                  label="Hub"
-                  placeholder="Select Hub"
-                  searchable
-                  {...form.getInputProps('hub')}
-                  data={hubSelect?.map((hub: any) => ({
-                    label: hub.name,
-                    value: hub._id,
-                  }))}
-                  allowDeselect={false}
+              <Grid.Col span={12}>
+                <Switch
+                  label="Active"
+                  checked={active}
+                  onChange={(e) => setActive(e.currentTarget.checked)}
                 />
               </Grid.Col>
             </Grid>

@@ -1,13 +1,14 @@
 import ContentWrapper from '@/components/ContentWrapper';
 import { errorNotification, successNotification } from '@/helpers/notification';
 import { useGet, usePatch, usePost } from '@/hooks/react-query/react-query';
+import { VEHICLE_STATUS } from '@/utils';
 import {
   Button,
   Flex,
   Grid,
   Select,
   Stack,
-  Switch,
+  Textarea,
   TextInput,
 } from '@mantine/core';
 import { useForm } from '@mantine/form';
@@ -33,12 +34,18 @@ function CreateVehicle() {
     undefined,
     !!id,
   );
+
+  const { data: vehicleTypes } = useGet('/admin/vehicle/types', [
+    'getVehicleTypes',
+  ]);
+  console.log('types', vehicleTypes);
   const form = useForm({
     initialValues: {
       name: '',
       type: '',
       driver: '',
-      active: true,
+      status: '',
+      rejection_notes: '',
     },
   });
 
@@ -47,13 +54,19 @@ function CreateVehicle() {
       form.setFieldValue('name', vehicleData?.name ?? '');
       form.setFieldValue('type', vehicleData?.type ?? '');
       form.setFieldValue('driver', vehicleData?.driver ?? '');
-      form.setFieldValue('active', vehicleData?.active ?? false);
+      form.setFieldValue('status', vehicleData?.status ?? '');
+      form.setFieldValue('rejection_notes', vehicleData?.rejection_notes ?? '');
     }
   }, [vehicleData, id]);
 
   const handleSubmit = (values: any) => {
+    const { status, rejection_notes, ...newValues } = values;
     if (id) {
-      update(values, {
+      newValues.status = status;
+      if (status === 'rejected') {
+        newValues.rejection_notes = rejection_notes;
+      }
+      update(newValues, {
         onSuccess: () => {
           successNotification('Successfully updated vehicle.');
           navigate('/vehicles');
@@ -64,7 +77,7 @@ function CreateVehicle() {
         },
       });
     } else {
-      mutate(values, {
+      mutate(newValues, {
         onSuccess: () => {
           successNotification('Successfully created vehicle.');
           navigate('/vehicles');
@@ -76,6 +89,11 @@ function CreateVehicle() {
       });
     }
   };
+
+  const vehicleStatusOptions = Object.values(VEHICLE_STATUS).map((status) => ({
+    value: status,
+    label: status.charAt(0).toUpperCase() + status.slice(1),
+  }));
 
   return (
     <form
@@ -92,7 +110,7 @@ function CreateVehicle() {
             leftSection={<IconChevronLeft />}
             size="compact-lg"
           >
-            {id ? 'Edit Vehicle' : 'Create Vehicle'}
+            {id ? 'Update Vehicle' : 'Create Vehicle'}
           </Button>
           <Flex gap={10} align={'center'}>
             <Button
@@ -108,7 +126,7 @@ function CreateVehicle() {
               loading={isPending || updatePending}
               disabled={isPending || updatePending}
             >
-              Save
+              {id ? 'Update' : 'Save'}
             </Button>
           </Flex>
         </Flex>
@@ -125,11 +143,23 @@ function CreateVehicle() {
               </Grid.Col>
 
               <Grid.Col span={6}>
-                <TextInput
+                {/* <TextInput
                   label="Vehicle Type"
                   placeholder="Enter Type"
                   required
                   {...form.getInputProps('type')}
+                /> */}
+                <Select
+                  required
+                  label="Vehicle Type"
+                  placeholder="Select Vehicle Type"
+                  searchable
+                  {...form.getInputProps('type')}
+                  data={vehicleTypes?.map((type: any) => ({
+                    label: type.name,
+                    value: type._id,
+                  }))}
+                  allowDeselect={false}
                 />
               </Grid.Col>
 
@@ -147,17 +177,28 @@ function CreateVehicle() {
                   allowDeselect={false}
                 />
               </Grid.Col>
+              {id && (
+                <Grid.Col span={6}>
+                  <Select
+                    required
+                    label="Status"
+                    placeholder="Select Status"
+                    searchable
+                    {...form.getInputProps('status')}
+                    data={vehicleStatusOptions}
+                    allowDeselect={false}
+                  />
+                </Grid.Col>
+              )}
+              {form.values.status === 'rejected' && (
+                <Grid.Col span={12}>
+                  <Textarea
+                    label="Notes"
+                    {...form.getInputProps('rejection_notes')}
+                  />
+                </Grid.Col>
+              )}
             </Grid>
-            <Switch
-              mt={'md'}
-              color="phBlue.9"
-              label="Enabled"
-              radius="lg"
-              checked={form.values.active}
-              onChange={(e) =>
-                form.setFieldValue('active', e.currentTarget.checked)
-              }
-            />
           </Stack>
         </ContentWrapper>
       </Stack>
