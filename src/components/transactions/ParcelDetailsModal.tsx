@@ -154,7 +154,7 @@ function ParcelDetailsModal({ close, opened, viewId }: Props) {
       size={'lg'}
       title={
         <Text size="lg" fw={600} c={'phBlue.9'}>
-          Parcel Details
+          Parcel Details ({parcelData?.tracking_number})
         </Text>
       }
     >

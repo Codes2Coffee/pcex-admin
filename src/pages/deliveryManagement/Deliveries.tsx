@@ -158,8 +158,6 @@ function Deliveries() {
                 Edit
               </Menu.Item>
             )}
-
-            <Menu.Label>Danger zone</Menu.Label>
             {type === 'active' && (
               <>
                 <Menu.Item
@@ -181,7 +179,6 @@ function Deliveries() {
                 </Menu.Item> */}
               </>
             )}
-
             {type === 'received' && (
               <Menu.Item
                 leftSection={<IconCheck size={14} />}
@@ -196,16 +193,19 @@ function Deliveries() {
             )}
 
             {type === 'pending' && (
-              <Menu.Item
-                color="red"
-                leftSection={<IconTrash size={14} />}
-                onClick={() => {
-                  setDeleteId(data?._id);
-                  deleteOpen();
-                }}
-              >
-                Delete
-              </Menu.Item>
+              <>
+                <Menu.Label>Danger zone</Menu.Label>
+                <Menu.Item
+                  color="red"
+                  leftSection={<IconTrash size={14} />}
+                  onClick={() => {
+                    setDeleteId(data?._id);
+                    deleteOpen();
+                  }}
+                >
+                  Delete
+                </Menu.Item>
+              </>
             )}
           </Menu.Dropdown>
         </Menu>

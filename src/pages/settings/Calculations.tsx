@@ -5,28 +5,39 @@ import { Grid, Group, NumberInput, Paper } from '@mantine/core';
 import { useForm } from '@mantine/form';
 import { useEffect } from 'react';
 
+interface CalculationValues {
+  destination_hub: number;
+  contingency: number;
+  service_fee: number;
+  origin_hub: number;
+  incoming_dfo_commission: number;
+  outgoing_dfo_commission: number;
+}
+
 function Calculations() {
   const { mutate, isPending } = usePatch('/admin/settings/profit-distribution');
-
   const { data } = useGet('/admin/settings/profit-distribution', [
     'getCalculations',
   ]);
 
-  const form = useForm({
+  const form = useForm<CalculationValues>({
     initialValues: {
       destination_hub: 0,
       contingency: 0,
       service_fee: 0,
       origin_hub: 0,
-      dfo_commission: 0,
+      incoming_dfo_commission: 0,
+      outgoing_dfo_commission: 0,
     },
   });
+
   useEffect(() => {
     if (data) {
       form.setValues(data);
     }
   }, [data]);
-  const handleSubmit = (values: any) => {
+
+  const handleSubmit = (values: CalculationValues) => {
     mutate(values, {
       onSuccess: () => {
         successNotification('Successfully updated calculation values.');
@@ -38,6 +49,7 @@ function Calculations() {
       },
     });
   };
+
   return (
     <form onSubmit={form.onSubmit(handleSubmit)} style={{ width: '100%' }}>
       <Paper p={40} w={'100%'} mt={'lg'}>
@@ -45,7 +57,7 @@ function Calculations() {
           <Grid.Col span={{ base: 12, md: 6 }}>
             <NumberInput
               required
-              rightSection={'%'}
+              rightSection="%"
               {...form.getInputProps('origin_hub')}
               label="Origin hub"
             />
@@ -53,31 +65,39 @@ function Calculations() {
           <Grid.Col span={{ base: 12, md: 6 }}>
             <NumberInput
               required
-              rightSection={'%'}
+              rightSection="%"
               {...form.getInputProps('destination_hub')}
               label="Destination Hub"
             />
           </Grid.Col>
-          <Grid.Col span={{ base: 12, md: 4 }}>
+          <Grid.Col span={{ base: 12, md: 6 }}>
             <NumberInput
               required
-              rightSection={'%'}
-              {...form.getInputProps('dfo_commission')}
-              label="DFO Commission"
+              rightSection="%"
+              {...form.getInputProps('incoming_dfo_commission')}
+              label="Incoming DFO Commission"
             />
           </Grid.Col>
-          <Grid.Col span={{ base: 12, md: 4 }}>
+          <Grid.Col span={{ base: 12, md: 6 }}>
             <NumberInput
               required
-              rightSection={'%'}
+              rightSection="%"
+              {...form.getInputProps('outgoing_dfo_commission')}
+              label="Outgoing DFO Commission"
+            />
+          </Grid.Col>
+          <Grid.Col span={{ base: 12, md: 6 }}>
+            <NumberInput
+              required
+              rightSection="%"
               {...form.getInputProps('contingency')}
               label="Contingency"
             />
           </Grid.Col>
-          <Grid.Col span={{ base: 12, md: 4 }}>
+          <Grid.Col span={{ base: 12, md: 6 }}>
             <NumberInput
               required
-              rightSection={'%'}
+              rightSection="%"
               {...form.getInputProps('service_fee')}
               label="Service Fee"
             />

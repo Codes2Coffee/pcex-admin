@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import {
   Table,
   Pagination,
@@ -31,6 +31,7 @@ import {
   IconArrowDown,
 } from '@tabler/icons-react';
 import BlueButton from './BlueButton';
+import debounce from 'lodash.debounce';
 
 export type TabType = 'buttons' | 'chips' | 'segmented' | 'sidebar';
 
@@ -62,7 +63,7 @@ export interface TabConfig {
   addLabel?: string;
   scrollable?: boolean;
   minWidth?: number;
-  count?: number;
+  count?: number; // Optional count for badges
 }
 
 interface DynamicTableProps {
@@ -89,13 +90,30 @@ const DynamicTable: React.FC<DynamicTableProps> = ({
   }, [activeTab]);
 
   const activeTabConfig = tabsConfig[activeTab];
-  console.log('data', activeTabConfig.data);
 
-  const handleSearch = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const value = event.currentTarget.value;
-    setSearchTerm(value);
-    activeTabConfig.onSearch?.(value);
-  };
+  const debouncedSearch = useMemo(() => {
+    return debounce((value: string) => {
+      activeTabConfig.onSearch?.(value);
+    }, 500); // 500ms debounce delay
+  }, [activeTabConfig]);
+
+  // On unmount: cancel debounce to avoid memory leaks
+  useEffect(() => {
+    return () => {
+      debouncedSearch.cancel();
+    };
+  }, [debouncedSearch]);
+
+  const handleSearch = useCallback(
+    (event: React.ChangeEvent<HTMLInputElement>) => {
+      const value = event.currentTarget.value;
+      setSearchTerm(value);
+      debouncedSearch(value);
+    },
+    [debouncedSearch],
+  );
+
+  console.log('loading', activeTabConfig.loading);
 
   const handleColumnSort = (column: ColumnConfig) => {
     if (!column.key) return;
@@ -128,6 +146,7 @@ const DynamicTable: React.FC<DynamicTableProps> = ({
     column: string | ColumnConfig | React.ReactNode,
     index: number,
   ) => {
+    // Simple case - just a string or React node that's not a ColumnConfig
     if (typeof column === 'string' || !isColumnConfig(column)) {
       return <Table.Th key={index}>{column}</Table.Th>;
     }
@@ -220,6 +239,7 @@ const DynamicTable: React.FC<DynamicTableProps> = ({
                 value: index.toString(),
                 label: tab.label,
               }))}
+              // fullWidth
               mb="md"
             />
           </Flex>
@@ -249,7 +269,7 @@ const DynamicTable: React.FC<DynamicTableProps> = ({
           </Stack>
         );
 
-      default:
+      default: // 'buttons'
         return (
           <Flex gap={10} mb="md">
             {tabsConfig.map((tab, index) => (
@@ -281,7 +301,7 @@ const DynamicTable: React.FC<DynamicTableProps> = ({
       {tabType !== 'sidebar' && tabsConfig.length > 1 && renderTabControls()}
 
       <Group justify="space-between">
-        {activeTabConfig.onSearch && (
+        {activeTabConfig.onSearch ? (
           <TextInput
             leftSection={<IconSearch size={16} />}
             placeholder="Search"
@@ -289,8 +309,10 @@ const DynamicTable: React.FC<DynamicTableProps> = ({
             onChange={handleSearch}
             style={{ flex: 1, maxWidth: 400 }}
           />
+        ) : (
+          <div />
         )}
-        <div></div>
+
         <Group>
           {activeTabConfig.onFilter && (
             <Button
@@ -330,26 +352,20 @@ const DynamicTable: React.FC<DynamicTableProps> = ({
       ) : (
         <>
           <Box style={{ flex: 1, overflow: 'hidden' }}>
-            {activeTabConfig.scrollable ? (
-              <ScrollArea
-                style={{ height: '100%' }}
-                scrollbars="x"
-                type="always"
-              >
-                {renderTable()}
-              </ScrollArea>
-            ) : (
-              <ScrollArea style={{ height: '100%' }}>
-                {renderTable()}
-              </ScrollArea>
-            )}
-
-            {activeTabConfig.loading &&
-              Array(5)
-                .fill(0)
-                .map((_, index) => (
-                  <Skeleton key={index} w="100%" h={28} mt="sm" animate />
-                ))}
+            <ScrollArea
+              style={{ height: '100%' }}
+              scrollbars={activeTabConfig.scrollable ? 'x' : 'y'}
+              type="always"
+              pb={'md'}
+            >
+              {activeTabConfig.loading
+                ? Array(5)
+                    .fill(0)
+                    .map((_, index) => (
+                      <Skeleton key={index} w="100%" h={28} mt="sm" animate />
+                    ))
+                : renderTable()}
+            </ScrollArea>
           </Box>
 
           {!activeTabConfig?.hidePagination && (
