@@ -19,7 +19,7 @@ import {
   Text,
   Timeline,
 } from '@mantine/core';
-import { IconDotsVertical, IconEye } from '@tabler/icons-react';
+import { IconDotsVertical, IconEye, IconTruck } from '@tabler/icons-react';
 import { useState } from 'react';
 
 interface Props {
@@ -62,6 +62,7 @@ function ListModal({ close, opened, id }: Props) {
 
   const rows = data?.map((par: any, index: number) => (
     <Table.Tr key={index}>
+      <Table.Td>{par?.tracking_number ?? 'N/A'}</Table.Td>
       <Table.Td>
         {par?.sender?.first_name} {par?.sender?.middle_name}{' '}
         {par?.sender?.last_name}
@@ -101,6 +102,9 @@ function ListModal({ close, opened, id }: Props) {
       </Table.Td>
     </Table.Tr>
   ));
+  const handleColumnSort = (key: string, direction: 'asc' | 'desc') => {
+    console.log(`Sorting by ${key} in ${direction} order`);
+  };
   const tabConfig: TabConfig[] = [
     {
       label: 'List',
@@ -113,12 +117,48 @@ function ListModal({ close, opened, id }: Props) {
       },
       loading: isLoading,
       columns: [
-        'Sender',
-        'Receiver',
-        'Total',
-        'Date',
-        'Destination',
-        'Shipping Type',
+        {
+          label: 'Tracking No.',
+          key: 'trackingNo',
+          sortable: true,
+          onSort: handleColumnSort,
+        },
+        {
+          label: 'Sender',
+          key: 'sender',
+          sortable: true,
+          onSort: handleColumnSort,
+        },
+        {
+          label: 'Receiver',
+          key: 'receiver',
+          sortable: true,
+          onSort: handleColumnSort,
+        },
+        {
+          label: 'Total',
+          key: 'total',
+          sortable: true,
+          onSort: handleColumnSort,
+        },
+        {
+          label: 'Date',
+          key: 'date',
+          sortable: true,
+          onSort: handleColumnSort,
+        },
+        {
+          label: 'Destination',
+          key: 'destination',
+          sortable: true,
+          onSort: handleColumnSort,
+        },
+        {
+          label: 'Shipping Type',
+          key: 'shippingType',
+          sortable: true,
+          onSort: handleColumnSort,
+        },
         'Action',
       ],
       // onSearch: (value: any) => {
@@ -138,6 +178,7 @@ function ListModal({ close, opened, id }: Props) {
       params: params,
       rows: rows,
       hidePagination: true,
+      scrollable: true,
     },
   ];
   return (
@@ -167,7 +208,12 @@ function ListModal({ close, opened, id }: Props) {
         <Text c={'dimmed'}>{detailsData?.ref}</Text>
         <Text c={'dimmed'}>•</Text>
         <Text c={'dimmed'}>
-          {detailsData?.origin?.name} - {detailsData?.destination?.name}
+          {detailsData?.origin?.name} → {detailsData?.destination?.name}
+        </Text>
+        <Text c={'dimmed'}>•</Text>
+        <IconTruck color="grey" />
+        <Text c={'dimmed'}>
+          {detailsData?.vehicle ?? 'No Vehicle Assigned'}
         </Text>
       </Flex>
       <DynamicTable tabsConfig={tabConfig} />
