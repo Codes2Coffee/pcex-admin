@@ -107,20 +107,70 @@ function AppRoutes() {
           }
         />
       </Route>
-      <Route path="deliveries" element={<Outlet />}>
+      <Route path="transport-manifest" element={<Outlet />}>
         <Route index element={<Deliveries />} />
         {/* <Route path="create" element={<CreateDistributor />} />
         <Route path="edit" element={<CreateDistributor />} /> */}
       </Route>
-      <Route path="drivers" element={<Outlet />}>
+      <Route
+        path="drivers"
+        element={
+          <RouteGuard requiredPermission={PermissionAdminModules.driver.LIST}>
+            <Outlet />
+          </RouteGuard>
+        }
+      >
         <Route index element={<Drivers />} />
-        <Route path="create" element={<CreateDriver />} />
-        <Route path="edit" element={<CreateDriver />} />
+        <Route
+          path="create"
+          element={
+            <RouteGuard
+              requiredPermission={PermissionAdminModules.driver.CREATE}
+            >
+              <CreateDriver />
+            </RouteGuard>
+          }
+        />
+        <Route
+          path="edit"
+          element={
+            <RouteGuard
+              requiredPermission={PermissionAdminModules.driver.UPDATE}
+            >
+              <CreateDriver />
+            </RouteGuard>
+          }
+        />
       </Route>
-      <Route path="vehicles" element={<Outlet />}>
+      <Route
+        path="vehicles"
+        element={
+          <RouteGuard requiredPermission={PermissionAdminModules.vehicle.LIST}>
+            <Outlet />
+          </RouteGuard>
+        }
+      >
         <Route index element={<Vehicles />} />
-        <Route path="create" element={<CreateVehicle />} />
-        <Route path="edit" element={<CreateVehicle />} />
+        <Route
+          path="create"
+          element={
+            <RouteGuard
+              requiredPermission={PermissionAdminModules.vehicle.CREATE}
+            >
+              <CreateVehicle />
+            </RouteGuard>
+          }
+        />
+        <Route
+          path="edit"
+          element={
+            <RouteGuard
+              requiredPermission={PermissionAdminModules.vehicle.UPDATE}
+            >
+              <CreateVehicle />
+            </RouteGuard>
+          }
+        />
       </Route>
       <Route path="remittance" element={<Outlet />}>
         <Route index element={<Remittance />} />
@@ -137,7 +187,14 @@ function AppRoutes() {
       <Route path="parcels" element={<Outlet />}>
         <Route index element={<Parcels />} />
       </Route>
-      <Route path="settings" element={<Settings />} />
+      <Route
+        path="settings"
+        element={
+          <RouteGuard requiredPermission={PermissionAdminModules.settings.list}>
+            <Settings />
+          </RouteGuard>
+        }
+      />
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
   );

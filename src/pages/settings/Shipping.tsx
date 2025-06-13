@@ -1,4 +1,6 @@
 import BlueButton from '@/components/BlueButton';
+import Can from '@/components/Can';
+import { PermissionAdminModules } from '@/constants/permissions';
 import { errorNotification, successNotification } from '@/helpers/notification';
 import { usePost } from '@/hooks/react-query/react-query';
 import {
@@ -285,17 +287,18 @@ function Shipping({ settingsData }: Props) {
           </Grid.Col>
         </Grid>
       </Paper>
-
-      <Group justify="center" p={50}>
-        <BlueButton
-          type="submit"
-          size="md"
-          loading={isPending}
-          disabled={isPending}
-        >
-          Update
-        </BlueButton>
-      </Group>
+      <Can I={PermissionAdminModules.settings.update_shipping}>
+        <Group justify="center" p={50}>
+          <BlueButton
+            type="submit"
+            size="md"
+            loading={isPending}
+            disabled={isPending}
+          >
+            Update
+          </BlueButton>
+        </Group>
+      </Can>
     </form>
   );
 }

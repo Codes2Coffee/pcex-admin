@@ -12,9 +12,14 @@ import useDashboardSelector from '@/hooks/useDashboardSelector';
 import CreateType from './CreateType';
 import { formatIsoDate } from '@/utils/formatters';
 import { getVehicleStatusDisplay } from '@/utils';
+import { useAuth } from '@/components/AuthProvider';
+import { PermissionAdminModules } from '@/constants/permissions';
+import { hasPermission } from '@/utils/permission';
+import Can from '@/components/Can';
 
 function Vehicles() {
   useDashboardSelector('vehicles');
+  const { currentUser, permissions } = useAuth();
   const navigate = useNavigate();
   const [opened, { open, close }] = useDisclosure(false);
   const [typeOpened, { open: typeOpen, close: typeClose }] =
@@ -61,26 +66,32 @@ function Vehicles() {
           </Menu.Target>
           <Menu.Dropdown>
             <Menu.Label>Actions</Menu.Label>
-            <Menu.Item
-              leftSection={<IconPencil size={14} />}
-              onClick={() => {
-                navigate(`edit?id=${vehicle?._id}`);
-              }}
-            >
-              Update
-            </Menu.Item>
-            <Menu.Label>Danger zone</Menu.Label>
+            <Can I={PermissionAdminModules.vehicle.UPDATE}>
+              <Menu.Item
+                leftSection={<IconPencil size={14} />}
+                onClick={() => {
+                  navigate(`edit?id=${vehicle?._id}`);
+                }}
+              >
+                Update
+              </Menu.Item>
+            </Can>
+            <Can I={PermissionAdminModules.vehicle.DELETE}>
+              <>
+                <Menu.Label>Danger zone</Menu.Label>
 
-            <Menu.Item
-              color="red"
-              leftSection={<IconTrash size={14} />}
-              onClick={() => {
-                setDeleteId(vehicle?._id);
-                open();
-              }}
-            >
-              Delete
-            </Menu.Item>
+                <Menu.Item
+                  color="red"
+                  leftSection={<IconTrash size={14} />}
+                  onClick={() => {
+                    setDeleteId(vehicle?._id);
+                    open();
+                  }}
+                >
+                  Delete
+                </Menu.Item>
+              </>
+            </Can>
           </Menu.Dropdown>
         </Menu>
       </Table.Td>
@@ -179,9 +190,16 @@ function Vehicles() {
       onExport: () => {
         console.log('Export');
       },
-      onAddNew: () => {
-        navigate('create');
-      },
+      onAddNew:
+        !currentUser?.super_user &&
+        !hasPermission({
+          I: PermissionAdminModules.vehicle.CREATE,
+          permissions: permissions,
+        })
+          ? undefined
+          : () => {
+              navigate('create');
+            },
       emptyMessage: 'No Data to display.',
       setParams: setParams,
       params: params,

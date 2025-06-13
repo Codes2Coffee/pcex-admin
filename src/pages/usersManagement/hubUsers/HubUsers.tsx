@@ -1,9 +1,13 @@
+import { useAuth } from '@/components/AuthProvider';
+import Can from '@/components/Can';
 import ContentWrapper from '@/components/ContentWrapper';
 import { DynamicModal } from '@/components/DynamicModal';
 import DynamicTable from '@/components/DynamicTable';
+import { PermissionAdminModules } from '@/constants/permissions';
 import { errorNotification, successNotification } from '@/helpers/notification';
 import { useDelete, useGet } from '@/hooks/react-query/react-query';
 import { formatIsoDate } from '@/utils/formatters';
+import { hasPermission } from '@/utils/permission';
 import { ActionIcon, Badge, Menu, Table } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import {
@@ -17,6 +21,7 @@ import { useNavigate } from 'react-router';
 
 function HubUsers() {
   const navigate = useNavigate();
+  const { currentUser, permissions } = useAuth();
   const [deleteOpened, { open: deleteOpen, close: deleteClose }] =
     useDisclosure(false);
   const [deleteId, setDeleteId] = useState('');
@@ -59,37 +64,31 @@ function HubUsers() {
           </Menu.Target>
           <Menu.Dropdown>
             <Menu.Label>Actions</Menu.Label>
-            <Menu.Item
-              leftSection={<IconPencil size={14} />}
-              onClick={() => {
-                navigate(`edit?id=${user?._id}`);
-              }}
-            >
-              Edit
-            </Menu.Item>
-            <Menu.Label>Danger zone</Menu.Label>
-            {/* <Menu.Item
-              color={'orange'}
-              leftSection={
-                // user.canLogin ? (
-                <IconCircleOff size={14} />
-                // ) : (
-                //   <IconCheck size={14} />
-                // )
-              }
-            >
-              {'Disable'}
-            </Menu.Item> */}
-            <Menu.Item
-              color="red"
-              leftSection={<IconTrash size={14} />}
-              onClick={() => {
-                setDeleteId(user?._id);
-                deleteOpen();
-              }}
-            >
-              Delete
-            </Menu.Item>
+            <Can I={PermissionAdminModules.hubUser.UPDATE}>
+              <Menu.Item
+                leftSection={<IconPencil size={14} />}
+                onClick={() => {
+                  navigate(`edit?id=${user?._id}`);
+                }}
+              >
+                Edit
+              </Menu.Item>
+            </Can>
+            <Can I={PermissionAdminModules.hubUser.DELETE}>
+              <>
+                <Menu.Label>Danger zone</Menu.Label>
+                <Menu.Item
+                  color="red"
+                  leftSection={<IconTrash size={14} />}
+                  onClick={() => {
+                    setDeleteId(user?._id);
+                    deleteOpen();
+                  }}
+                >
+                  Delete
+                </Menu.Item>
+              </>
+            </Can>
           </Menu.Dropdown>
         </Menu>
       </Table.Td>
@@ -157,9 +156,16 @@ function HubUsers() {
       onExport: () => {
         console.log('Export');
       },
-      onAddNew: () => {
-        navigate('create');
-      },
+      onAddNew:
+        !currentUser?.super_user &&
+        !hasPermission({
+          I: PermissionAdminModules.hubUser.CREATE,
+          permissions: permissions,
+        })
+          ? undefined
+          : () => {
+              navigate('create');
+            },
       emptyMessage: 'No Data to display.',
       setParams: setParams,
       params: params,

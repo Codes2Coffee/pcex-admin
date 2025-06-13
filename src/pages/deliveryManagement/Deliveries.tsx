@@ -23,7 +23,7 @@ import ListModal from '@/components/deliveries/ListModal';
 import ReceiveModal from '@/components/deliveries/ReceiveModal';
 
 function Deliveries() {
-  useDashboardSelector('deliveries');
+  useDashboardSelector('transport-manifest');
   const [loadOpened, { open: loadOpen, close: loadClose }] = useDisclosure();
   const [pendingParams, setPendingParams] = useState({
     search: '',
@@ -458,7 +458,7 @@ function Deliveries() {
             dispatchClose();
           }}
           opened={dispatchOpened}
-          title={`Dispatch transport?`}
+          title={`Dispatch for transport?`}
           type="info"
           description="You are about to dispatch this shipment for transport. Please ensure all packages are correctly assigned and scanned before proceeding."
           onCancel={() => {
@@ -470,7 +470,9 @@ function Deliveries() {
               { ref: dispatchRef },
               {
                 onSuccess: () => {
-                  successNotification('Transport dispatched successfully.');
+                  successNotification(
+                    'Transport manifest dispatched successfully.',
+                  );
                   setDispatchRef('');
                   dispatchClose();
                   pendingRefetch();
@@ -492,7 +494,7 @@ function Deliveries() {
             receiveClose();
           }}
           opened={receiveOpened}
-          title={`Receive transport?`}
+          title={`Receive transport manifest?`}
           type="info"
           description="You are about to receive this delivery."
           onCancel={() => {
@@ -504,7 +506,9 @@ function Deliveries() {
               { ref: receiveRef },
               {
                 onSuccess: () => {
-                  successNotification('Transport received successfully.');
+                  successNotification(
+                    'Transport manifest received successfully.',
+                  );
                   setReceiveRef('');
                   receiveClose();
                   activeRefetch();

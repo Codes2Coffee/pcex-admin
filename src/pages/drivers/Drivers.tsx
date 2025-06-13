@@ -10,9 +10,14 @@ import { DynamicModal } from '@/components/DynamicModal';
 import { errorNotification, successNotification } from '@/helpers/notification';
 import useDashboardSelector from '@/hooks/useDashboardSelector';
 import { formatIsoDate } from '@/utils/formatters';
+import { useAuth } from '@/components/AuthProvider';
+import { hasPermission } from '@/utils/permission';
+import { PermissionAdminModules } from '@/constants/permissions';
+import Can from '@/components/Can';
 
 function Drivers() {
   useDashboardSelector('drivers');
+  const { currentUser, permissions } = useAuth();
   const navigate = useNavigate();
   const [opened, { open, close }] = useDisclosure(false);
   const [deleteId, setDeleteId] = useState('');
@@ -49,26 +54,32 @@ function Drivers() {
           </Menu.Target>
           <Menu.Dropdown>
             <Menu.Label>Actions</Menu.Label>
-            <Menu.Item
-              leftSection={<IconPencil size={14} />}
-              onClick={() => {
-                navigate(`edit?id=${driver?._id}`);
-              }}
-            >
-              Edit
-            </Menu.Item>
-            <Menu.Label>Danger zone</Menu.Label>
+            <Can I={PermissionAdminModules.driver.UPDATE}>
+              <Menu.Item
+                leftSection={<IconPencil size={14} />}
+                onClick={() => {
+                  navigate(`edit?id=${driver?._id}`);
+                }}
+              >
+                Edit
+              </Menu.Item>
+            </Can>
+            <Can I={PermissionAdminModules.driver.DELETE}>
+              <>
+                <Menu.Label>Danger zone</Menu.Label>
 
-            <Menu.Item
-              color="red"
-              leftSection={<IconTrash size={14} />}
-              onClick={() => {
-                setDeleteId(driver?._id);
-                open();
-              }}
-            >
-              Delete
-            </Menu.Item>
+                <Menu.Item
+                  color="red"
+                  leftSection={<IconTrash size={14} />}
+                  onClick={() => {
+                    setDeleteId(driver?._id);
+                    open();
+                  }}
+                >
+                  Delete
+                </Menu.Item>
+              </>
+            </Can>
           </Menu.Dropdown>
         </Menu>
       </Table.Td>
@@ -136,9 +147,16 @@ function Drivers() {
       onExport: () => {
         console.log('Export');
       },
-      onAddNew: () => {
-        navigate('create');
-      },
+      onAddNew:
+        !currentUser?.super_user &&
+        !hasPermission({
+          I: PermissionAdminModules.driver.CREATE,
+          permissions: permissions,
+        })
+          ? undefined
+          : () => {
+              navigate('create');
+            },
       emptyMessage: 'No Data to display.',
       setParams: setParams,
       params: params,
