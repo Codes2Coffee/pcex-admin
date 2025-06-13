@@ -27,5 +27,28 @@ export const PermissionAdminModules = {
       UPDATE: 'admin.hub.user.update',
       DELETE: 'admin.hub.user.delete',
     },
+    settings: {
+      list: 'admin.settings.list',
+      get_shipping: 'admin.settings.get.shipping',
+      update_shipping: 'admin.settings.update.shipping',
+      update_package_size: 'admin.settings.update.package.size',
+      get_package_size: 'admin.settings.get.package.size',
+      get_profit_distribution: 'admin.settings.get.profit.distribution',
+      update_profit_distribution: 'admin.settings.update.profit.distribution',
+    },
+    driver: {
+      CREATE: 'admin.driver.create',
+      DETAILS: 'admin.driver.details',
+      LIST: 'admin.driver.list',
+      UPDATE: 'admin.driver.update',
+      DELETE: 'admin.driver.delete',
+    },
+    vehicle: {
+      CREATE: 'admin.vehicle.create',
+      DETAILS: 'admin.vehicle.details',
+      LIST: 'admin.vehicle.list',
+      UPDATE: 'admin.vehicle.update',
+      DELETE: 'admin.vehicle.delete',
+    },
   };
   

@@ -104,9 +104,9 @@ const navData: NavItem[] = [
   //   ],
   // },
   {
-    id: 'deliveries',
-    label: 'Delivery Management',
-    href: '/deliveries',
+    id: 'transport-manifest',
+    label: 'Transport Manifest',
+    href: '/transport-manifest',
     icon: <IconTruckDelivery />,
   },
   {

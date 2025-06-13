@@ -1,4 +1,6 @@
 import BlueButton from '@/components/BlueButton';
+import Can from '@/components/Can';
+import { PermissionAdminModules } from '@/constants/permissions';
 import { errorNotification, successNotification } from '@/helpers/notification';
 import { useGet, usePatch } from '@/hooks/react-query/react-query';
 import { Grid, Group, NumberInput, Paper } from '@mantine/core';
@@ -104,16 +106,18 @@ function Calculations() {
           </Grid.Col>
         </Grid>
       </Paper>
-      <Group justify="center" p={50}>
-        <BlueButton
-          type="submit"
-          size="md"
-          loading={isPending}
-          disabled={isPending}
-        >
-          Update
-        </BlueButton>
-      </Group>
+      <Can I={PermissionAdminModules.settings.update_profit_distribution}>
+        <Group justify="center" p={50}>
+          <BlueButton
+            type="submit"
+            size="md"
+            loading={isPending}
+            disabled={isPending}
+          >
+            Update
+          </BlueButton>
+        </Group>
+      </Can>
     </form>
   );
 }
