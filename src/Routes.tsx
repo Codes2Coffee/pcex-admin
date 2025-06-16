@@ -20,6 +20,7 @@ import Settings from './pages/settings/Settings';
 import Parcels from './pages/book/Parcels';
 import Remittance from './pages/remittance/Remittance';
 import Payout from './pages/payout/Payout';
+import CreateBankPage from './pages/settings/CreateBank';
 
 function AppRoutes() {
   return (
@@ -191,10 +192,14 @@ function AppRoutes() {
         path="settings"
         element={
           <RouteGuard requiredPermission={PermissionAdminModules.settings.list}>
-            <Settings />
+            <Outlet />
           </RouteGuard>
         }
-      />
+      >
+        <Route index element={<Settings />} />
+        <Route path="create-bank" element={<CreateBankPage />} />
+        <Route path="edit-bank" element={<CreateBankPage />} />
+      </Route>
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
   );

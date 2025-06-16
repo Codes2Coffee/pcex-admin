@@ -1,7 +1,11 @@
+import { useAuth } from '@/components/AuthProvider';
+import Can from '@/components/Can';
 import ContentWrapper from '@/components/ContentWrapper';
 import DynamicTable, { TabConfig } from '@/components/DynamicTable';
+import { PermissionAdminModules } from '@/constants/permissions';
 import { useGet } from '@/hooks/react-query/react-query';
 import { maskAccountNumber } from '@/utils/formatters';
+import { hasPermission } from '@/utils/permission';
 import {
   Table,
   Badge,
@@ -17,6 +21,7 @@ import {
   Avatar,
   Divider,
   Menu,
+  Flex,
 } from '@mantine/core';
 import {
   IconQrcode,
@@ -49,6 +54,7 @@ function Banks() {
   } = useGet('/admin/settings/banks', ['getHubBankDetails']);
   const theme = useMantineTheme();
   const navigate = useNavigate();
+  const { currentUser, permissions } = useAuth();
   //
 
   const getBankIcon = (type?: 'bank' | 'e-wallet') => {
@@ -112,15 +118,16 @@ function Banks() {
                 <span>Show QR</span>
               </Menu.Item>
             )}
-
-            <Menu.Item
-              leftSection={<IconPencil size={14} />}
-              onClick={() => {
-                navigate(`edit?id=${bank?._id}`);
-              }}
-            >
-              Edit
-            </Menu.Item>
+            <Can I={PermissionAdminModules.settings.update_banks}>
+              <Menu.Item
+                leftSection={<IconPencil size={14} />}
+                onClick={() => {
+                  navigate(`edit-bank?id=${bank?._id ? bank._id : bank.id}`);
+                }}
+              >
+                Edit
+              </Menu.Item>
+            </Can>
           </Menu.Dropdown>
         </Menu>
       </Table.Td>
@@ -135,9 +142,15 @@ function Banks() {
       loading: isLoading || isRefetching,
       columns: ['Bank Details', 'Account', 'Status', 'Actions'],
 
-      onAddNew: () => {
-        navigate('create');
-      },
+      ...((currentUser?.super_user ||
+        hasPermission({
+          I: PermissionAdminModules.settings.add_bank,
+          permissions: permissions,
+        })) && {
+        onAddNew: () => {
+          navigate('create-bank');
+        },
+      }),
       emptyMessage: 'No Data to display.',
       rows: rows,
       hidePagination: true,
@@ -177,7 +190,7 @@ function Banks() {
                     <IconEdit size={18} />
                   </ActionIcon>
                   <Group justify="apart">
-                    <Group>
+                    <Flex gap={20}>
                       <Avatar
                         size={48}
                         radius="sm"
@@ -185,15 +198,15 @@ function Banks() {
                       >
                         {getBankIcon(primaryBank.type)}
                       </Avatar>
-                      <div>
+                      <Stack>
                         <Text fz="lg" fw={700}>
                           {primaryBank.name}
                         </Text>
                         <Text fz="sm" c="dimmed">
                           {primaryBank.bank_name}
                         </Text>
-                      </div>
-                    </Group>
+                      </Stack>
+                    </Flex>
                     <Badge
                       leftSection={<IconStarFilled size={12} />}
                       color="yellow"
