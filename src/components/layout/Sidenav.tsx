@@ -146,6 +146,7 @@ const navData: NavItem[] = [
     href: '/settings',
     icon: <IconSettingsFilled />,
     enabled: true,
+    requiredPermissions: [PermissionAdminModules.settings.list],
   },
   {
     id: 'account',

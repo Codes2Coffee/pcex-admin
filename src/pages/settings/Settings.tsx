@@ -8,11 +8,11 @@ import Calculations from './Calculations';
 import { useAuth } from '@/components/AuthProvider';
 import { hasPermission } from '@/utils/permission';
 import { PermissionAdminModules } from '@/constants/permissions';
+import Banks from './Banks';
 
 function Settings() {
   useDashboardSelector('settings');
   const { currentUser, permissions } = useAuth();
-  const [active, setActive] = useState<'shipping' | 'package'>('shipping');
 
   const {
     data: settingsData,
@@ -23,22 +23,45 @@ function Settings() {
   console.log({ settingsData, isLoading, error });
 
   const segmentData = [
-    ...((currentUser?.super_user ||
-      hasPermission({
-        I: PermissionAdminModules.settings.get_shipping,
-        permissions: permissions,
-      })) && [{ label: 'SHIPPING', value: 'shipping' }]),
-    ...((currentUser?.super_user ||
-      hasPermission({
-        I: PermissionAdminModules.settings.get_package_size,
-        permissions: permissions,
-      })) && [{ label: 'PACKAGE', value: 'package' }]),
-    ...((currentUser?.super_user ||
-      hasPermission({
-        I: PermissionAdminModules.settings.get_profit_distribution,
-        permissions: permissions,
-      })) && [{ label: 'CALCULATIONS', value: 'calculations' }]),
+    ...(currentUser?.super_user ||
+    hasPermission({
+      I: PermissionAdminModules.settings.get_shipping,
+      permissions: permissions,
+    })
+      ? [{ label: 'SHIPPING', value: 'shipping' }]
+      : []),
+    ...(currentUser?.super_user ||
+    hasPermission({
+      I: PermissionAdminModules.settings.get_package_size,
+      permissions: permissions,
+    })
+      ? [{ label: 'PACKAGE', value: 'package' }]
+      : []),
+    ...(currentUser?.super_user ||
+    hasPermission({
+      I: PermissionAdminModules.settings.get_profit_distribution,
+      permissions: permissions,
+    })
+      ? [{ label: 'CALCULATIONS', value: 'calculations' }]
+      : []),
+    ...(currentUser?.super_user ||
+    hasPermission({
+      I: PermissionAdminModules.settings.get_banks,
+      permissions: permissions,
+    })
+      ? [{ label: 'BANKS', value: 'banks' }]
+      : []),
   ];
+  const [active, setActive] = useState<
+    'shipping' | 'package' | 'calculations' | 'banks' | undefined
+  >(
+    segmentData[0]?.value as
+      | 'shipping'
+      | 'package'
+      | 'calculations'
+      | 'banks'
+      | undefined,
+  );
 
   return (
     <Stack align="flex-start" mt="md">
@@ -57,8 +80,10 @@ function Settings() {
             <Shipping settingsData={settingsData} />
           ) : active === 'package' ? (
             <Package settingsData={settingsData} />
-          ) : (
+          ) : active === 'calculations' ? (
             <Calculations />
+          ) : (
+            <Banks />
           )}
         </>
       ) : (

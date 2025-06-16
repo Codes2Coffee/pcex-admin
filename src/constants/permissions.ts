@@ -35,6 +35,9 @@ export const PermissionAdminModules = {
       get_package_size: 'admin.settings.get.package.size',
       get_profit_distribution: 'admin.settings.get.profit.distribution',
       update_profit_distribution: 'admin.settings.update.profit.distribution',
+      get_banks: "admin.settings.get.banks",
+      update_banks: "admin.settings.update.banks",
+      add_bank: "admin.settings.add.bank"
     },
     driver: {
       CREATE: 'admin.driver.create',

@@ -1,3 +1,4 @@
+import { useAuth } from '@/components/AuthProvider';
 import ContentWrapper from '@/components/ContentWrapper';
 import { errorNotification, successNotification } from '@/helpers/notification';
 import { useGet, usePatch, usePost } from '@/hooks/react-query/react-query';
@@ -18,6 +19,8 @@ import { useLocation, useNavigate } from 'react-router';
 
 function CreateVehicle() {
   const navigate = useNavigate();
+  const { currentUser } = useAuth();
+  console.log('current', currentUser);
   const location = useLocation();
   const searchParams = new URLSearchParams(location.search);
   const id = searchParams.get('id');
