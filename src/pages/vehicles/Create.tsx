@@ -180,7 +180,6 @@ function CreateVehicle() {
                     label: hub.name,
                     value: hub._id,
                   }))}
-                  allowDeselect={false}
                 />
               </Grid.Col>
               {id && (

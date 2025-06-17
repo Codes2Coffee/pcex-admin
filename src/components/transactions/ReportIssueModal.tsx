@@ -154,6 +154,8 @@ function ReportIssueModal({
             data={issueSelect}
             {...form.getInputProps('type')}
             required
+            allowDeselect={false}
+            searchable
           />
           <Select
             label="Location Type"
@@ -169,6 +171,8 @@ function ReportIssueModal({
             ]}
             {...form.getInputProps('location')}
             required
+            allowDeselect={false}
+            searchable
           />
           {form.values.location === '0' ? (
             <>
@@ -186,6 +190,7 @@ function ReportIssueModal({
                 }
                 {...form.getInputProps('location_id')}
                 required
+                allowDeselect={false}
               />
             </>
           ) : (
@@ -193,6 +198,7 @@ function ReportIssueModal({
               <Select
                 label="Select Transport"
                 searchable
+                allowDeselect={false}
                 required
                 onSearchChange={(value) => {
                   setParams((prev) => ({ ...prev, search: value }));
