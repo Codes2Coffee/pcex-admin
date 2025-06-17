@@ -119,6 +119,7 @@ function ResolveIssueModal({
               value={resolveType}
               onChange={(e) => setResolveType(e ?? '')}
               required
+              allowDeselect={false}
             />
           )}
           {resolveType === 'Resolve' ? (
@@ -142,6 +143,8 @@ function ResolveIssueModal({
               }
               {...form.getInputProps('current_hub')}
               required
+              allowDeselect={false}
+              searchable
             />
           )}
           <Textarea

@@ -76,6 +76,17 @@ const theme = createTheme({
         labelProps: { color: 'defaultBlue.9' },
       },
     },
+    DateInput: {
+      styles: (theme: MantineTheme) => ({
+        label: {
+          display: 'flex',
+          color: theme.colors.defaultBlue[9],
+        },
+      }),
+      defaultProps: {
+        labelProps: { color: 'defaultBlue.9' },
+      },
+    },
     Textarea: {
       styles: (theme: MantineTheme) => ({
         label: {

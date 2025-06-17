@@ -179,7 +179,11 @@ function Banks() {
                 <Card withBorder radius="md" p="xl" pos={'relative'}>
                   <ActionIcon
                     variant="light"
-                    onClick={() => navigate(`edit?id=${primaryBank?._id}`)}
+                    onClick={() =>
+                      navigate(
+                        `edit-bank?id=${primaryBank?._id ?? primaryBank?.id}`,
+                      )
+                    }
                     style={{
                       position: 'absolute',
                       top: 12,

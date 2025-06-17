@@ -1,4 +1,4 @@
-import { ActionIcon, Space } from "@mantine/core";
+import { ActionIcon, Space } from '@mantine/core';
 import {
   IconArrowsMinimize,
   IconMaximize,
@@ -6,10 +6,11 @@ import {
   IconPlus,
   IconRotate,
   IconRotateClockwise,
-} from "@tabler/icons-react";
-import React, { ReactElement } from "react";
-import { PhotoProvider, PhotoView } from "react-photo-view";
-import { useFullscreen } from "@mantine/hooks";
+} from '@tabler/icons-react';
+import React, { ReactElement } from 'react';
+import { PhotoProvider, PhotoView } from 'react-photo-view';
+import { useFullscreen } from '@mantine/hooks';
+import 'react-photo-view/dist/react-photo-view.css';
 
 interface WrapperProps {
   src: string;
