@@ -51,7 +51,7 @@ function CreateVehicle() {
       rejection_notes: '',
     },
     validate: {
-      driver: (val: any) => (!val ? 'Driver is required.' : null),
+      // driver: (val: any) => (!val ? 'Driver is required.' : null),
     },
   });
 
@@ -66,7 +66,10 @@ function CreateVehicle() {
   }, [vehicleData, id]);
 
   const handleSubmit = (values: any) => {
-    const { status, rejection_notes, ...newValues } = values;
+    const { status, rejection_notes, driver, ...newValues } = values;
+    if (driver) {
+      newValues.driver = driver;
+    }
     if (id) {
       newValues.status = status;
       if (status === 'rejected') {

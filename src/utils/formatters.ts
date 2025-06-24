@@ -27,25 +27,24 @@ export const formatIsoDate = (isoDateString: string): string => {
   return `${formattedDate} At ${formattedTime}`;
 };
 
-export const formatIsoDateOnly = (isoDateString: string): string => {
-  if (!isoDateString) {
-    throw new Error('Invalid date string');
+export const formatIsoDateOnly = (isoDateString?: string | null): string => {
+  if (!isoDateString || typeof isoDateString !== 'string') {
+    return 'Invalid date';
   }
 
   const date = new Date(isoDateString);
 
   if (isNaN(date.getTime())) {
-    throw new Error('Invalid date format');
+    return 'Invalid date';
   }
 
-  const formattedDate = new Intl.DateTimeFormat('en-US', {
+  return new Intl.DateTimeFormat('en-US', {
     day: '2-digit',
     month: 'short',
     year: 'numeric',
   }).format(date);
-
-  return formattedDate;
 };
+
 
   
   export function formatToIso(date: Date): string {
@@ -178,3 +177,4 @@ export const getAccountTypeLabel = (type: number | string): string => {
 
   return typeMap[numericType] ?? 'UNKNOWN';
 };
+

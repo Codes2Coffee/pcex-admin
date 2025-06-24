@@ -76,9 +76,23 @@ function CreateUser() {
           successNotification('Successfully Updated user.');
           navigate('/users');
         },
-        onError: (err) => {
-          console.log('ERR: ', err);
-          errorNotification('Something went wrong while updating the user.');
+        onError: (err: any) => {
+          switch (err?.code) {
+            case 'email-is-taken':
+              return errorNotification(
+                'The email entered is already registered in our system.',
+              );
+            case 'unauthorized':
+              return errorNotification(
+                'You are not authorized to update a super admin.',
+              );
+
+            default:
+              return errorNotification(
+                err?.message?.[0] ??
+                  `Something went wrong while updating the user.`,
+              );
+          }
         },
       });
     } else {
@@ -100,7 +114,8 @@ function CreateUser() {
 
             default:
               return errorNotification(
-                'Something went wrong while creating the user.',
+                err?.message?.[0] ??
+                  `Something went wrong while creating the user.`,
               );
           }
         },
