@@ -1,4 +1,5 @@
 import { Address } from '@/types/parcel';
+import { Badge } from '@mantine/core';
 import {
   IconAlertTriangle,
   IconCheck,
@@ -234,5 +235,18 @@ export function getVehicleStatusDisplay(status: string): StatusDisplay {
       return { label: 'Rejected', color: 'red' };
     default:
       return { label: 'Unknown', color: 'dark' };
+  }
+}
+
+type IPayoutStatus = 'generated' | 'disbursed' | undefined;
+
+export function getPayoutStatus(status: IPayoutStatus) {
+  switch (status) {
+    case 'generated':
+      return <Badge color="blue">Generated</Badge>;
+    case 'disbursed':
+      return <Badge color="green">Disbursed</Badge>;
+    default:
+      return <Badge color="gray">Unknown</Badge>;
   }
 }

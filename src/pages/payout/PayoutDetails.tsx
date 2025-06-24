@@ -1,0 +1,280 @@
+import {
+  Modal,
+  Text,
+  Stack,
+  Group,
+  Divider,
+  Paper,
+  Table,
+  Button,
+  Flex,
+  Avatar,
+  ActionIcon,
+  Tooltip,
+  CopyButton,
+  useMantineTheme,
+  LoadingOverlay,
+} from '@mantine/core';
+import {
+  IconCalendar,
+  IconCash,
+  IconReceipt,
+  IconCopy,
+  IconDownload,
+  IconClock,
+  IconCheck,
+  IconFile,
+} from '@tabler/icons-react';
+// import { useDisclosure } from '@mantine/hooks';
+import { formatIsoDateOnly, formatToPeso } from '@/utils/formatters';
+import { getPayoutStatus } from '@/utils';
+import { useGet } from '@/hooks/react-query/react-query';
+
+interface PayoutDetailsModalProps {
+  opened: boolean;
+  onClose: () => void;
+  id: string;
+}
+
+export function PayoutDetailsModal({
+  opened,
+  onClose,
+  id,
+}: PayoutDetailsModalProps) {
+  const theme = useMantineTheme();
+  //   const [receiptOpened, { open: openReceipt, close: closeReceipt }] =
+  //     useDisclosure(false);
+  const { data: payout, isLoading } = useGet(`/admin/payout/${id}`, [
+    `getPayoutDetails-${id}`,
+  ]);
+  return (
+    <>
+      <Modal
+        opened={opened}
+        onClose={onClose}
+        title="Payout Details"
+        size="lg"
+        centered
+        padding="xl"
+        radius="md"
+      >
+        <LoadingOverlay
+          visible={isLoading}
+          zIndex={1000}
+          overlayProps={{ radius: 'sm', blur: 2 }}
+          loaderProps={{ type: 'dots' }}
+        />
+        <Stack gap="lg">
+          {/* Header Section */}
+          <Group justify="space-between">
+            <Group gap="xs">
+              <Text fw={600} size="xl">
+                Batch #{payout?.batch_id}
+              </Text>
+              {getPayoutStatus(payout?.status)}
+            </Group>
+            <CopyButton value={payout?.batch_id}>
+              {({ copied, copy }) => (
+                <Tooltip label={copied ? 'Copied!' : 'Copy Batch ID'}>
+                  <ActionIcon variant="subtle" onClick={copy}>
+                    {copied ? <IconCheck size={16} /> : <IconCopy size={16} />}
+                  </ActionIcon>
+                </Tooltip>
+              )}
+            </CopyButton>
+          </Group>
+
+          <Divider />
+
+          {/* Summary Cards */}
+          <Group grow>
+            <Paper withBorder p="md" radius="md">
+              <Group>
+                <Avatar color="blue" radius="xl">
+                  <IconCash size={20} />
+                </Avatar>
+                <div>
+                  <Text c="dimmed" size="sm">
+                    Total Amount
+                  </Text>
+                  <Text fw={700} size="xl">
+                    {formatToPeso(payout?.amount)}
+                  </Text>
+                </div>
+              </Group>
+            </Paper>
+
+            <Paper withBorder p="md" radius="md">
+              <Group>
+                <Avatar color="green" radius="xl">
+                  <IconCash size={20} />
+                </Avatar>
+                <div>
+                  <Text c="dimmed" size="sm">
+                    Disbursed Amount
+                  </Text>
+                  <Text fw={700} size="xl">
+                    {formatToPeso(payout?.disbursed_amount)}
+                  </Text>
+                </div>
+              </Group>
+            </Paper>
+          </Group>
+
+          <Group grow>
+            <Paper withBorder p="md" radius="md">
+              <Group>
+                <Avatar color="orange" radius="xl">
+                  <IconReceipt size={20} />
+                </Avatar>
+                <div>
+                  <Text c="dimmed" size="sm">
+                    Total Deductions
+                  </Text>
+                  <Text fw={700} size="xl">
+                    {formatToPeso(payout?.total_deduction)}
+                  </Text>
+                </div>
+              </Group>
+            </Paper>
+
+            <Paper withBorder p="md" radius="md">
+              <Group>
+                <Avatar color="gray" radius="xl">
+                  <IconCalendar size={20} />
+                </Avatar>
+                <div>
+                  <Text c="dimmed" size="sm">
+                    Disbursed Date
+                  </Text>
+                  <Text fw={700} size="md">
+                    {payout?.disbursed_date
+                      ? formatIsoDateOnly(payout?.disbursed_date)
+                      : '-'}
+                  </Text>
+                </div>
+              </Group>
+            </Paper>
+          </Group>
+
+          {/* Deductions Section */}
+          {payout?.deductions?.length > 0 && (
+            <>
+              <Divider label="Deductions" labelPosition="center" />
+              <Table striped highlightOnHover>
+                <Table.Thead>
+                  <Table.Tr>
+                    <Table.Th>Description</Table.Th>
+                    <Table.Th ta="right">Amount</Table.Th>
+                  </Table.Tr>
+                </Table.Thead>
+                <Table.Tbody>
+                  {payout?.deductions.map((deduction: any, index: number) => (
+                    <Table.Tr key={index}>
+                      <Table.Td>{deduction.description}</Table.Td>
+                      <Table.Td ta="right">
+                        {formatToPeso(deduction.amount)}
+                      </Table.Td>
+                    </Table.Tr>
+                  ))}
+                </Table.Tbody>
+              </Table>
+            </>
+          )}
+
+          {/* Documents Section */}
+          {payout?.docs?.length > 0 && (
+            <>
+              <Divider label="Documents" labelPosition="center" />
+              <Stack gap="sm">
+                {payout?.docs.map((_: any, index: number) => (
+                  <Paper key={index} p="sm" withBorder radius="md">
+                    <Flex align="center" justify="space-between">
+                      <Group gap="sm">
+                        <IconFile size={24} color={theme.colors.blue[6]} />
+                        <Text size="sm">Receipt_{index + 1}.pdf</Text>
+                      </Group>
+                      <Group gap="xs">
+                        <Tooltip label="Download">
+                          <ActionIcon variant="subtle" color="blue">
+                            <IconDownload size={16} />
+                          </ActionIcon>
+                        </Tooltip>
+                      </Group>
+                    </Flex>
+                  </Paper>
+                ))}
+              </Stack>
+            </>
+          )}
+
+          {/* Timeline Section */}
+          <Divider label="Timeline" labelPosition="center" />
+          <Stack gap="xs">
+            <Group>
+              <Avatar color="gray" radius="xl" size="sm">
+                <IconClock size={16} />
+              </Avatar>
+              <div>
+                <Text size="sm" fw={500}>
+                  Created
+                </Text>
+                <Text size="xs" c="dimmed">
+                  {formatIsoDateOnly(payout?.created_at)}
+                </Text>
+              </div>
+            </Group>
+            {payout?.disbursed_date && (
+              <Group>
+                <Avatar color="green" radius="xl" size="sm">
+                  <IconCheck size={16} />
+                </Avatar>
+
+                <div>
+                  <Text size="sm" fw={500}>
+                    Disbursed
+                  </Text>
+                  <Text size="xs" c="dimmed">
+                    {formatIsoDateOnly(payout?.disbursed_date)}
+                  </Text>
+                </div>
+              </Group>
+            )}
+          </Stack>
+
+          {/* Footer Actions */}
+          <Group justify="flex-end" mt="md">
+            <Button variant="default" onClick={onClose}>
+              Close
+            </Button>
+            {/* <Button
+              leftSection={<IconReceipt size={18} />}
+              onClick={openReceipt}
+            >
+              View Receipt
+            </Button> */}
+          </Group>
+        </Stack>
+      </Modal>
+
+      {/* Receipt Modal */}
+      {/* <Modal
+        opened={receiptOpened}
+        onClose={closeReceipt}
+        title="Payout Receipt"
+        size="md"
+        centered
+      >
+        <Stack>
+          <Text>Receipt content would be displayed here</Text>
+          <Group justify="flex-end">
+            <Button variant="default" onClick={closeReceipt}>
+              Close
+            </Button>
+            <Button leftSection={<IconDownload size={18} />}>Download</Button>
+          </Group>
+        </Stack>
+      </Modal> */}
+    </>
+  );
+}
