@@ -71,13 +71,13 @@ export function DisburseModal({
     },
     validate: {
       deductions: {
-        amount: (value, values) =>
+        amount: (_, values) =>
           !includeDeductions
             ? null
             : values.deductions.some((d) => d.amount <= 0)
               ? 'Amount must be greater than 0'
               : null,
-        description: (value, values) =>
+        description: (_, values) =>
           !includeDeductions
             ? null
             : values.deductions.some((d) => d.description.trim().length === 0)
