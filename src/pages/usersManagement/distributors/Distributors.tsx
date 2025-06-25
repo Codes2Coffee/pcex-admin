@@ -41,7 +41,7 @@ function Distributors() {
       <Table.Td>{hub?.name}</Table.Td>
       <Table.Td>{getAccountTypeLabel(hub?.type)}</Table.Td>
       <Table.Td>
-        {hub.last_log_in ? formatIsoDate(hub?.last_log_in) : 'N/A'}
+        {hub.last_log_in ? formatIsoDate(hub?.last_log_in) : '-'}
       </Table.Td>
       <Table.Td>
         <Badge color={hub?.active ? 'green' : 'red'}>
