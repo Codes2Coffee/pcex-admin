@@ -6,10 +6,12 @@ import { getPayoutStatus } from '@/utils';
 import {
   formatIsoDateOnly,
   formatToPeso,
+  maskAccountName,
+  maskAccountNumber,
   // maskAccountNumber,
   // truncateString,
 } from '@/utils/formatters';
-import { ActionIcon, Menu, Table, Text } from '@mantine/core';
+import { ActionIcon, Menu, Stack, Table, Text } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import {
   IconCreditCardPay,
@@ -31,36 +33,36 @@ function Payout() {
     limit: '',
     page: '',
   });
-  const [generatedParams, setGeneratedParams] = useState({
-    search: '',
-    limit: '',
-    page: '',
-    'filter.status': '$eq:generated',
-  });
-  const [disbursedParams, setDisbursedParams] = useState({
-    search: '',
-    limit: '',
-    page: '',
-    'filter.status': '$eq:disbursed',
-  });
+  // const [generatedParams, setGeneratedParams] = useState({
+  //   search: '',
+  //   limit: '',
+  //   page: '',
+  //   'filter.status': '$eq:generated',
+  // });
+  // const [disbursedParams, setDisbursedParams] = useState({
+  //   search: '',
+  //   limit: '',
+  //   page: '',
+  //   'filter.status': '$eq:disbursed',
+  // });
 
   //
   const { data, isLoading, refetch, isRefetching } = useGet('/admin/payout', [
     'getAdminPayouts',
     params,
   ]);
-  const {
-    data: generatedData,
-    isLoading: generatedLoading,
-    refetch: generatedRefetch,
-    isRefetching: generatedRefetching,
-  } = useGet('/admin/payout', ['getAdminPayouts', generatedParams]);
-  const {
-    data: disbursedData,
-    isLoading: disbursedLoading,
-    refetch: disbursedRefetch,
-    isRefetching: disbursedRefetching,
-  } = useGet('/admin/payout', ['getAdminPayouts', disbursedParams]);
+  // const {
+  //   data: generatedData,
+  //   isLoading: generatedLoading,
+  //   refetch: generatedRefetch,
+  //   isRefetching: generatedRefetching,
+  // } = useGet('/admin/payout', ['getAdminPayouts', generatedParams]);
+  // const {
+  //   data: disbursedData,
+  //   isLoading: disbursedLoading,
+  //   refetch: disbursedRefetch,
+  //   isRefetching: disbursedRefetching,
+  // } = useGet('/admin/payout', ['getAdminPayouts', disbursedParams]);
 
   //
 
@@ -84,6 +86,26 @@ function Payout() {
             {/* {data.type} • {truncateString(data.bank, 10)}{' '}
             {maskAccountNumber(data.account)} */}
           </Text>
+        </Table.Td>
+        <Table.Td>
+          <Stack gap={0}>
+            <Text size="sm" fw={500}>
+              {data?.bank?.account_name
+                ? maskAccountName(data?.bank?.account_name)
+                : '-'}
+            </Text>
+            <Text size="xs" c="dimmed">
+              {data?.bank?.account_number
+                ? maskAccountNumber(data.bank.account_number, {
+                    type: 'bank',
+                    maskChar: '•',
+                    visibleStart: 2,
+                    visibleEnd: 2,
+                    prefix: data?.bank?.bank_name || '',
+                  })
+                : '-'}
+            </Text>
+          </Stack>
         </Table.Td>
         <Table.Td>
           <Text c="red">-{formatToPeso(data.deductions)}</Text>
@@ -133,12 +155,12 @@ function Payout() {
   };
 
   const rows = data?.docs?.map((val: any) => <Row key={val._id} data={val} />);
-  const generatedRows = generatedData?.docs?.map((val: any) => (
-    <Row key={val._id} data={val} />
-  ));
-  const disbursedRows = disbursedData?.docs?.map((val: any) => (
-    <Row key={val._id} data={val} />
-  ));
+  // const generatedRows = generatedData?.docs?.map((val: any) => (
+  //   <Row key={val._id} data={val} />
+  // ));
+  // const disbursedRows = disbursedData?.docs?.map((val: any) => (
+  //   <Row key={val._id} data={val} />
+  // ));
 
   const tabConfig = [
     {
@@ -156,6 +178,7 @@ function Payout() {
         'Date',
         'Hub',
         'Total Amount',
+        'Bank Details',
         'Deductions',
         'Status',
         'Action',
@@ -177,78 +200,78 @@ function Payout() {
       params: params,
       rows: rows,
     },
-    {
-      label: 'Generated',
-      data: {
-        docs: generatedData?.docs || [],
-        totalDocs: generatedData?.totalDocs,
-        pagingCounter: generatedData?.pagingCounter,
-        totalPages: generatedData?.totalPages,
-        page: generatedData?.page,
-      },
-      loading: generatedLoading || generatedRefetching,
-      columns: [
-        'Batch ID',
-        'Date',
-        'Hub',
-        'Total Amount',
-        'Deductions',
-        'Status',
-        'Action',
-      ],
-      onSearch: (value: any) => {
-        setGeneratedParams((prev) => ({ ...prev, search: value }));
-      },
-      onSort: (value: any) => {
-        console.log('Sort:', value);
-      },
-      onFilter: (value: any) => {
-        console.log('Filter:', value);
-      },
-      onExport: () => {
-        console.log('Export');
-      },
-      emptyMessage: 'No Generated Payouts.',
-      setParams: setGeneratedParams,
-      params: generatedParams,
-      rows: generatedRows,
-    },
-    {
-      label: 'Disbursed',
-      data: {
-        docs: disbursedData?.docs || [],
-        totalDocs: disbursedData?.totalDocs,
-        pagingCounter: disbursedData?.pagingCounter,
-        totalPages: disbursedData?.totalPages,
-        page: disbursedData?.page,
-      },
-      loading: disbursedLoading || disbursedRefetching,
-      columns: [
-        'Batch ID',
-        'Date',
-        'Hub',
-        'Total Amount',
-        'Deductions',
-        'Status',
-        'Action',
-      ],
-      onSearch: (value: any) => {
-        setDisbursedParams((prev) => ({ ...prev, search: value }));
-      },
-      onSort: (value: any) => {
-        console.log('Sort:', value);
-      },
-      onFilter: (value: any) => {
-        console.log('Filter:', value);
-      },
-      onExport: () => {
-        console.log('Export');
-      },
-      emptyMessage: 'No Disbursed Payouts.',
-      setParams: setDisbursedParams,
-      params: disbursedParams,
-      rows: disbursedRows,
-    },
+    // {
+    //   label: 'Generated',
+    //   data: {
+    //     docs: generatedData?.docs || [],
+    //     totalDocs: generatedData?.totalDocs,
+    //     pagingCounter: generatedData?.pagingCounter,
+    //     totalPages: generatedData?.totalPages,
+    //     page: generatedData?.page,
+    //   },
+    //   loading: generatedLoading || generatedRefetching,
+    //   columns: [
+    //     'Batch ID',
+    //     'Date',
+    //     'Hub',
+    //     'Total Amount',
+    //     'Deductions',
+    //     'Status',
+    //     'Action',
+    //   ],
+    //   onSearch: (value: any) => {
+    //     setGeneratedParams((prev) => ({ ...prev, search: value }));
+    //   },
+    //   onSort: (value: any) => {
+    //     console.log('Sort:', value);
+    //   },
+    //   onFilter: (value: any) => {
+    //     console.log('Filter:', value);
+    //   },
+    //   onExport: () => {
+    //     console.log('Export');
+    //   },
+    //   emptyMessage: 'No Generated Payouts.',
+    //   setParams: setGeneratedParams,
+    //   params: generatedParams,
+    //   rows: generatedRows,
+    // },
+    // {
+    //   label: 'Disbursed',
+    //   data: {
+    //     docs: disbursedData?.docs || [],
+    //     totalDocs: disbursedData?.totalDocs,
+    //     pagingCounter: disbursedData?.pagingCounter,
+    //     totalPages: disbursedData?.totalPages,
+    //     page: disbursedData?.page,
+    //   },
+    //   loading: disbursedLoading || disbursedRefetching,
+    //   columns: [
+    //     'Batch ID',
+    //     'Date',
+    //     'Hub',
+    //     'Total Amount',
+    //     'Deductions',
+    //     'Status',
+    //     'Action',
+    //   ],
+    //   onSearch: (value: any) => {
+    //     setDisbursedParams((prev) => ({ ...prev, search: value }));
+    //   },
+    //   onSort: (value: any) => {
+    //     console.log('Sort:', value);
+    //   },
+    //   onFilter: (value: any) => {
+    //     console.log('Filter:', value);
+    //   },
+    //   onExport: () => {
+    //     console.log('Export');
+    //   },
+    //   emptyMessage: 'No Disbursed Payouts.',
+    //   setParams: setDisbursedParams,
+    //   params: disbursedParams,
+    //   rows: disbursedRows,
+    // },
   ];
   return (
     <>
@@ -264,8 +287,8 @@ function Payout() {
           }}
           refetch={() => {
             refetch();
-            generatedRefetch();
-            disbursedRefetch();
+            // generatedRefetch();
+            // disbursedRefetch();
           }}
           opened={disburseOpened}
         />

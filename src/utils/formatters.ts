@@ -100,7 +100,7 @@ export const formatIsoDateOnly = (isoDateString?: string | null): string => {
   };
 
   interface MaskOptions {
-    type?: 'bank' | 'ewallet' ;
+    type?: 'bank' | 'e-wallet' ;
     maskChar?: string;       
     visibleStart?: number;   
     visibleEnd?: number;    
@@ -132,7 +132,7 @@ export const formatIsoDateOnly = (isoDateString?: string | null): string => {
           startChars = 4;
           endChars = 4;
           break;
-        case 'ewallet':
+        case 'e-wallet':
           startChars = 3;
           endChars = 2;
           break;
@@ -156,6 +156,43 @@ export const formatIsoDateOnly = (isoDateString?: string | null): string => {
     return prefix ? `${prefix} ${result}` : result;
   }
 
+  interface MaskAccountNameOptions {
+    maskChar?: string;
+    visibleStart?: number;
+    visibleEnd?: number;
+    minLength?: number;
+  }
+  
+  export function maskAccountName(
+    name: string | undefined,
+    options: MaskAccountNameOptions = {}
+  ): string {
+    if (!name || name.trim().length === 0) return 'N/A';
+  
+    const {
+      maskChar = '•',
+      visibleStart = 2,
+      visibleEnd = 1,
+      minLength = 3
+    } = options;
+  
+    // Return full name if it's too short to mask
+    if (name.length <= minLength) {
+      return name;
+    }
+  
+    const start = name.substring(0, visibleStart);
+    const end = name.substring(name.length - visibleEnd);
+    const maskedLength = name.length - visibleStart - visibleEnd;
+  
+    // If no characters to mask (edge case)
+    if (maskedLength <= 0) {
+      return `${start}${end}`;
+    }
+  
+    return `${start}${maskChar.repeat(maskedLength)}${end}`;
+  }
+
   export const formatAndCapitalize = (input: string): string => {
   return input
     .replace(/[^a-zA-Z0-9]+/g, ' ')
@@ -167,10 +204,11 @@ export const formatIsoDateOnly = (isoDateString?: string | null): string => {
 
 export const getAccountTypeLabel = (type: number | string): string => {
   const typeMap: { [key: number]: string } = {
-    3: 'REGIONAL',
-    2: 'PROVINCIAL',
-    1: 'DISTRICT',
-    0: 'HUB',
+    5: 'REGIONAL',
+    4: 'PROVINCIAL',
+    3: 'DISTRICT',
+    2: 'CFO (Commercial)',
+    1: 'HFO (Home)',
   };
 
   const numericType = typeof type === 'string' ? parseInt(type) : type;
