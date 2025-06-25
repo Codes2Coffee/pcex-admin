@@ -1,5 +1,5 @@
 import { useGet } from '@/hooks/react-query/react-query';
-import { getRemittanceStatus } from '@/utils';
+import { getRemittanceStatusInfo } from '@/utils';
 import { formatToPeso } from '@/utils/formatters';
 import {
   Modal,
@@ -78,8 +78,8 @@ function RemitDetailsModal({ close, id, opened, date }: Props) {
           <Text span fw={700}>
             Status:
           </Text>
-          <Badge color={getRemittanceStatus(details.status).color}>
-            {getRemittanceStatus(details.status).status}
+          <Badge color={getRemittanceStatusInfo(details.status).color}>
+            {getRemittanceStatusInfo(details.status).label}
           </Badge>
         </Flex>
         <Table>

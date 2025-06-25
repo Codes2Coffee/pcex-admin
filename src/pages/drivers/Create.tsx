@@ -235,7 +235,6 @@ function CreateDriver() {
       const payload: any = {
         firstname: values.firstname,
         lastname: values.lastname,
-        email: values.email,
         contact_number: values.contact_number,
         status: active ? 1 : 0,
         address: values.address,
@@ -248,6 +247,9 @@ function CreateDriver() {
 
       if (values.middlename) {
         payload.middlename = values.middlename;
+      }
+      if (values.email) {
+        payload.email = values.email;
       }
 
       const uploadPromises: Promise<void>[] = [];
@@ -493,7 +495,7 @@ function CreateDriver() {
                   label="Contact Number"
                   placeholder="09XXXXXXXXX"
                   required
-                  type="tel"
+                  type="number"
                   maxLength={11}
                   {...form.getInputProps('contact_number')}
                 />
@@ -502,7 +504,6 @@ function CreateDriver() {
                 <TextInput
                   label="Email"
                   placeholder="Enter email"
-                  required
                   type="email"
                   {...form.getInputProps('email')}
                 />

@@ -189,28 +189,6 @@ export const getParcelStatusIcon = (type: string) => {
   return { Icon, color };
 };
 
-type RemittanceStatus = {
-  status: string;
-  color: string;
-};
-
-export const getRemittanceStatus = (code: string): RemittanceStatus => {
-  switch (code) {
-    case '1':
-      return { status: 'Pending', color: 'yellow' };
-    case '2':
-      return { status: 'Submitted', color: 'blue' };
-    case '3':
-      return { status: 'Approved', color: 'green' };
-    case '4':
-      return { status: 'Declined', color: 'red' };
-    case '5':
-      return { status: 'Overdue', color: 'gray' };
-    default:
-      return { status: 'Unknown', color: 'black' };
-  }
-};
-
 export enum VEHICLE_STATUS {
   PENDING = 'pending',
   ACTIVE = 'active',
@@ -237,6 +215,36 @@ export function getVehicleStatusDisplay(status: string): StatusDisplay {
       return { label: 'Unknown', color: 'dark' };
   }
 }
+
+export enum REMITTANCE_STATUS {
+  PENDING = 'pending',
+  FOR_APPROVAL = 'for_approval',
+  OVERDUE = 'overdue',
+  APPROVED = 'approved',
+  REJECTED = 'rejected',
+}
+
+type StatusInfo = {
+  label: string;
+  color: string;
+};
+
+export const getRemittanceStatusInfo = (status: string): StatusInfo => {
+  switch (status) {
+    case REMITTANCE_STATUS.PENDING:
+      return { label: 'Pending', color: 'yellow' };
+    case REMITTANCE_STATUS.FOR_APPROVAL:
+      return { label: 'For Approval', color: 'blue' };
+    case REMITTANCE_STATUS.OVERDUE:
+      return { label: 'Overdue', color: 'orange' };
+    case REMITTANCE_STATUS.APPROVED:
+      return { label: 'Approved', color: 'green' };
+    case REMITTANCE_STATUS.REJECTED:
+      return { label: 'Rejected', color: 'red' };
+    default:
+      return { label: 'Unknown', color: 'dark' };
+  }
+};
 
 type IPayoutStatus = 'generated' | 'disbursed' | undefined;
 

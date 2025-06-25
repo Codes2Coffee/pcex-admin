@@ -14,6 +14,7 @@ import {
   CopyButton,
   useMantineTheme,
   LoadingOverlay,
+  Badge,
 } from '@mantine/core';
 import {
   IconCalendar,
@@ -24,11 +25,21 @@ import {
   IconClock,
   IconCheck,
   IconFile,
+  IconEye,
+  IconPhoto,
+  IconFileTypePdf,
+  IconFileTypeDoc,
+  IconFileTypeXls,
+  IconExternalLink,
+  IconWallet,
+  IconBuildingBank,
+  IconQrcode,
 } from '@tabler/icons-react';
 // import { useDisclosure } from '@mantine/hooks';
 import { formatIsoDateOnly, formatToPeso } from '@/utils/formatters';
 import { getPayoutStatus } from '@/utils';
 import { useGet } from '@/hooks/react-query/react-query';
+import PhotoViewWrapper from '@/components/PhotoViewWrapper';
 
 interface PayoutDetailsModalProps {
   opened: boolean;
@@ -85,6 +96,83 @@ export function PayoutDetailsModal({
           </Group>
 
           <Divider />
+
+          {/* Bank Information Section */}
+          {payout?.bank && (
+            <>
+              <Divider label="Bank Details" labelPosition="center" />
+              <Paper withBorder p="md" radius="md">
+                <Stack gap="sm">
+                  <Group>
+                    <Avatar
+                      color={payout.bank.type === 'e-wallet' ? 'teal' : 'blue'}
+                      radius="xl"
+                    >
+                      {payout.bank.type === 'e-wallet' ? (
+                        <IconWallet size={20} />
+                      ) : (
+                        <IconBuildingBank size={20} />
+                      )}
+                    </Avatar>
+                    <div>
+                      <Text c="dimmed" size="sm">
+                        {payout.bank.type === 'e-wallet' ? 'E-Wallet' : 'Bank'}
+                      </Text>
+                      <Text fw={700}>{payout.bank.bank_name}</Text>
+                    </div>
+                  </Group>
+
+                  <Table>
+                    <Table.Tbody>
+                      <Table.Tr>
+                        <Table.Td w={150}>
+                          <Text c="dimmed">Account Name</Text>
+                        </Table.Td>
+                        <Table.Td>
+                          <Text>{payout.bank.account_name}</Text>
+                        </Table.Td>
+                      </Table.Tr>
+                      <Table.Tr>
+                        <Table.Td>
+                          <Text c="dimmed">Account Number</Text>
+                        </Table.Td>
+                        <Table.Td>
+                          <Text>{payout.bank.account_number}</Text>
+                        </Table.Td>
+                      </Table.Tr>
+                      <Table.Tr>
+                        <Table.Td>
+                          <Text c="dimmed">Account Type</Text>
+                        </Table.Td>
+                        <Table.Td>
+                          <Badge
+                            color={
+                              payout.bank.type === 'e-wallet' ? 'teal' : 'blue'
+                            }
+                            variant="light"
+                          >
+                            {payout.bank.type ?? 'Bank'}
+                          </Badge>
+                        </Table.Td>
+                      </Table.Tr>
+                    </Table.Tbody>
+                  </Table>
+
+                  {payout.bank.qr && (
+                    <Group justify="flex-end" mt="sm">
+                      <Button
+                        leftSection={<IconQrcode size={18} />}
+                        variant="outline"
+                        onClick={() => window.open(payout.bank.qr, '_blank')}
+                      >
+                        View QR Code
+                      </Button>
+                    </Group>
+                  )}
+                </Stack>
+              </Paper>
+            </>
+          )}
 
           {/* Summary Cards */}
           <Group grow>
@@ -187,23 +275,107 @@ export function PayoutDetailsModal({
             <>
               <Divider label="Documents" labelPosition="center" />
               <Stack gap="sm">
-                {payout?.docs.map((_: any, index: number) => (
-                  <Paper key={index} p="sm" withBorder radius="md">
-                    <Flex align="center" justify="space-between">
-                      <Group gap="sm">
-                        <IconFile size={24} color={theme.colors.blue[6]} />
-                        <Text size="sm">Receipt_{index + 1}.pdf</Text>
-                      </Group>
-                      <Group gap="xs">
-                        <Tooltip label="Download">
-                          <ActionIcon variant="subtle" color="blue">
-                            <IconDownload size={16} />
-                          </ActionIcon>
-                        </Tooltip>
-                      </Group>
-                    </Flex>
-                  </Paper>
-                ))}
+                {payout?.docs.map((docUrl: string, index: number) => {
+                  // Extract filename from URL
+                  const fileName = decodeURIComponent(
+                    docUrl.split('/').pop()?.split('?')[0] ||
+                      `document_${index + 1}`,
+                  ).replace(/^documents[\\/]disbursements[\\/]\d+-/, '');
+
+                  // Determine file type
+                  const fileExtension = fileName
+                    .split('.')
+                    .pop()
+                    ?.toLowerCase();
+                  const isImage = [
+                    'jpg',
+                    'jpeg',
+                    'png',
+                    'gif',
+                    'webp',
+                  ].includes(fileExtension || '');
+                  const isPdf = fileExtension === 'pdf';
+                  const isWordDoc = ['doc', 'docx'].includes(
+                    fileExtension || '',
+                  );
+                  const isExcel = ['xls', 'xlsx', 'csv'].includes(
+                    fileExtension || '',
+                  );
+
+                  // Choose appropriate icon
+                  let fileIcon = (
+                    <IconFile size={24} color={theme.colors.blue[6]} />
+                  );
+                  if (isImage)
+                    fileIcon = (
+                      <IconPhoto size={24} color={theme.colors.blue[6]} />
+                    );
+                  if (isPdf)
+                    fileIcon = (
+                      <IconFileTypePdf size={24} color={theme.colors.red[6]} />
+                    );
+                  if (isWordDoc)
+                    fileIcon = (
+                      <IconFileTypeDoc size={24} color={theme.colors.blue[6]} />
+                    );
+                  if (isExcel)
+                    fileIcon = (
+                      <IconFileTypeXls
+                        size={24}
+                        color={theme.colors.green[6]}
+                      />
+                    );
+
+                  return (
+                    <Paper key={index} p="sm" withBorder radius="md">
+                      <Flex align="center" justify="space-between">
+                        <Group gap="sm">
+                          {fileIcon}
+                          <Text size="sm" truncate maw={200}>
+                            {fileName}
+                          </Text>
+                        </Group>
+                        <Group gap="xs">
+                          <Tooltip label={isImage ? 'View' : 'Download'}>
+                            {isImage ? (
+                              <Flex gap={10}>
+                                <PhotoViewWrapper src={docUrl}>
+                                  <ActionIcon variant="subtle" color="blue">
+                                    <IconEye size={16} />
+                                  </ActionIcon>
+                                </PhotoViewWrapper>
+                                <ActionIcon
+                                  variant="subtle"
+                                  color="blue"
+                                  onClick={() => {
+                                    window.open(docUrl, '_blank');
+                                  }}
+                                >
+                                  <IconExternalLink size={16} />
+                                </ActionIcon>
+                              </Flex>
+                            ) : (
+                              <ActionIcon
+                                variant="subtle"
+                                color="blue"
+                                onClick={() => {
+                                  const link = document.createElement('a');
+                                  link.href = docUrl;
+                                  link.download = fileName;
+                                  document.body.appendChild(link);
+                                  link.click();
+                                  document.body.removeChild(link);
+                                }}
+                              >
+                                <IconDownload size={16} />
+                              </ActionIcon>
+                            )}
+                          </Tooltip>
+                        </Group>
+                      </Flex>
+                    </Paper>
+                  );
+                })}
               </Stack>
             </>
           )}

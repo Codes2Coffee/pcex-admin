@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import {
   Modal,
   TextInput,
@@ -17,7 +17,7 @@ import {
   useMantineTheme,
 } from '@mantine/core';
 import { useForm } from '@mantine/form';
-import { IconX, IconFile } from '@tabler/icons-react';
+import { IconX, IconFile, IconPlus, IconTrash } from '@tabler/icons-react';
 import { errorNotification, successNotification } from '@/helpers/notification';
 import CustomDropzone from '@/components/CustomDropzone';
 import {
@@ -32,11 +32,13 @@ import { storage } from '@/firebase';
 import imageCompression from 'browser-image-compression';
 import { usePatch } from '@/hooks/react-query/react-query';
 
+interface DeductionItem {
+  amount: number;
+  description: string;
+}
+
 interface DisburseFormValues {
-  deductions: {
-    amount: number;
-    description: string;
-  };
+  deductions: DeductionItem[];
   docs: string[];
 }
 
@@ -64,26 +66,21 @@ export function DisburseModal({
 
   const form = useForm<DisburseFormValues>({
     initialValues: {
-      deductions: {
-        amount: 0,
-        description: '',
-      },
+      deductions: [{ amount: 0, description: '' }],
       docs: [],
     },
     validate: {
-      docs: (value) =>
-        value.length === 0 ? 'At least one document is required' : null,
       deductions: {
-        amount: (value) =>
+        amount: (value, values) =>
           !includeDeductions
             ? null
-            : value <= 0
+            : values.deductions.some((d) => d.amount <= 0)
               ? 'Amount must be greater than 0'
               : null,
-        description: (value) =>
+        description: (value, values) =>
           !includeDeductions
             ? null
-            : value.trim().length === 0
+            : values.deductions.some((d) => d.description.trim().length === 0)
               ? 'Description is required'
               : null,
       },
@@ -149,6 +146,14 @@ export function DisburseModal({
     setFiles(files.filter((_, i) => i !== index));
   };
 
+  const addDeduction = () => {
+    form.insertListItem('deductions', { amount: 0, description: '' });
+  };
+
+  const removeDeduction = (index: number) => {
+    form.removeListItem('deductions', index);
+  };
+
   const handleSubmit = async (values: DisburseFormValues) => {
     try {
       setIsUploading(true);
@@ -176,14 +181,9 @@ export function DisburseModal({
 
       // Prepare form values
       const formValues = {
-        ...values,
         docs: uploadedUrls,
+        deductions: includeDeductions ? values.deductions : [],
       };
-
-      // Only include deductions if the toggle is on
-      if (!includeDeductions) {
-        formValues.deductions = { amount: 0, description: '' };
-      }
 
       // Submit the form
       disburse(formValues, {
@@ -241,21 +241,44 @@ export function DisburseModal({
           {includeDeductions && (
             <Paper p="md" withBorder radius="md">
               <Stack gap="sm">
-                <NumberInput
-                  label="Deduction Amount"
-                  placeholder="0.00"
-                  min={0}
-                  required
-                  leftSection={<Text size="sm">₱</Text>}
-                  leftSectionPointerEvents="none"
-                  {...form.getInputProps('deductions.amount')}
-                />
-                <TextInput
-                  label="Deduction Description"
-                  placeholder="Reason for deduction"
-                  {...form.getInputProps('deductions.description')}
-                  required
-                />
+                {form.values.deductions.map((_, index) => (
+                  <Box key={index}>
+                    <Flex gap="sm" align="flex-end">
+                      <NumberInput
+                        label="Deduction Amount"
+                        placeholder="0.00"
+                        min={0}
+                        required
+                        leftSection={<Text size="sm">₱</Text>}
+                        leftSectionPointerEvents="none"
+                        {...form.getInputProps(`deductions.${index}.amount`)}
+                        style={{ flex: 1 }}
+                      />
+                      <ActionIcon
+                        color="red"
+                        onClick={() => removeDeduction(index)}
+                        mb={4}
+                      >
+                        <IconTrash size={16} />
+                      </ActionIcon>
+                    </Flex>
+                    <TextInput
+                      label="Deduction Description"
+                      placeholder="Reason for deduction"
+                      {...form.getInputProps(`deductions.${index}.description`)}
+                      required
+                      mt="sm"
+                    />
+                  </Box>
+                ))}
+                <Button
+                  leftSection={<IconPlus size={16} />}
+                  variant="outline"
+                  onClick={addDeduction}
+                  fullWidth
+                >
+                  Add Another Deduction
+                </Button>
               </Stack>
             </Paper>
           )}
@@ -281,9 +304,11 @@ export function DisburseModal({
               ...MS_EXCEL_MIME_TYPE,
             ]}
           />
-          <Text c={'red'} size="xs">
-            {form.errors.docs}
-          </Text>
+          {files.length < 1 && (
+            <Text c={'red'} size="xs">
+              Please upload at least one document.
+            </Text>
+          )}
 
           {files.length > 0 && (
             <Stack gap="sm">
@@ -330,7 +355,7 @@ export function DisburseModal({
             <Button
               type="submit"
               loading={isDisbursing || isUploading}
-              disabled={isDisbursing || isUploading}
+              disabled={isDisbursing || isUploading || files.length < 1}
             >
               Process Disbursement
             </Button>

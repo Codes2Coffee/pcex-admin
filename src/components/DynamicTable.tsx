@@ -1,4 +1,10 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, {
+  useState,
+  useEffect,
+  useMemo,
+  useCallback,
+  ReactNode,
+} from 'react';
 import {
   Table,
   Pagination,
@@ -53,7 +59,7 @@ export interface TabConfig {
   onFilter?: (value?: any) => void;
   onExport?: () => void;
   onAddNew?: () => void;
-  emptyMessage?: string;
+  emptyMessage?: string | ReactNode;
   setParams?: React.Dispatch<React.SetStateAction<any>>;
   params?: any;
   rows: any;
@@ -347,7 +353,11 @@ const DynamicTable: React.FC<DynamicTableProps> = ({
 
       {activeTabConfig?.data?.docs?.length === 0 && !activeTabConfig.loading ? (
         <Center style={{ flex: 1 }}>
-          <Text>{activeTabConfig.emptyMessage ?? 'No Data to Display'}</Text>
+          {typeof activeTabConfig.emptyMessage === 'string' ? (
+            <Text>{activeTabConfig.emptyMessage ?? 'No Data to Display'}</Text>
+          ) : (
+            activeTabConfig.emptyMessage
+          )}
         </Center>
       ) : (
         <>
