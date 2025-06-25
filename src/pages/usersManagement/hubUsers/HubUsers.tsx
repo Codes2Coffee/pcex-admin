@@ -42,12 +42,12 @@ function HubUsers() {
 
   const rows = data?.docs?.map((user: any, index: number) => (
     <Table.Tr key={index}>
-      <Table.Td>{user?.name ?? 'N/A'}</Table.Td>
+      <Table.Td>{user?.name ?? '-'}</Table.Td>
 
-      <Table.Td>{user?.email ?? 'N/A'}</Table.Td>
-      <Table.Td>{user?.hub_name ?? 'N/A'}</Table.Td>
+      <Table.Td>{user?.email ?? '-'}</Table.Td>
+      <Table.Td>{user?.hub_name ?? '-'}</Table.Td>
       <Table.Td>
-        {user.last_log_in ? formatIsoDate(user?.last_log_in) : 'N/A'}
+        {user.last_log_in ? formatIsoDate(user?.last_log_in) : '-'}
       </Table.Td>
       <Table.Td>
         <Badge color={user?.active ? 'green' : 'red'}>
