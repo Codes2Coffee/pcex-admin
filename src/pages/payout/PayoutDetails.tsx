@@ -336,14 +336,16 @@ export function PayoutDetailsModal({
                           </Text>
                         </Group>
                         <Group gap="xs">
-                          <Tooltip label={isImage ? 'View' : 'Download'}>
-                            {isImage ? (
-                              <Flex gap={10}>
-                                <PhotoViewWrapper src={docUrl}>
+                          {isImage ? (
+                            <Flex gap={10}>
+                              <PhotoViewWrapper src={docUrl}>
+                                <Tooltip label="View">
                                   <ActionIcon variant="subtle" color="blue">
                                     <IconEye size={16} />
                                   </ActionIcon>
-                                </PhotoViewWrapper>
+                                </Tooltip>
+                              </PhotoViewWrapper>
+                              <Tooltip label="Open">
                                 <ActionIcon
                                   variant="subtle"
                                   color="blue"
@@ -353,8 +355,10 @@ export function PayoutDetailsModal({
                                 >
                                   <IconExternalLink size={16} />
                                 </ActionIcon>
-                              </Flex>
-                            ) : (
+                              </Tooltip>
+                            </Flex>
+                          ) : (
+                            <Tooltip label="Download">
                               <ActionIcon
                                 variant="subtle"
                                 color="blue"
@@ -369,8 +373,8 @@ export function PayoutDetailsModal({
                               >
                                 <IconDownload size={16} />
                               </ActionIcon>
-                            )}
-                          </Tooltip>
+                            </Tooltip>
+                          )}
                         </Group>
                       </Flex>
                     </Paper>

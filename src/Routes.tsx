@@ -21,6 +21,7 @@ import Parcels from './pages/book/Parcels';
 import Remittance from './pages/remittance/Remittance';
 import Payout from './pages/payout/Payout';
 import CreateBankPage from './pages/settings/CreateBank';
+import MapView from './pages/map-view/MapView';
 
 function AppRoutes() {
   return (
@@ -199,6 +200,9 @@ function AppRoutes() {
         <Route index element={<Settings />} />
         <Route path="create-bank" element={<CreateBankPage />} />
         <Route path="edit-bank" element={<CreateBankPage />} />
+      </Route>
+      <Route path="map-view" element={<Outlet />}>
+        <Route index element={<MapView />} />
       </Route>
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
