@@ -4,11 +4,7 @@ import RemitDetailsModal from '@/components/remittance/RemitDetailsModal';
 import { useGet } from '@/hooks/react-query/react-query';
 import useDashboardSelector from '@/hooks/useDashboardSelector';
 import { getRemittanceStatusInfo } from '@/utils';
-import {
-  formatIsoDate,
-  formatIsoDateOnly,
-  formatToPeso,
-} from '@/utils/formatters';
+import { formatIsoDateOnly, formatToPeso } from '@/utils/formatters';
 import { ActionIcon, Badge, Menu, Table, Text } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { IconDotsVertical, IconEye } from '@tabler/icons-react';
@@ -57,7 +53,7 @@ function Remittance() {
   //
   const [opened, { open, close }] = useDisclosure();
   // queries
-  const { data, isLoading, isRefetching } = useGet(
+  const { data, isLoading, isRefetching, refetch } = useGet(
     `/admin/remittance`,
     ['getHubRemittance'],
     params,
@@ -96,7 +92,7 @@ function Remittance() {
     return (
       <Table.Tr>
         <Table.Td>{data?.hub ?? ''}</Table.Td>
-        <Table.Td>{formatIsoDate(data?.created_at)}</Table.Td>
+        <Table.Td>{formatIsoDateOnly(data?.created_at)}</Table.Td>
         <Table.Td>{formatToPeso(data?.total_profit)}</Table.Td>
         <Table.Td>
           <Badge color={getRemittanceStatusInfo(data?.status).color}>
@@ -368,6 +364,7 @@ function Remittance() {
           id={viewId}
           opened={opened}
           date={viewDate}
+          refetch={refetch}
         />
       )}
     </>
