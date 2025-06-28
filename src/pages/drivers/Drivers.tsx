@@ -1,6 +1,11 @@
 import { ActionIcon, Badge, Menu, Table } from '@mantine/core';
 import DynamicTable from '../../components/DynamicTable';
-import { IconDotsVertical, IconPencil, IconTrash } from '@tabler/icons-react';
+import {
+  IconDotsVertical,
+  IconEye,
+  IconPencil,
+  IconTrash,
+} from '@tabler/icons-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import ContentWrapper from '../../components/ContentWrapper';
@@ -14,6 +19,7 @@ import { useAuth } from '@/components/AuthProvider';
 import { hasPermission } from '@/utils/permission';
 import { PermissionAdminModules } from '@/constants/permissions';
 import Can from '@/components/Can';
+import DriverDetails from './DriverDetails';
 
 function Drivers() {
   useDashboardSelector('drivers');
@@ -21,6 +27,9 @@ function Drivers() {
   const navigate = useNavigate();
   const [opened, { open, close }] = useDisclosure(false);
   const [deleteId, setDeleteId] = useState('');
+  const [detailsOpened, { open: detailsOpen, close: detailsClose }] =
+    useDisclosure(false);
+  const [id, setId] = useState<string>('');
   const [params, setParams] = useState({
     search: '',
     limit: '',
@@ -55,6 +64,15 @@ function Drivers() {
           <Menu.Dropdown>
             <Menu.Label>Actions</Menu.Label>
             <Can I={PermissionAdminModules.driver.UPDATE}>
+              <Menu.Item
+                leftSection={<IconEye size={14} />}
+                onClick={() => {
+                  setId(driver?._id);
+                  detailsOpen();
+                }}
+              >
+                View Details
+              </Menu.Item>
               <Menu.Item
                 leftSection={<IconPencil size={14} />}
                 onClick={() => {
@@ -201,6 +219,9 @@ function Drivers() {
           }}
           proceedLoading={isPending}
         />
+      )}
+      {detailsOpened && (
+        <DriverDetails id={id} onClose={detailsClose} opened={detailsOpened} />
       )}
     </>
   );
