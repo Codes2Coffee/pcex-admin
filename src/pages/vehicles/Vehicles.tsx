@@ -1,6 +1,11 @@
 import { ActionIcon, Badge, Menu, Table } from '@mantine/core';
 import DynamicTable, { TabConfig } from '../../components/DynamicTable';
-import { IconDotsVertical, IconPencil, IconTrash } from '@tabler/icons-react';
+import {
+  IconDotsVertical,
+  IconEye,
+  IconPencil,
+  IconTrash,
+} from '@tabler/icons-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import ContentWrapper from '../../components/ContentWrapper';
@@ -16,6 +21,7 @@ import { useAuth } from '@/components/AuthProvider';
 import { PermissionAdminModules } from '@/constants/permissions';
 import { hasPermission } from '@/utils/permission';
 import Can from '@/components/Can';
+import VehicleDetails from './VehicleDetails';
 
 function Vehicles() {
   useDashboardSelector('vehicles');
@@ -25,6 +31,9 @@ function Vehicles() {
   const [typeOpened, { open: typeOpen, close: typeClose }] =
     useDisclosure(false);
   const [deleteId, setDeleteId] = useState('');
+  const [detailsOpened, { open: detailsOpen, close: detailsClose }] =
+    useDisclosure(false);
+  const [id, setId] = useState<string>('');
   const [params, setParams] = useState({
     search: '',
     limit: '',
@@ -66,6 +75,17 @@ function Vehicles() {
           </Menu.Target>
           <Menu.Dropdown>
             <Menu.Label>Actions</Menu.Label>
+            <Can I={PermissionAdminModules.vehicle.DETAILS}>
+              <Menu.Item
+                leftSection={<IconEye size={14} />}
+                onClick={() => {
+                  setId(vehicle?._id);
+                  detailsOpen();
+                }}
+              >
+                View Details
+              </Menu.Item>
+            </Can>
             <Can I={PermissionAdminModules.vehicle.UPDATE}>
               <Menu.Item
                 leftSection={<IconPencil size={14} />}
@@ -268,6 +288,9 @@ function Vehicles() {
           refetch={typeRefetch}
           opened={typeOpened}
         />
+      )}
+      {detailsOpened && (
+        <VehicleDetails id={id} onClose={detailsClose} opened={detailsOpened} />
       )}
     </>
   );
