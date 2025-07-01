@@ -164,8 +164,11 @@ function CreateRole({ close, opened, editId, refetch }: Props) {
               return (
                 <Box key={index} mb="md" mt={'md'}>
                   <Text style={{ textTransform: 'capitalize' }} fw={700}>
-                    {key.replace(/_/g, ' ')}
+                    {key === 'transport'
+                      ? 'Transport Manifest'
+                      : key.replace(/_/g, ' ')}
                   </Text>
+
                   <Grid mt="sm">
                     {Object.entries(value).map(([subKey, value]: any) => {
                       const formattedKey = subKey.replace(/_/g, ' ');
