@@ -16,7 +16,7 @@ import {
   ActionIcon,
   SimpleGrid,
 } from '@mantine/core';
-import { IconInfoCircle, IconPhoto, IconEdit } from '@tabler/icons-react';
+import { IconInfoCircle, IconPhoto, IconPencil } from '@tabler/icons-react';
 import { useNavigate } from 'react-router';
 
 interface Props {
@@ -74,7 +74,7 @@ function VehicleDetails({ id, onClose, opened }: Props) {
             onClick={handleEdit}
             aria-label="Edit vehicle"
           >
-            <IconEdit size={20} />
+            <IconPencil size={20} />
           </ActionIcon>
         </Group>
       }
