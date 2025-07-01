@@ -1,6 +1,8 @@
+import Can from '@/components/Can';
 import ContentWrapper from '@/components/ContentWrapper';
 import DynamicTable from '@/components/DynamicTable';
 import RemitDetailsModal from '@/components/remittance/RemitDetailsModal';
+import { PermissionAdminModules } from '@/constants/permissions';
 import { useGet } from '@/hooks/react-query/react-query';
 import useDashboardSelector from '@/hooks/useDashboardSelector';
 import { getRemittanceStatusInfo } from '@/utils';
@@ -112,16 +114,18 @@ function Remittance() {
               </ActionIcon>
             </Menu.Target>
             <Menu.Dropdown>
-              <Menu.Item
-                leftSection={<IconEye size={14} />}
-                onClick={() => {
-                  setViewId(data?._id);
-                  setViewDate(formatIsoDateOnly(data?.created_at));
-                  open();
-                }}
-              >
-                View Details
-              </Menu.Item>
+              <Can I={PermissionAdminModules.remittance.DETAILS}>
+                <Menu.Item
+                  leftSection={<IconEye size={14} />}
+                  onClick={() => {
+                    setViewId(data?._id);
+                    setViewDate(formatIsoDateOnly(data?.created_at));
+                    open();
+                  }}
+                >
+                  View Details
+                </Menu.Item>
+              </Can>
               {/* {data.status === '1' && (
                 <Menu.Item leftSection={<IconSend size={14} />} color="blue">
                   Send for Approval

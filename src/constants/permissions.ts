@@ -53,5 +53,26 @@ export const PermissionAdminModules = {
       UPDATE: 'admin.vehicle.update',
       DELETE: 'admin.vehicle.delete',
     },
+    payout: {
+        LIST: "admin.payout.list",
+        UPDATE: "admin.payout.update",
+        DETAILS: "admin.payout.details"
+    },
+    remittance: {
+        LIST: "admin.remittance.list",
+        UPDATE: "admin.remittance.update",
+        DETAILS: "admin.remittance.details"
+    },
+    transport: {
+        CREATE: "admin.transport.create",
+        LIST: "admin.transport.list",
+        DETAILS: "admin.transport.details",
+        UPDATE: "admin.transport.update",
+        RECEIVE: "admin.transport.receive",
+        ADD_PARCEL: "admin.transport.add_parcel",
+        DISPATCH: "admin.transport.dispatch",
+        COMPLETE: "admin.transport.complete",
+        DELETE: "admin.transport.delete"
+    },
   };
   
