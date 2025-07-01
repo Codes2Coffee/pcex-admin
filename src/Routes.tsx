@@ -4,7 +4,7 @@ import Users from './pages/usersManagement/users/Users';
 import Distributors from './pages/usersManagement/distributors/Distributors';
 import CreateDistributor from './pages/usersManagement/distributors/Create';
 import CreateUser from './pages/usersManagement/users/Create';
-import Deliveries from './pages/deliveryManagement/Deliveries';
+import TransportManifest from './pages/transport-manifest/TransportManifest';
 import HubUsers from './pages/usersManagement/hubUsers/HubUsers';
 import CreateHubUser from './pages/usersManagement/hubUsers/Create';
 import RouteGuard from './components/RouteGuard';
@@ -109,8 +109,17 @@ function AppRoutes() {
           }
         />
       </Route>
-      <Route path="transport-manifest" element={<Outlet />}>
-        <Route index element={<Deliveries />} />
+      <Route
+        path="transport-manifest"
+        element={
+          <RouteGuard
+            requiredPermission={PermissionAdminModules.transport.LIST}
+          >
+            <Outlet />
+          </RouteGuard>
+        }
+      >
+        <Route index element={<TransportManifest />} />
         {/* <Route path="create" element={<CreateDistributor />} />
         <Route path="edit" element={<CreateDistributor />} /> */}
       </Route>
@@ -174,10 +183,26 @@ function AppRoutes() {
           }
         />
       </Route>
-      <Route path="remittance" element={<Outlet />}>
+      <Route
+        path="remittance"
+        element={
+          <RouteGuard
+            requiredPermission={PermissionAdminModules.remittance.LIST}
+          >
+            <Outlet />
+          </RouteGuard>
+        }
+      >
         <Route index element={<Remittance />} />
       </Route>
-      <Route path="payout" element={<Outlet />}>
+      <Route
+        path="payout"
+        element={
+          <RouteGuard requiredPermission={PermissionAdminModules.payout.LIST}>
+            <Outlet />
+          </RouteGuard>
+        }
+      >
         <Route index element={<Payout />} />
       </Route>
       <Route path="history" element={<Outlet />}>

@@ -32,6 +32,8 @@ import {
 } from '@tabler/icons-react';
 import PhotoViewWrapper from '../PhotoViewWrapper';
 import { errorNotification, successNotification } from '@/helpers/notification';
+import Can from '../Can';
+import { PermissionAdminModules } from '@/constants/permissions';
 
 interface Props {
   close: () => void;
@@ -273,16 +275,18 @@ function RemitDetailsModal({ close, id, opened, date, refetch }: Props) {
           )}
 
           {/* Status Change Button */}
-          <Paper withBorder p="md" radius="md" bg="gray.0">
-            <Center>
-              <Button
-                onClick={() => setStatusModalOpened(true)}
-                variant="outline"
-              >
-                Update Remittance Status
-              </Button>
-            </Center>
-          </Paper>
+          <Can I={PermissionAdminModules.remittance.UPDATE}>
+            <Paper withBorder p="md" radius="md" bg="gray.0">
+              <Center>
+                <Button
+                  onClick={() => setStatusModalOpened(true)}
+                  variant="outline"
+                >
+                  Update Remittance Status
+                </Button>
+              </Center>
+            </Paper>
+          </Can>
 
           <Divider label="Parcel Details" labelPosition="center" />
 

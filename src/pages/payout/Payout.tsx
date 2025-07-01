@@ -21,6 +21,8 @@ import {
 import { useState } from 'react';
 import { DisburseModal } from './DisburseModal';
 import { PayoutDetailsModal } from './PayoutDetails';
+import Can from '@/components/Can';
+import { PermissionAdminModules } from '@/constants/permissions';
 
 function Payout() {
   useDashboardSelector('payout');
@@ -67,7 +69,6 @@ function Payout() {
   //
 
   const Row = ({ data }: any) => {
-    console.log(data);
     return (
       <Table.Tr key={data?._id}>
         <Table.Td>{data?.batch_id}</Table.Td>
@@ -126,26 +127,32 @@ function Payout() {
               </ActionIcon>
             </Menu.Target>
             <Menu.Dropdown>
-              <Menu.Item
-                leftSection={<IconEye size={14} />}
-                onClick={() => {
-                  setSelectedId(data?._id);
-                  open();
-                }}
-              >
-                View Details
-              </Menu.Item>
-              {data.status === 'generated' && (
+              <Can I={PermissionAdminModules.payout.DETAILS}>
                 <Menu.Item
-                  leftSection={<IconCreditCardPay size={14} />}
-                  color="green"
+                  leftSection={<IconEye size={14} />}
                   onClick={() => {
                     setSelectedId(data?._id);
-                    disburseOpen();
+                    open();
                   }}
                 >
-                  Disburse
+                  View Details
                 </Menu.Item>
+              </Can>
+              {data.status === 'generated' && (
+                <>
+                  <Can I={PermissionAdminModules.payout.UPDATE}>
+                    <Menu.Item
+                      leftSection={<IconCreditCardPay size={14} />}
+                      color="green"
+                      onClick={() => {
+                        setSelectedId(data?._id);
+                        disburseOpen();
+                      }}
+                    >
+                      Disburse
+                    </Menu.Item>
+                  </Can>
+                </>
               )}
             </Menu.Dropdown>
           </Menu>

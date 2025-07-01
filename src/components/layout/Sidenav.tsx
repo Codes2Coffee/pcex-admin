@@ -8,7 +8,6 @@ import {
   Text,
 } from '@mantine/core';
 import {
-  IconAdjustmentsDollar,
   IconCalendarDollar,
   IconCash,
   // IconCheckupList,
@@ -108,38 +107,43 @@ const navData: NavItem[] = [
     label: 'Transport Manifest',
     href: '/transport-manifest',
     icon: <IconTruckDelivery />,
+    requiredPermissions: [PermissionAdminModules.transport.LIST],
   },
   {
     id: 'drivers',
     label: 'Driver Management',
     href: '/drivers',
     icon: <IconSteeringWheelFilled />,
+    requiredPermissions: [PermissionAdminModules.driver.LIST],
   },
   {
     id: 'vehicles',
     label: 'Vehicle Management',
     href: '/vehicles',
     icon: <IconTruck />,
+    requiredPermissions: [PermissionAdminModules.vehicle.LIST],
   },
   {
     id: 'remittance',
     label: 'Remittance',
     href: '/remittance',
     icon: <IconCalendarDollar />,
+    requiredPermissions: [PermissionAdminModules.remittance.LIST],
   },
   {
     id: 'payout',
     label: 'Payout',
     href: '/payout',
     icon: <IconCash />,
+    requiredPermissions: [PermissionAdminModules.payout.LIST],
   },
-  {
-    id: 'wallet',
-    label: 'Wallet & Financial Management',
-    href: '/finance',
-    icon: <IconAdjustmentsDollar />,
-    enabled: false,
-  },
+  // {
+  //   id: 'wallet',
+  //   label: 'Wallet & Financial Management',
+  //   href: '/finance',
+  //   icon: <IconAdjustmentsDollar />,
+  //   enabled: false,
+  // },
   {
     id: 'settings',
     label: 'System Configuration',
