@@ -12,13 +12,13 @@ import {
   IconCash,
   // IconCheckupList,
   IconChevronRight,
+  IconClipboardList,
   IconExchange,
   IconLayoutDashboardFilled,
   IconLogout,
   IconSettingsFilled,
   IconSteeringWheelFilled,
   IconTruck,
-  IconTruckDelivery,
   IconUserFilled,
   IconUsersGroup,
 } from '@tabler/icons-react';
@@ -106,7 +106,7 @@ const navData: NavItem[] = [
     id: 'transport-manifest',
     label: 'Transport Manifest',
     href: '/transport-manifest',
-    icon: <IconTruckDelivery />,
+    icon: <IconClipboardList />,
     requiredPermissions: [PermissionAdminModules.transport.LIST],
   },
   {
