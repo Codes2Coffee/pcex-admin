@@ -21,9 +21,14 @@ import { getDeliveryStatus } from '@/utils';
 import Load from '../book/Load';
 import ListModal from '@/components/deliveries/ListModal';
 import ReceiveModal from '@/components/deliveries/ReceiveModal';
+import { useAuth } from '@/components/AuthProvider';
+import { hasPermission } from '@/utils/permission';
+import { PermissionAdminModules } from '@/constants/permissions';
+import Can from '@/components/Can';
 
-function Deliveries() {
-  useDashboardSelector('deliveries');
+function TransportManifest() {
+  useDashboardSelector('transport-manifest');
+  const { currentUser, permissions } = useAuth();
   const [loadOpened, { open: loadOpen, close: loadClose }] = useDisclosure();
   const [pendingParams, setPendingParams] = useState({
     search: '',
@@ -126,86 +131,97 @@ function Deliveries() {
           <Menu.Dropdown>
             <Menu.Label>Actions</Menu.Label>
             {type === 'pending' && (
+              <>
+                <Can I={PermissionAdminModules.transport.DISPATCH}>
+                  <Menu.Item
+                    leftSection={<IconSend2 size={14} />}
+                    disabled={dispatchPending}
+                    color="teal"
+                    onClick={() => {
+                      setDispatchRef(data?.ref);
+                      dispatchOpen();
+                    }}
+                  >
+                    Dispatch
+                  </Menu.Item>
+                </Can>
+              </>
+            )}
+            <Can I={PermissionAdminModules.transport.DETAILS}>
               <Menu.Item
-                leftSection={<IconSend2 size={14} />}
-                disabled={dispatchPending}
-                color="teal"
+                leftSection={<IconFileDescription size={14} />}
                 onClick={() => {
-                  setDispatchRef(data?.ref);
-                  dispatchOpen();
+                  setViewId(data?._id);
+                  viewOpen();
                 }}
               >
-                Dispatch
+                View Manifest
               </Menu.Item>
-            )}
-            <Menu.Item
-              leftSection={<IconFileDescription size={14} />}
-              onClick={() => {
-                setViewId(data?._id);
-                viewOpen();
-              }}
-            >
-              View Manifest
-            </Menu.Item>
+            </Can>
             {type === 'pending' && (
-              <Menu.Item
-                leftSection={<IconPencil size={14} />}
-                onClick={() => {
-                  setEditId(data?._id);
-                  loadOpen();
-                }}
-              >
-                Edit
-              </Menu.Item>
+              <>
+                <Can I={PermissionAdminModules.transport.UPDATE}>
+                  <Menu.Item
+                    leftSection={<IconPencil size={14} />}
+                    onClick={() => {
+                      setEditId(data?._id);
+                      loadOpen();
+                    }}
+                  >
+                    Edit
+                  </Menu.Item>
+                </Can>
+              </>
             )}
-
-            <Menu.Label>Danger zone</Menu.Label>
             {type === 'active' && (
               <>
-                <Menu.Item
-                  color="purple"
-                  leftSection={<IconPackageImport size={14} />}
-                  onClick={() => {
-                    setReceiveRef(data?.ref);
-                    receiveOpen();
-                  }}
-                >
-                  Receive
-                </Menu.Item>
-                {/* <Menu.Item
-                  color="orange"
-                  leftSection={<IconCancel size={14} />}
-                  onClick={() => {}}
-                >
-                  Cancel
-                </Menu.Item> */}
+                <Can I={PermissionAdminModules.transport.RECEIVE}>
+                  <Menu.Item
+                    color="purple"
+                    leftSection={<IconPackageImport size={14} />}
+                    onClick={() => {
+                      setReceiveRef(data?.ref);
+                      receiveOpen();
+                    }}
+                  >
+                    Receive
+                  </Menu.Item>
+                </Can>
+              </>
+            )}
+            {type === 'received' && (
+              <>
+                <Can I={PermissionAdminModules.transport.COMPLETE}>
+                  <Menu.Item
+                    leftSection={<IconCheck size={14} />}
+                    color="green"
+                    onClick={() => {
+                      setCompleteRef({ ref: data?.ref, id: data?._id });
+                      completeOpen();
+                    }}
+                  >
+                    Complete
+                  </Menu.Item>
+                </Can>
               </>
             )}
 
-            {type === 'received' && (
-              <Menu.Item
-                leftSection={<IconCheck size={14} />}
-                color="green"
-                onClick={() => {
-                  setCompleteRef({ ref: data?.ref, id: data?._id });
-                  completeOpen();
-                }}
-              >
-                Complete
-              </Menu.Item>
-            )}
-
             {type === 'pending' && (
-              <Menu.Item
-                color="red"
-                leftSection={<IconTrash size={14} />}
-                onClick={() => {
-                  setDeleteId(data?._id);
-                  deleteOpen();
-                }}
-              >
-                Delete
-              </Menu.Item>
+              <>
+                <Can I={PermissionAdminModules.transport.DELETE}>
+                  <Menu.Label>Danger zone</Menu.Label>
+                  <Menu.Item
+                    color="red"
+                    leftSection={<IconTrash size={14} />}
+                    onClick={() => {
+                      setDeleteId(data?._id);
+                      deleteOpen();
+                    }}
+                  >
+                    Delete
+                  </Menu.Item>
+                </Can>
+              </>
             )}
           </Menu.Dropdown>
         </Menu>
@@ -300,10 +316,17 @@ function Deliveries() {
       onExport: () => {
         console.log('Export');
       },
-      onAddNew: () => {
-        loadOpen();
-      },
-      emptyMessage: 'No Deliveries to display.',
+      onAddNew:
+        currentUser?.super_user &&
+        hasPermission({
+          I: PermissionAdminModules.transport.CREATE,
+          permissions: permissions,
+        })
+          ? () => {
+              loadOpen();
+            }
+          : undefined,
+      emptyMessage: 'No Transport Manifest to display.',
       setParams: setPendingParams,
       params: pendingParams,
       rows: pendingRows,
@@ -331,10 +354,17 @@ function Deliveries() {
       onExport: () => {
         console.log('Export');
       },
-      onAddNew: () => {
-        loadOpen();
-      },
-      emptyMessage: 'No Deliveries to display.',
+      onAddNew:
+        currentUser?.super_user &&
+        hasPermission({
+          I: PermissionAdminModules.transport.CREATE,
+          permissions: permissions,
+        })
+          ? () => {
+              loadOpen();
+            }
+          : undefined,
+      emptyMessage: 'No Transport Manifest to display.',
       setParams: setActiveParams,
       params: activeParams,
       rows: activeRows,
@@ -362,10 +392,17 @@ function Deliveries() {
       onExport: () => {
         console.log('Export');
       },
-      onAddNew: () => {
-        loadOpen();
-      },
-      emptyMessage: 'No Deliveries to display.',
+      onAddNew:
+        currentUser?.super_user &&
+        hasPermission({
+          I: PermissionAdminModules.transport.CREATE,
+          permissions: permissions,
+        })
+          ? () => {
+              loadOpen();
+            }
+          : undefined,
+      emptyMessage: 'No Transport Manifest to display.',
       setParams: setReceivedParams,
       params: receivedParams,
       rows: receivedRows,
@@ -393,10 +430,17 @@ function Deliveries() {
       onExport: () => {
         console.log('Export');
       },
-      onAddNew: () => {
-        loadOpen();
-      },
-      emptyMessage: 'No Deliveries to display.',
+      onAddNew:
+        currentUser?.super_user &&
+        hasPermission({
+          I: PermissionAdminModules.transport.CREATE,
+          permissions: permissions,
+        })
+          ? () => {
+              loadOpen();
+            }
+          : undefined,
+      emptyMessage: 'No Transport Manifest to display.',
       setParams: setCompleteParams,
       params: completeParams,
       rows: completedRows,
@@ -414,7 +458,7 @@ function Deliveries() {
             deleteClose();
           }}
           opened={deleteOpened}
-          title={`Are you sure you want to delete this delivery?`}
+          title={`Are you sure you want to delete this transport manifest?`}
           type="warning"
           description="This cannot be undone."
           onCancel={() => {
@@ -426,13 +470,15 @@ function Deliveries() {
               {},
               {
                 onSuccess: () => {
-                  successNotification('Successfully deleted delivery.');
+                  successNotification(
+                    'Successfully deleted transport manifest.',
+                  );
                   pendingRefetch();
                   deleteClose();
                 },
                 onError: (e: any) => {
                   errorNotification(
-                    `Something went wrong while deleting delivery. Please try again. ${e?.code ?? ''}`,
+                    `Something went wrong while deleting transport manifest. Please try again. ${e?.code ?? ''}`,
                   );
                 },
               },
@@ -458,7 +504,7 @@ function Deliveries() {
             dispatchClose();
           }}
           opened={dispatchOpened}
-          title={`Dispatch transport?`}
+          title={`Dispatch for transport?`}
           type="info"
           description="You are about to dispatch this shipment for transport. Please ensure all packages are correctly assigned and scanned before proceeding."
           onCancel={() => {
@@ -470,7 +516,9 @@ function Deliveries() {
               { ref: dispatchRef },
               {
                 onSuccess: () => {
-                  successNotification('Transport dispatched successfully.');
+                  successNotification(
+                    'Transport manifest dispatched successfully.',
+                  );
                   setDispatchRef('');
                   dispatchClose();
                   pendingRefetch();
@@ -492,9 +540,9 @@ function Deliveries() {
             receiveClose();
           }}
           opened={receiveOpened}
-          title={`Receive transport?`}
+          title={`Receive transport manifest?`}
           type="info"
-          description="You are about to receive this delivery."
+          description="You are about to receive this transport manifest."
           onCancel={() => {
             setReceiveRef('');
             receiveClose();
@@ -504,7 +552,9 @@ function Deliveries() {
               { ref: receiveRef },
               {
                 onSuccess: () => {
-                  successNotification('Transport received successfully.');
+                  successNotification(
+                    'Transport manifest received successfully.',
+                  );
                   setReceiveRef('');
                   receiveClose();
                   activeRefetch();
@@ -549,4 +599,4 @@ function Deliveries() {
   );
 }
 
-export default Deliveries;
+export default TransportManifest;

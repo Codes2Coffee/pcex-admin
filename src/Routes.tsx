@@ -4,7 +4,7 @@ import Users from './pages/usersManagement/users/Users';
 import Distributors from './pages/usersManagement/distributors/Distributors';
 import CreateDistributor from './pages/usersManagement/distributors/Create';
 import CreateUser from './pages/usersManagement/users/Create';
-import Deliveries from './pages/deliveryManagement/Deliveries';
+import TransportManifest from './pages/transport-manifest/TransportManifest';
 import HubUsers from './pages/usersManagement/hubUsers/HubUsers';
 import CreateHubUser from './pages/usersManagement/hubUsers/Create';
 import RouteGuard from './components/RouteGuard';
@@ -20,6 +20,8 @@ import Settings from './pages/settings/Settings';
 import Parcels from './pages/book/Parcels';
 import Remittance from './pages/remittance/Remittance';
 import Payout from './pages/payout/Payout';
+import CreateBankPage from './pages/settings/CreateBank';
+import MapView from './pages/map-view/MapView';
 
 function AppRoutes() {
   return (
@@ -107,25 +109,100 @@ function AppRoutes() {
           }
         />
       </Route>
-      <Route path="deliveries" element={<Outlet />}>
-        <Route index element={<Deliveries />} />
+      <Route
+        path="transport-manifest"
+        element={
+          <RouteGuard
+            requiredPermission={PermissionAdminModules.transport.LIST}
+          >
+            <Outlet />
+          </RouteGuard>
+        }
+      >
+        <Route index element={<TransportManifest />} />
         {/* <Route path="create" element={<CreateDistributor />} />
         <Route path="edit" element={<CreateDistributor />} /> */}
       </Route>
-      <Route path="drivers" element={<Outlet />}>
+      <Route
+        path="drivers"
+        element={
+          <RouteGuard requiredPermission={PermissionAdminModules.driver.LIST}>
+            <Outlet />
+          </RouteGuard>
+        }
+      >
         <Route index element={<Drivers />} />
-        <Route path="create" element={<CreateDriver />} />
-        <Route path="edit" element={<CreateDriver />} />
+        <Route
+          path="create"
+          element={
+            <RouteGuard
+              requiredPermission={PermissionAdminModules.driver.CREATE}
+            >
+              <CreateDriver />
+            </RouteGuard>
+          }
+        />
+        <Route
+          path="edit"
+          element={
+            <RouteGuard
+              requiredPermission={PermissionAdminModules.driver.UPDATE}
+            >
+              <CreateDriver />
+            </RouteGuard>
+          }
+        />
       </Route>
-      <Route path="vehicles" element={<Outlet />}>
+      <Route
+        path="vehicles"
+        element={
+          <RouteGuard requiredPermission={PermissionAdminModules.vehicle.LIST}>
+            <Outlet />
+          </RouteGuard>
+        }
+      >
         <Route index element={<Vehicles />} />
-        <Route path="create" element={<CreateVehicle />} />
-        <Route path="edit" element={<CreateVehicle />} />
+        <Route
+          path="create"
+          element={
+            <RouteGuard
+              requiredPermission={PermissionAdminModules.vehicle.CREATE}
+            >
+              <CreateVehicle />
+            </RouteGuard>
+          }
+        />
+        <Route
+          path="edit"
+          element={
+            <RouteGuard
+              requiredPermission={PermissionAdminModules.vehicle.UPDATE}
+            >
+              <CreateVehicle />
+            </RouteGuard>
+          }
+        />
       </Route>
-      <Route path="remittance" element={<Outlet />}>
+      <Route
+        path="remittance"
+        element={
+          <RouteGuard
+            requiredPermission={PermissionAdminModules.remittance.LIST}
+          >
+            <Outlet />
+          </RouteGuard>
+        }
+      >
         <Route index element={<Remittance />} />
       </Route>
-      <Route path="payout" element={<Outlet />}>
+      <Route
+        path="payout"
+        element={
+          <RouteGuard requiredPermission={PermissionAdminModules.payout.LIST}>
+            <Outlet />
+          </RouteGuard>
+        }
+      >
         <Route index element={<Payout />} />
       </Route>
       <Route path="history" element={<Outlet />}>
@@ -137,7 +214,21 @@ function AppRoutes() {
       <Route path="parcels" element={<Outlet />}>
         <Route index element={<Parcels />} />
       </Route>
-      <Route path="settings" element={<Settings />} />
+      <Route
+        path="settings"
+        element={
+          <RouteGuard requiredPermission={PermissionAdminModules.settings.list}>
+            <Outlet />
+          </RouteGuard>
+        }
+      >
+        <Route index element={<Settings />} />
+        <Route path="create-bank" element={<CreateBankPage />} />
+        <Route path="edit-bank" element={<CreateBankPage />} />
+      </Route>
+      <Route path="map-view" element={<Outlet />}>
+        <Route index element={<MapView />} />
+      </Route>
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
   );

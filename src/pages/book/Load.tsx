@@ -229,6 +229,8 @@ function Load({
             {...form.getInputProps('origin')}
             required
             disabled={editId ? true : false}
+            allowDeselect={false}
+            searchable
           />
           <Select
             label="Select Destination"
@@ -240,6 +242,8 @@ function Load({
             {...form.getInputProps('destination')}
             required
             disabled={editId ? true : false}
+            allowDeselect={false}
+            searchable
           />
           <Select
             label="Select Vehicle"
@@ -250,6 +254,8 @@ function Load({
             mt={'md'}
             {...form.getInputProps('vehicle')}
             required
+            allowDeselect={false}
+            searchable
           />
           <Textarea
             label="Description"
@@ -285,6 +291,7 @@ function Load({
             }))}
             renderOption={renderTransportOption}
             searchable
+            allowDeselect={false}
             onSearchChange={(value: any) => {
               setParams((prev) => ({ ...prev, search: value }));
             }}

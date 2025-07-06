@@ -57,10 +57,11 @@ export interface ReceiverForm {
 export interface Payment {
   type: string;
   amount: string;
-  bank: string;
-  account_name: string;
-  account_number: string;
-  bank_type: string;
+  // bank: string;
+  // account_name: string;
+  // account_number: string;
+  // bank_type: string;
+  who_pays: 'sender'|'receiver'
 }
 
 export interface PackageForm {
@@ -73,4 +74,5 @@ export interface PackageForm {
   // destinationHub: string;
   payment: Payment;
   with_insurance: boolean;
+  fulfillment_method: 'pickup' | 'delivery'
 }

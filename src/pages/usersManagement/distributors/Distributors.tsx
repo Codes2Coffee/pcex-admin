@@ -14,9 +14,14 @@ import { formatIsoDate, getAccountTypeLabel } from '@/utils/formatters';
 import { useDisclosure } from '@mantine/hooks';
 import { DynamicModal } from '@/components/DynamicModal';
 import { errorNotification, successNotification } from '@/helpers/notification';
+import { hasPermission } from '@/utils/permission';
+import { useAuth } from '@/components/AuthProvider';
+import { PermissionAdminModules } from '@/constants/permissions';
+import Can from '@/components/Can';
 
 function Distributors() {
   const navigate = useNavigate();
+  const { permissions, currentUser } = useAuth();
   const [opened, { open, close }] = useDisclosure(false);
   const [deleteId, setDeleteId] = useState('');
   const [params, setParams] = useState({
@@ -36,7 +41,7 @@ function Distributors() {
       <Table.Td>{hub?.name}</Table.Td>
       <Table.Td>{getAccountTypeLabel(hub?.type)}</Table.Td>
       <Table.Td>
-        {hub.last_log_in ? formatIsoDate(hub?.last_log_in) : 'N/A'}
+        {hub.last_log_in ? formatIsoDate(hub?.last_log_in) : '-'}
       </Table.Td>
       <Table.Td>
         <Badge color={hub?.active ? 'green' : 'red'}>
@@ -52,37 +57,31 @@ function Distributors() {
           </Menu.Target>
           <Menu.Dropdown>
             <Menu.Label>Actions</Menu.Label>
-            <Menu.Item
-              leftSection={<IconPencil size={14} />}
-              onClick={() => {
-                navigate(`edit?id=${hub?._id}`);
-              }}
-            >
-              Edit
-            </Menu.Item>
-            <Menu.Label>Danger zone</Menu.Label>
-            {/* <Menu.Item
-              color={'orange'}
-              leftSection={
-                // user.canLogin ? (
-                <IconCircleOff size={14} />
-                // ) : (
-                //   <IconCheck size={14} />
-                // )
-              }
-            >
-              {'Disable'}
-            </Menu.Item> */}
-            <Menu.Item
-              color="red"
-              leftSection={<IconTrash size={14} />}
-              onClick={() => {
-                setDeleteId(hub?._id);
-                open();
-              }}
-            >
-              Delete
-            </Menu.Item>
+            <Can I={PermissionAdminModules.hub.UPDATE}>
+              <Menu.Item
+                leftSection={<IconPencil size={14} />}
+                onClick={() => {
+                  navigate(`edit?id=${hub?._id}`);
+                }}
+              >
+                Edit
+              </Menu.Item>
+            </Can>
+            <Can I={PermissionAdminModules.hub.DELETE}>
+              <>
+                <Menu.Label>Danger zone</Menu.Label>
+                <Menu.Item
+                  color="red"
+                  leftSection={<IconTrash size={14} />}
+                  onClick={() => {
+                    setDeleteId(hub?._id);
+                    open();
+                  }}
+                >
+                  Delete
+                </Menu.Item>
+              </>
+            </Can>
           </Menu.Dropdown>
         </Menu>
       </Table.Td>
@@ -144,9 +143,16 @@ function Distributors() {
       onExport: () => {
         console.log('Export');
       },
-      onAddNew: () => {
-        navigate('create');
-      },
+      onAddNew:
+        !currentUser?.super_user &&
+        !hasPermission({
+          I: PermissionAdminModules.hub.CREATE,
+          permissions: permissions,
+        })
+          ? undefined
+          : () => {
+              navigate('create');
+            },
       emptyMessage: 'No Data to display.',
       setParams: setParams,
       params: params,

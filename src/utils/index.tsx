@@ -1,4 +1,5 @@
 import { Address } from '@/types/parcel';
+import { Badge } from '@mantine/core';
 import {
   IconAlertTriangle,
   IconCheck,
@@ -188,24 +189,72 @@ export const getParcelStatusIcon = (type: string) => {
   return { Icon, color };
 };
 
-type RemittanceStatus = {
-  status: string;
+export enum VEHICLE_STATUS {
+  PENDING = 'pending',
+  ACTIVE = 'active',
+  INACTIVE = 'inactive',
+  REJECTED = 'rejected',
+}
+
+type StatusDisplay = {
+  label: string;
   color: string;
 };
 
-export const getRemittanceStatus = (code: string): RemittanceStatus => {
-  switch (code) {
-    case '1':
-      return { status: 'Pending', color: 'yellow' };
-    case '2':
-      return { status: 'Submitted', color: 'blue' };
-    case '3':
-      return { status: 'Approved', color: 'green' };
-    case '4':
-      return { status: 'Declined', color: 'red' };
-    case '5':
-      return { status: 'Overdue', color: 'gray' };
+export function getVehicleStatusDisplay(status: string): StatusDisplay {
+  switch (status.toLowerCase()) {
+    case VEHICLE_STATUS.PENDING:
+      return { label: 'Pending', color: 'yellow' };
+    case VEHICLE_STATUS.ACTIVE:
+      return { label: 'Active', color: 'green' };
+    case VEHICLE_STATUS.INACTIVE:
+      return { label: 'Inactive', color: 'gray' };
+    case VEHICLE_STATUS.REJECTED:
+      return { label: 'Rejected', color: 'red' };
     default:
-      return { status: 'Unknown', color: 'black' };
+      return { label: 'Unknown', color: 'dark' };
+  }
+}
+
+export enum REMITTANCE_STATUS {
+  PENDING = 'pending',
+  FOR_APPROVAL = 'for_approval',
+  OVERDUE = 'overdue',
+  APPROVED = 'approved',
+  REJECTED = 'rejected',
+}
+
+type StatusInfo = {
+  label: string;
+  color: string;
+};
+
+export const getRemittanceStatusInfo = (status: string): StatusInfo => {
+  switch (status) {
+    case REMITTANCE_STATUS.PENDING:
+      return { label: 'Pending', color: 'yellow' };
+    case REMITTANCE_STATUS.FOR_APPROVAL:
+      return { label: 'For Approval', color: 'blue' };
+    case REMITTANCE_STATUS.OVERDUE:
+      return { label: 'Overdue', color: 'orange' };
+    case REMITTANCE_STATUS.APPROVED:
+      return { label: 'Approved', color: 'green' };
+    case REMITTANCE_STATUS.REJECTED:
+      return { label: 'Rejected', color: 'red' };
+    default:
+      return { label: 'Unknown', color: 'dark' };
   }
 };
+
+type IPayoutStatus = 'generated' | 'disbursed' | undefined;
+
+export function getPayoutStatus(status: IPayoutStatus) {
+  switch (status) {
+    case 'generated':
+      return <Badge color="blue">Generated</Badge>;
+    case 'disbursed':
+      return <Badge color="green">Disbursed</Badge>;
+    default:
+      return <Badge color="gray">Unknown</Badge>;
+  }
+}

@@ -1,4 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import React, {
+  useState,
+  useEffect,
+  useMemo,
+  useCallback,
+  ReactNode,
+} from 'react';
 import {
   Table,
   Pagination,
@@ -31,6 +37,7 @@ import {
   IconArrowDown,
 } from '@tabler/icons-react';
 import BlueButton from './BlueButton';
+import debounce from 'lodash.debounce';
 
 export type TabType = 'buttons' | 'chips' | 'segmented' | 'sidebar';
 
@@ -52,7 +59,7 @@ export interface TabConfig {
   onFilter?: (value?: any) => void;
   onExport?: () => void;
   onAddNew?: () => void;
-  emptyMessage?: string;
+  emptyMessage?: string | ReactNode;
   setParams?: React.Dispatch<React.SetStateAction<any>>;
   params?: any;
   rows: any;
@@ -62,7 +69,7 @@ export interface TabConfig {
   addLabel?: string;
   scrollable?: boolean;
   minWidth?: number;
-  count?: number;
+  count?: number; // Optional count for badges
 }
 
 interface DynamicTableProps {
@@ -90,11 +97,29 @@ const DynamicTable: React.FC<DynamicTableProps> = ({
 
   const activeTabConfig = tabsConfig[activeTab];
 
-  const handleSearch = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const value = event.currentTarget.value;
-    setSearchTerm(value);
-    activeTabConfig.onSearch?.(value);
-  };
+  const debouncedSearch = useMemo(() => {
+    return debounce((value: string) => {
+      activeTabConfig.onSearch?.(value);
+    }, 500); // 500ms debounce delay
+  }, [activeTabConfig]);
+
+  // On unmount: cancel debounce to avoid memory leaks
+  useEffect(() => {
+    return () => {
+      debouncedSearch.cancel();
+    };
+  }, [debouncedSearch]);
+
+  const handleSearch = useCallback(
+    (event: React.ChangeEvent<HTMLInputElement>) => {
+      const value = event.currentTarget.value;
+      setSearchTerm(value);
+      debouncedSearch(value);
+    },
+    [debouncedSearch],
+  );
+
+  console.log('loading', activeTabConfig.loading);
 
   const handleColumnSort = (column: ColumnConfig) => {
     if (!column.key) return;
@@ -127,6 +152,7 @@ const DynamicTable: React.FC<DynamicTableProps> = ({
     column: string | ColumnConfig | React.ReactNode,
     index: number,
   ) => {
+    // Simple case - just a string or React node that's not a ColumnConfig
     if (typeof column === 'string' || !isColumnConfig(column)) {
       return <Table.Th key={index}>{column}</Table.Th>;
     }
@@ -219,6 +245,7 @@ const DynamicTable: React.FC<DynamicTableProps> = ({
                 value: index.toString(),
                 label: tab.label,
               }))}
+              // fullWidth
               mb="md"
             />
           </Flex>
@@ -248,7 +275,7 @@ const DynamicTable: React.FC<DynamicTableProps> = ({
           </Stack>
         );
 
-      default:
+      default: // 'buttons'
         return (
           <Flex gap={10} mb="md">
             {tabsConfig.map((tab, index) => (
@@ -280,7 +307,7 @@ const DynamicTable: React.FC<DynamicTableProps> = ({
       {tabType !== 'sidebar' && tabsConfig.length > 1 && renderTabControls()}
 
       <Group justify="space-between">
-        {activeTabConfig.onSearch && (
+        {activeTabConfig.onSearch ? (
           <TextInput
             leftSection={<IconSearch size={16} />}
             placeholder="Search"
@@ -288,33 +315,11 @@ const DynamicTable: React.FC<DynamicTableProps> = ({
             onChange={handleSearch}
             style={{ flex: 1, maxWidth: 400 }}
           />
+        ) : (
+          <div />
         )}
 
         <Group>
-          {/* {activeTabConfig.onSort && (
-            <Menu>
-              <Menu.Target>
-                <Button
-                  variant="subtle"
-                  leftSection={<IconSortAscending size={16} />}
-                >
-                  Sort
-                </Button>
-              </Menu.Target>
-              <Menu.Dropdown>
-                <Menu.Item onClick={() => activeTabConfig.onSort?.('alpha')}>
-                  A-Z
-                </Menu.Item>
-                <Menu.Item onClick={() => activeTabConfig.onSort?.('alpha')}>
-                  Z-A
-                </Menu.Item>
-                <Menu.Item onClick={() => activeTabConfig.onSort?.('date')}>
-                  Date
-                </Menu.Item>
-              </Menu.Dropdown>
-            </Menu>
-          )} */}
-
           {activeTabConfig.onFilter && (
             <Button
               variant="subtle"
@@ -348,31 +353,29 @@ const DynamicTable: React.FC<DynamicTableProps> = ({
 
       {activeTabConfig?.data?.docs?.length === 0 && !activeTabConfig.loading ? (
         <Center style={{ flex: 1 }}>
-          <Text>{activeTabConfig.emptyMessage ?? 'No Data to Display'}</Text>
+          {typeof activeTabConfig.emptyMessage === 'string' ? (
+            <Text>{activeTabConfig.emptyMessage ?? 'No Data to Display'}</Text>
+          ) : (
+            activeTabConfig.emptyMessage
+          )}
         </Center>
       ) : (
         <>
           <Box style={{ flex: 1, overflow: 'hidden' }}>
-            {activeTabConfig.scrollable ? (
-              <ScrollArea
-                style={{ height: '100%' }}
-                scrollbars="x"
-                type="always"
-              >
-                {renderTable()}
-              </ScrollArea>
-            ) : (
-              <ScrollArea style={{ height: '100%' }}>
-                {renderTable()}
-              </ScrollArea>
-            )}
-
-            {activeTabConfig.loading &&
-              Array(5)
-                .fill(0)
-                .map((_, index) => (
-                  <Skeleton key={index} w="100%" h={28} mt="sm" animate />
-                ))}
+            <ScrollArea
+              style={{ height: '100%' }}
+              scrollbars={activeTabConfig.scrollable ? 'x' : 'y'}
+              type="always"
+              pb={'md'}
+            >
+              {activeTabConfig.loading
+                ? Array(5)
+                    .fill(0)
+                    .map((_, index) => (
+                      <Skeleton key={index} w="100%" h={28} mt="sm" animate />
+                    ))
+                : renderTable()}
+            </ScrollArea>
           </Box>
 
           {!activeTabConfig?.hidePagination && (
@@ -395,13 +398,21 @@ const DynamicTable: React.FC<DynamicTableProps> = ({
                   activeTabConfig?.data?.page
                     ? activeTabConfig?.data?.totalDocs
                     : activeTabConfig?.data?.page *
-                      activeTabConfig?.data?.limit}
+                      (activeTabConfig?.params?.limit
+                        ? parseInt(activeTabConfig?.params?.limit)
+                        : 10)}
                   /{activeTabConfig?.data?.totalDocs}
                 </Text>
                 <Pagination
                   total={activeTabConfig?.data?.totalPages || 1}
                   value={currentPage}
-                  onChange={setCurrentPage}
+                  onChange={(val: any) => {
+                    setCurrentPage(val);
+                    activeTabConfig?.setParams?.((prev: any) => ({
+                      ...prev,
+                      page: val,
+                    }));
+                  }}
                   size="sm"
                 />
               </Group>

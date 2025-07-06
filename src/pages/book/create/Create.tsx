@@ -150,12 +150,10 @@ function CreateBooking({ close, opened, edit, refetch }: Props) {
       payment: {
         type: '',
         amount: '',
-        bank: '',
-        account_name: '',
-        account_number: '',
-        bank_type: '',
+        who_pays: 'sender',
       },
       with_insurance: false,
+      fulfillment_method: 'pickup',
     }, // Step 3 data
   });
 
@@ -219,14 +217,12 @@ function CreateBooking({ close, opened, edit, refetch }: Props) {
           weight: '',
         },
         payment: {
-          account_name: '',
-          account_number: '',
           amount: '',
-          bank: '',
           type: '',
-          bank_type: '',
+          who_pays: 'sender',
         },
         with_insurance: false,
+        fulfillment_method: 'pickup',
       },
     });
   };
@@ -317,6 +313,14 @@ function CreateBooking({ close, opened, edit, refetch }: Props) {
 
     const { email: receiverEmail, ...newReceiver } = receiver;
 
+    const { amount, type, ...newPaymentValues }: any = payment;
+
+    if (type === '1') {
+      newPaymentValues.amount = parseFloat(amount);
+    }
+
+    newPaymentValues.type = parseInt(type);
+
     const updatedData = {
       ...newData,
       package: {
@@ -335,10 +339,7 @@ function CreateBooking({ close, opened, edit, refetch }: Props) {
         value: parseFloat(item.value) || 0,
       },
       payment: {
-        ...payment,
-        amount: parseFloat(payment.amount) || 0,
-        type: parseInt(payment.type),
-        bank_type: parseInt(payment.bank_type) || 0,
+        ...newPaymentValues,
       },
       sender: {
         ...sender,

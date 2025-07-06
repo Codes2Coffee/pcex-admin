@@ -235,7 +235,7 @@ function CreateHubUser() {
                 <PasswordInput
                   label="Password"
                   placeholder="Enter Distributor Password"
-                  required
+                  required={!id}
                   autoComplete="off"
                   {...form.getInputProps('password')}
                 />

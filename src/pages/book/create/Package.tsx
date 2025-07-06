@@ -1,12 +1,8 @@
 import { PackageForm } from '@/types/values';
 import {
   pouchSizes,
-  banks,
   boxSizes,
-  deliveryType,
-  ewallets,
   packageTypes,
-  paymentMethod,
   paymentType,
   findPackageType,
 } from '@/utils/package';
@@ -29,7 +25,7 @@ function Package({ data, onSubmit, edit, parcelData }: Props) {
         length: '',
         width: '',
       },
-      delivery_type: '',
+      delivery_type: 'regular',
       item: {
         description: '',
         value: '',
@@ -81,36 +77,44 @@ function Package({ data, onSubmit, edit, parcelData }: Props) {
       form.setFieldValue('delivery_type', parcelData.delivery_type);
       form.setFieldValue('item', {
         ...parcelData.item,
-        value: parcelData.item.value.toString(),
+        value: parcelData.item.value?.toString(),
       });
       form.setFieldValue('package', {
         ...parcelData.package,
-        weight: parcelData.package.weight.toString(),
+        weight: parcelData.package.weight?.toString(),
       });
       setPackageType(
         packageTypes.find((type) =>
           parcelData.package.type.includes(type.value),
         )?.value ?? '',
       );
-      form.setFieldValue('payment.type', parcelData.payment.type.toString());
+      form.setFieldValue('payment.type', parcelData.payment.type?.toString());
       form.setFieldValue(
         'payment.amount',
-        parcelData.payment.amount.toString(),
+        parcelData.payment.amount?.toString(),
       );
       form.setFieldValue(
-        'payment.bank_type',
-        parcelData.payment.bank_type.toString(),
+        'payment.who_pays',
+        parcelData.payment.who_pays ?? 'sender',
       );
-      form.setFieldValue(
-        'payment.account_name',
-        parcelData.payment.account_name,
-      );
-      form.setFieldValue(
-        'payment.account_number',
-        parcelData.payment.account_number,
-      );
-      form.setFieldValue('payment.bank', parcelData.payment.bank);
+      // form.setFieldValue(
+      //   'payment.bank_type',
+      //   parcelData.payment.bank_type?.toString(),
+      // );
+      // form.setFieldValue(
+      //   'payment.account_name',
+      //   parcelData.payment.account_name,
+      // );
+      // form.setFieldValue(
+      //   'payment.account_number',
+      //   parcelData.payment.account_number,
+      // );
+      // form.setFieldValue('payment.bank', parcelData.payment.bank);
       form.setFieldValue('with_insurance', parcelData.with_insurance ?? false);
+      form.setFieldValue(
+        'fulfillment_method',
+        parcelData.fulfillment_method ?? 'pickup',
+      );
     }
   }, [edit, parcelData]);
 
@@ -131,6 +135,7 @@ function Package({ data, onSubmit, edit, parcelData }: Props) {
             <Grid.Col span={12}>
               <Select
                 allowDeselect={false}
+                searchable
                 label="Size"
                 placeholder="Select Size"
                 data={pouchSizes}
@@ -145,6 +150,7 @@ function Package({ data, onSubmit, edit, parcelData }: Props) {
             <Grid.Col span={12}>
               <Select
                 allowDeselect={false}
+                searchable
                 label="Size"
                 placeholder="Select Size"
                 data={boxSizes}
@@ -276,7 +282,7 @@ function Package({ data, onSubmit, edit, parcelData }: Props) {
                   {...form.getInputProps('payment.amount')}
                 />
               </Grid.Col>
-              <Grid.Col span={12}>
+              {/* <Grid.Col span={12}>
                 <Select
                   searchable
                   allowDeselect={false}
@@ -342,11 +348,11 @@ function Package({ data, onSubmit, edit, parcelData }: Props) {
                   {...form.getInputProps('payment.account_number')}
                   type="number"
                 />
-              </Grid.Col>
+              </Grid.Col> */}
             </>
           )}
 
-          <Grid.Col span={12}>
+          {/* <Grid.Col span={12}>
             <Select
               searchable
               allowDeselect={false}
@@ -355,6 +361,34 @@ function Package({ data, onSubmit, edit, parcelData }: Props) {
               placeholder="Select Delivery Type"
               data={deliveryType}
               {...form.getInputProps('delivery_type')}
+            />
+          </Grid.Col> */}
+          <Grid.Col span={12}>
+            <Select
+              searchable
+              allowDeselect={false}
+              required
+              label="Who Pays Shipping"
+              placeholder="Select Who Pays Shipping"
+              data={[
+                { label: 'Sender', value: 'sender' },
+                { label: 'Receiver', value: 'receiver' },
+              ]}
+              {...form.getInputProps('payment.who_pays')}
+            />
+          </Grid.Col>
+          <Grid.Col span={12}>
+            <Select
+              searchable
+              allowDeselect={false}
+              required
+              label="Fulfillment Method"
+              placeholder="Select Fulfillment Method"
+              data={[
+                { label: 'Pickup', value: 'pickup' },
+                { label: 'Deliver', value: 'delivery' },
+              ]}
+              {...form.getInputProps('fulfillment_method')}
             />
           </Grid.Col>
           <Grid.Col span={12}>

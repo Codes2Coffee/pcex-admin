@@ -27,5 +27,52 @@ export const PermissionAdminModules = {
       UPDATE: 'admin.hub.user.update',
       DELETE: 'admin.hub.user.delete',
     },
+    settings: {
+      list: 'admin.settings.list',
+      get_shipping: 'admin.settings.get.shipping',
+      update_shipping: 'admin.settings.update.shipping',
+      update_package_size: 'admin.settings.update.package.size',
+      get_package_size: 'admin.settings.get.package.size',
+      get_profit_distribution: 'admin.settings.get.profit.distribution',
+      update_profit_distribution: 'admin.settings.update.profit.distribution',
+      get_banks: "admin.settings.get.banks",
+      update_banks: "admin.settings.update.banks",
+      add_bank: "admin.settings.add.bank"
+    },
+    driver: {
+      CREATE: 'admin.driver.create',
+      DETAILS: 'admin.driver.details',
+      LIST: 'admin.driver.list',
+      UPDATE: 'admin.driver.update',
+      DELETE: 'admin.driver.delete',
+    },
+    vehicle: {
+      CREATE: 'admin.vehicle.create',
+      DETAILS: 'admin.vehicle.details',
+      LIST: 'admin.vehicle.list',
+      UPDATE: 'admin.vehicle.update',
+      DELETE: 'admin.vehicle.delete',
+    },
+    payout: {
+        LIST: "admin.payout.list",
+        UPDATE: "admin.payout.update",
+        DETAILS: "admin.payout.details"
+    },
+    remittance: {
+        LIST: "admin.remittance.list",
+        UPDATE: "admin.remittance.update",
+        DETAILS: "admin.remittance.details"
+    },
+    transport: {
+        CREATE: "admin.transport.create",
+        LIST: "admin.transport.list",
+        DETAILS: "admin.transport.details",
+        UPDATE: "admin.transport.update",
+        RECEIVE: "admin.transport.receive",
+        ADD_PARCEL: "admin.transport.add_parcel",
+        DISPATCH: "admin.transport.dispatch",
+        COMPLETE: "admin.transport.complete",
+        DELETE: "admin.transport.delete"
+    },
   };
   

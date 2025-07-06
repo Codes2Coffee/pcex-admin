@@ -366,9 +366,17 @@ function Preview({
                 : 'Cash on Delivery (COD)'}
             </Text>
           </Flex>
+          <Flex justify="space-between">
+            <Text c="gray">Who Pays Shipping:</Text>
+            <Text tt={'capitalize'}>{step3?.payment.who_pays}</Text>
+          </Flex>
+          <Flex justify="space-between">
+            <Text c="gray">Fulfillment Method:</Text>
+            <Text tt={'capitalize'}>{step3?.fulfillment_method}</Text>
+          </Flex>
           {step3.payment.type === '1' && (
             <>
-              <Flex justify="space-between">
+              {/* <Flex justify="space-between">
                 <Text c="gray">Payment Method:</Text>
                 <Text>
                   {step3?.payment.bank_type === '0' ? 'Ewallet' : 'Bank'}
@@ -387,9 +395,9 @@ function Preview({
               <Flex justify="space-between">
                 <Text c="gray">Account Number:</Text>
                 <Text>{step3?.payment.account_number}</Text>
-              </Flex>
+              </Flex> */}
               <Flex justify="space-between">
-                <Text c="gray">Amount:</Text>
+                <Text c="gray">COD Amount:</Text>
                 <Text>{formatToPeso(step3?.payment.amount)}</Text>
               </Flex>
             </>

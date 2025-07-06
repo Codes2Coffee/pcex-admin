@@ -448,12 +448,13 @@ function CreateDistributor() {
                   searchable
                   {...form.getInputProps('type')}
                   data={[
-                    { label: 'Hub', value: '0' },
-                    { label: 'District', value: '1' },
+                    { label: 'HFO (Home)', value: '1' },
+                    { label: 'CFO (Commercial)', value: '2' },
+                    { label: 'DFO (District)', value: '3' },
                   ]}
                 />
               </Grid.Col>
-              {form.values.type === '0' && (
+              {['1', '2'].includes(form.values.type) && (
                 <Grid.Col span={6}>
                   <Select
                     allowDeselect={true}

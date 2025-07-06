@@ -67,14 +67,14 @@ export const deliveryType = [
     value: 'regular',
     label: 'Standard/Regular',
   },
-  {
-    value: 'express',
-    label: 'Express (Door to Door)',
-  },
-  {
-    value: 'same_day',
-    label: 'Same Day',
-  },
+  // {
+  //   value: 'express',
+  //   label: 'Express (Door to Door)',
+  // },
+  // {
+  //   value: 'same_day',
+  //   label: 'Same Day',
+  // },
 ];
 
 export const paymentMethod = [
