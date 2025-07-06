@@ -1,66 +1,48 @@
+import { errorNotification, successNotification } from '@/helpers/notification';
+import { useGet, usePatch, usePost } from '@/hooks/react-query/react-query';
 import {
   Box,
   Button,
+  Center,
   Checkbox,
   Divider,
   Drawer,
   Grid,
   Group,
+  Loader,
   Text,
+  TextInput,
 } from '@mantine/core';
 import { useForm } from '@mantine/form';
+import { IconChecks } from '@tabler/icons-react';
+import { QueryObserverResult, RefetchOptions } from '@tanstack/react-query';
+import { useEffect } from 'react';
 
 interface Props {
   opened: boolean;
   close: () => void;
-  edit?: boolean;
+  editId?: string;
+  refetch: (
+    options?: RefetchOptions,
+  ) => Promise<QueryObserverResult<any, Error>>;
 }
 
-const data = [
-  {
-    name: 'Dashboard',
-    items: {
-      read: 'product.read',
-    },
-  },
-  {
-    name: 'Users Management',
-    items: {
-      read: 'user.read',
-      create: 'user.create',
-      update: 'user.update',
-      delete: 'user.delete',
-    },
-  },
-  {
-    name: 'Delivery Management',
-    items: {
-      read: 'delivery.read',
-      create: 'delivery.create',
-      update: 'delivery.update',
-      delete: 'delivery.delete',
-      cancel: 'delivery.cancel',
-    },
-  },
-  {
-    name: 'Financial Management',
-    items: {
-      read: 'finance.read',
-      create: 'finance.create',
-      update: 'finance.update',
-      delete: 'finance.delete',
-    },
-  },
-  {
-    name: 'System Configuration',
-    items: {
-      read: 'system.read',
-      update: 'system.update',
-    },
-  },
-];
+function CreateRole({ close, opened, editId, refetch }: Props) {
+  const { data: permissionData, isLoading } = useGet('/admin/permission', [
+    'getAdminPermissions',
+  ]);
 
-function CreateRole({ close, opened, edit = false }: Props) {
+  const { data: editData } = useGet(
+    `/admin/role/${editId}`,
+    ['getRoleById'],
+    undefined,
+    !!editId,
+  );
+  console.log('EDIT', editData, editId);
+  const { mutate, isPending } = usePost('/admin/role');
+  const { mutate: update, isPending: updatePending } = usePatch(
+    `/admin/role/${editId}`,
+  );
   const form = useForm<{
     name: string;
     permissions: string[];
@@ -72,9 +54,16 @@ function CreateRole({ close, opened, edit = false }: Props) {
     validate: {
       name: (val) => (!val ? 'Required.' : null),
       permissions: (val) =>
-        !val || val.length < 1 ? 'Select permissions.' : null,
+        !val || val.length < 1 ? 'Select at least one permission.' : null,
     },
   });
+
+  useEffect(() => {
+    if (editId && editData) {
+      form.setFieldValue('name', editData?.name ?? '');
+      form.setFieldValue('permissions', editData?.permissions ?? []);
+    }
+  }, [editData, editId]);
 
   const handleCheckboxChange = (checked: boolean, value: string) => {
     form.setFieldValue(
@@ -84,20 +73,59 @@ function CreateRole({ close, opened, edit = false }: Props) {
         : form.values.permissions.filter((permission) => permission !== value),
     );
   };
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    form.validate();
-    if (form.isValid()) {
-      console.log(form.values);
+  const handleToggleSelectAll = () => {
+    const allPermissions = Object.values(permissionData ?? {}).flatMap(
+      (group: any) => Object.values(group) as string[],
+    );
+
+    const allSelected =
+      form.values.permissions.length === allPermissions.length;
+
+    form.setFieldValue('permissions', allSelected ? [] : allPermissions);
+  };
+
+  const isAllSelected =
+    form.values.permissions.length ===
+    Object.values(permissionData ?? {}).flatMap((group: any) =>
+      Object.values(group),
+    ).length;
+
+  const handleSubmit = (values: any) => {
+    if (editId) {
+      return update(values, {
+        onSuccess: () => {
+          successNotification('Role updated successfully');
+          refetch();
+          close();
+          form.reset();
+        },
+        onError: () => {
+          errorNotification('Something went wrong while updating role.');
+        },
+      });
     }
+    mutate(values, {
+      onSuccess: () => {
+        successNotification('Role created successfully');
+        refetch();
+        close();
+        form.reset();
+      },
+      onError: () => {
+        errorNotification('Something went wrong while creating role.');
+      },
+    });
   };
   return (
     <Drawer
-      onClose={close}
+      onClose={() => {
+        close();
+        form.reset();
+      }}
       opened={opened}
       title={
         <Text size="lg" fw={500}>
-          {edit ? 'Edit Role' : 'Create Role'}
+          {editId ? 'Edit Role' : 'Create Role'}
         </Text>
       }
       size={'sm'}
@@ -105,38 +133,95 @@ function CreateRole({ close, opened, edit = false }: Props) {
       overlayProps={{ backgroundOpacity: 0.5, blur: 4 }}
     >
       <Divider />
-      <form onSubmit={handleSubmit}>
-        {data?.map((permission, index) => (
-          <Box key={index} mb="md" mt={'md'}>
-            <Text style={{ textTransform: 'capitalize' }} fw={700}>
-              {permission.name}
-            </Text>
-            <Grid mt="sm">
-              {Object.entries(permission.items).map(([key, value]: any) => (
-                <Grid.Col span={6}>
-                  <Checkbox
-                    key={value}
-                    label={key.charAt(0).toUpperCase() + key.slice(1)}
-                    checked={form.values.permissions.includes(value)}
-                    onChange={(event) =>
-                      handleCheckboxChange(event.currentTarget.checked, value)
-                    }
-                  />
-                </Grid.Col>
-              ))}
-            </Grid>
-          </Box>
-        ))}
-        <Divider mt={'md'} />
-        <Group grow gap={10} mt={'lg'}>
-          <Button variant="outline" color="defaultBlue.9">
-            Cancel
-          </Button>
-          <Button color="blue" type="submit">
-            Save
-          </Button>
-        </Group>
-      </form>
+      <TextInput
+        mt={'md'}
+        required
+        label="Role Name"
+        {...form.getInputProps('name')}
+        placeholder="Enter Role Name"
+      />
+      <Group justify="flex-end" mt={'md'}>
+        <Button
+          variant="subtle"
+          rightSection={<IconChecks />}
+          onClick={handleToggleSelectAll}
+        >
+          {isAllSelected ? 'Unselect All' : 'Select All'}
+        </Button>
+      </Group>
+      {isLoading ? (
+        <Center>
+          <Loader color="phBlue.9" type="dots" />
+        </Center>
+      ) : (
+        <form
+          onSubmit={(event) =>
+            form.onSubmit(() => handleSubmit(form.values))(event)
+          }
+        >
+          {Object.entries(permissionData ?? {})?.map(
+            ([key, value]: any, index) => {
+              return (
+                <Box key={index} mb="md" mt={'md'}>
+                  <Text style={{ textTransform: 'capitalize' }} fw={700}>
+                    {key === 'transport'
+                      ? 'Transport Manifest'
+                      : key.replace(/_/g, ' ')}
+                  </Text>
+
+                  <Grid mt="sm">
+                    {Object.entries(value).map(([subKey, value]: any) => {
+                      const formattedKey = subKey.replace(/_/g, ' ');
+                      return (
+                        <Grid.Col span={6} key={value}>
+                          <Checkbox
+                            key={value}
+                            label={
+                              formattedKey.charAt(0).toUpperCase() +
+                              formattedKey.slice(1).toLowerCase()
+                            }
+                            checked={form.values.permissions.includes(value)}
+                            onChange={(event) =>
+                              handleCheckboxChange(
+                                event.currentTarget.checked,
+                                value,
+                              )
+                            }
+                          />
+                        </Grid.Col>
+                      );
+                    })}
+                  </Grid>
+                </Box>
+              );
+            },
+          )}
+          {form.errors?.permissions && (
+            <Text c={'red'}>{form.errors?.permissions}</Text>
+          )}
+
+          <Divider mt={'md'} />
+          <Group grow gap={10} mt={'lg'}>
+            <Button
+              variant="outline"
+              color="defaultBlue.9"
+              onClick={() => {
+                close();
+                form.reset();
+              }}
+            >
+              Cancel
+            </Button>
+            <Button
+              color="phBlue.9"
+              type="submit"
+              loading={isPending || updatePending}
+            >
+              Save
+            </Button>
+          </Group>
+        </form>
+      )}
     </Drawer>
   );
 }

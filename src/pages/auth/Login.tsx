@@ -1,34 +1,49 @@
 import {
   Anchor,
   Box,
-  Button,
   Flex,
   Image,
   Paper,
   PasswordInput,
   Stack,
+  Text,
   TextInput,
-  Title,
 } from '@mantine/core';
-import { FunctionComponent } from 'react';
+import { FunctionComponent, useState } from 'react';
 import Truck from '../../assets/png/login-truck.png';
 import LoginLogo from '@/assets/svg/login-logo.svg';
 import { useForm } from '@mantine/form';
 import { useMediaQuery } from '@mantine/hooks';
+import { useAuth } from '@/components/AuthProvider';
+import BlueButton from '@/components/BlueButton';
 
-interface ILoginProps {}
+// interface ILoginProps {}
 
-const Login: FunctionComponent<ILoginProps> = () => {
+const Login: FunctionComponent = () => {
   const matches = useMediaQuery('(max-width: 700px)');
+  const [loading, setLoading] = useState(false);
+  const { handleLogin } = useAuth();
   const form = useForm({
     initialValues: {
-      username: '',
+      email: '',
       password: '',
     },
+    validate: {
+      email: (value: any) => (/^\S+@\S+$/.test(value) ? null : 'Invalid email'),
+    },
   });
-  const handleSubmit = (values: any) => {
+  const handleSubmit = async (values: any) => {
     console.log(values);
+    setLoading(true);
+    try {
+      await handleLogin({ email: values.email, password: values.password });
+    } catch (error) {
+      console.log('LOGIN ERROR: ', error);
+    } finally {
+      setLoading(false);
+    }
   };
+  //
   return (
     <div style={{ height: '100vh' }}>
       <Flex h={'100%'} w={'100%'} align={'center'} justify={'center'}>
@@ -75,24 +90,35 @@ const Login: FunctionComponent<ILoginProps> = () => {
             p={0}
             style={{ overflow: 'hidden' }}
           >
-            <Flex h={matches ? '100%' : 'auto'}>
+            <Flex h={'100%'}>
               {!matches && (
                 <Stack
                   align="center"
                   justify="center"
                   h="100%"
                   py={50}
-                  bg={'#FCF8F5'}
+                  bg={'#2E2E35'}
                   w={'50%'}
                 >
-                  <Title
-                    c={'#05004E'}
-                    order={1}
-                    style={{ fontStyle: 'italic' }}
-                    maw={'40%'}
+                  <Text
+                    c={'#fff'}
+                    style={{
+                      fontStyle: 'italic',
+                      fontSize: '60px',
+                      lineHeight: '70px',
+                      textAlign: 'center',
+                    }}
+                    maw={{
+                      xl: '40%',
+                      lg: '60%',
+                      md: '70%',
+                      sm: '80%',
+                      xs: '90%',
+                    }}
+                    fw={600}
                   >
                     PRECISION IN CARGO EXCELLENCE
-                  </Title>
+                  </Text>
                   <Flex w={'100%'} justify={'flex-end'}>
                     <Image
                       src={Truck}
@@ -111,7 +137,7 @@ const Login: FunctionComponent<ILoginProps> = () => {
                 w={matches ? '100%' : '50%'}
               >
                 <Image src={LoginLogo} w={300} maw={'90%'} />
-
+                <Text fw={600}>Welcome to PCEX Admin</Text>
                 <form
                   style={{ width: '70%' }}
                   onSubmit={(event) =>
@@ -120,9 +146,9 @@ const Login: FunctionComponent<ILoginProps> = () => {
                 >
                   <Box w={'100%'}>
                     <TextInput
-                      label={'Username'}
-                      placeholder="Enter Username"
-                      {...form.getInputProps('username')}
+                      label={'Email'}
+                      placeholder="Enter Email Address"
+                      {...form.getInputProps('email')}
                       required
                     />
                     <PasswordInput
@@ -133,13 +159,24 @@ const Login: FunctionComponent<ILoginProps> = () => {
                       mt={'sm'}
                     />
                     <Flex mt={'sm'} justify={'flex-end'} w={'100%'}>
-                      <Anchor size="sm" href="#" underline="hover">
+                      <Anchor
+                        size="sm"
+                        href="#"
+                        underline="hover"
+                        c={'phBlue.9'}
+                      >
                         Forgot Password
                       </Anchor>
                     </Flex>
-                    <Button mt={'md'} w={'100%'} type="submit">
+                    <BlueButton
+                      loading={loading}
+                      mt={'md'}
+                      w={'100%'}
+                      type={'submit'}
+                      loaderProps={{ type: 'dots' }}
+                    >
                       Login
-                    </Button>
+                    </BlueButton>
                   </Box>
                 </form>
               </Stack>

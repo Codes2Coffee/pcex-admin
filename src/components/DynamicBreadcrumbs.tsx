@@ -17,7 +17,7 @@ const DynamicBreadcrumbs = () => {
         key={to}
         component={Link}
         to={to}
-        c={index === pathnames.length - 1 ? 'dimmed' : 'blue'}
+        c={index === pathnames.length - 1 ? 'dimmed' : 'phBlue.9'}
         size="sm"
       >
         {label.charAt(0).toUpperCase() + label.slice(1).replace(/-/g, ' ')}

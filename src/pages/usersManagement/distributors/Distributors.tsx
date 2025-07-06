@@ -1,7 +1,7 @@
-import { ActionIcon, Menu, Table } from '@mantine/core';
+import { ActionIcon, Badge, Menu, Table } from '@mantine/core';
 import DynamicTable from '../../../components/DynamicTable';
 import {
-  IconCircleOff,
+  // IconCircleOff,
   IconDotsVertical,
   IconPencil,
   IconTrash,
@@ -9,86 +9,130 @@ import {
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import ContentWrapper from '../../../components/ContentWrapper';
+import { useDelete, useGet } from '@/hooks/react-query/react-query';
+import { formatIsoDate, getAccountTypeLabel } from '@/utils/formatters';
+import { useDisclosure } from '@mantine/hooks';
+import { DynamicModal } from '@/components/DynamicModal';
+import { errorNotification, successNotification } from '@/helpers/notification';
+import { hasPermission } from '@/utils/permission';
+import { useAuth } from '@/components/AuthProvider';
+import { PermissionAdminModules } from '@/constants/permissions';
+import Can from '@/components/Can';
 
 function Distributors() {
   const navigate = useNavigate();
+  const { permissions, currentUser } = useAuth();
+  const [opened, { open, close }] = useDisclosure(false);
+  const [deleteId, setDeleteId] = useState('');
   const [params, setParams] = useState({
     search: '',
     limit: '',
     page: '',
   });
+  const {
+    data: hubs,
+    isLoading,
+    refetch,
+  } = useGet('/admin/hub', ['getHubs'], params);
+  const { mutate, isPending } = useDelete(`/admin/hub/${deleteId}`);
   //
-  const rows = []?.map((_, index) => (
+  const rows = hubs?.docs?.map((hub: any, index: number) => (
     <Table.Tr key={index}>
-      <Table.Td></Table.Td>
-      <Table.Td></Table.Td>
-      <Table.Td></Table.Td>
-      <Table.Td></Table.Td>
-      <Table.Td></Table.Td>
+      <Table.Td>{hub?.name}</Table.Td>
+      <Table.Td>{getAccountTypeLabel(hub?.type)}</Table.Td>
+      <Table.Td>
+        {hub.last_log_in ? formatIsoDate(hub?.last_log_in) : '-'}
+      </Table.Td>
+      <Table.Td>
+        <Badge color={hub?.active ? 'green' : 'red'}>
+          {hub?.active ? 'Active' : 'Disabled'}
+        </Badge>
+      </Table.Td>
       <Table.Td>
         <Menu>
           <Menu.Target>
-            <ActionIcon variant="subtle">
+            <ActionIcon variant="subtle" color="dark">
               <IconDotsVertical />
             </ActionIcon>
           </Menu.Target>
           <Menu.Dropdown>
             <Menu.Label>Actions</Menu.Label>
-            <Menu.Item
-              leftSection={<IconPencil size={14} />}
-              onClick={() => {
-                navigate('edit');
-              }}
-            >
-              Edit
-            </Menu.Item>
-            <Menu.Label>Danger zone</Menu.Label>
-            <Menu.Item
-              color={'orange'}
-              leftSection={
-                // user.canLogin ? (
-                <IconCircleOff size={14} />
-                // ) : (
-                //   <IconCheck size={14} />
-                // )
-              }
-            >
-              {'Disable'}
-            </Menu.Item>
-            <Menu.Item
-              color="red"
-              leftSection={<IconTrash size={14} />}
-              onClick={() => {}}
-            >
-              Delete
-            </Menu.Item>
+            <Can I={PermissionAdminModules.hub.UPDATE}>
+              <Menu.Item
+                leftSection={<IconPencil size={14} />}
+                onClick={() => {
+                  navigate(`edit?id=${hub?._id}`);
+                }}
+              >
+                Edit
+              </Menu.Item>
+            </Can>
+            <Can I={PermissionAdminModules.hub.DELETE}>
+              <>
+                <Menu.Label>Danger zone</Menu.Label>
+                <Menu.Item
+                  color="red"
+                  leftSection={<IconTrash size={14} />}
+                  onClick={() => {
+                    setDeleteId(hub?._id);
+                    open();
+                  }}
+                >
+                  Delete
+                </Menu.Item>
+              </>
+            </Can>
           </Menu.Dropdown>
         </Menu>
       </Table.Td>
     </Table.Tr>
   ));
 
+  const handleColumnSort = (key: string, direction: 'asc' | 'desc') => {
+    console.log(`Sorting by ${key} in ${direction} order`);
+  };
+
   const tabConfig = [
     {
-      label: 'Distributors',
+      label: 'Hubs',
       data: {
-        docs: [],
-        totalDocs: 0,
-        pagingCounter: 0,
-        totalPages: 1,
-        page: 1,
+        docs: hubs?.docs || [],
+        totalDocs: hubs?.totalDocs,
+        pagingCounter: hubs?.pagingCounter,
+        totalPages: hubs?.totalPages,
+        page: hubs?.page,
       },
-      loading: false,
+      loading: isLoading,
       columns: [
-        'Name',
-        'Region',
-        'Status',
-        'Last Log in',
-        'Account Type',
+        {
+          label: 'Name',
+          key: 'name',
+          sortable: true,
+          onSort: handleColumnSort,
+        },
+        {
+          label: 'Account Type',
+          key: 'accountType',
+          sortable: true,
+          onSort: handleColumnSort,
+        },
+        {
+          label: 'Last Log in',
+          key: 'lastLogin',
+          sortable: true,
+          onSort: handleColumnSort,
+        },
+        {
+          label: 'Status',
+          key: 'status',
+          sortable: true,
+          onSort: handleColumnSort,
+        },
         'Action',
       ],
       onSearch: (value: any) => {
         console.log('Search:', value);
+        setParams((prev) => ({ ...prev, search: value }));
       },
       onSort: (value: any) => {
         console.log('Sort:', value);
@@ -99,9 +143,16 @@ function Distributors() {
       onExport: () => {
         console.log('Export');
       },
-      onAddNew: () => {
-        navigate('create');
-      },
+      onAddNew:
+        !currentUser?.super_user &&
+        !hasPermission({
+          I: PermissionAdminModules.hub.CREATE,
+          permissions: permissions,
+        })
+          ? undefined
+          : () => {
+              navigate('create');
+            },
       emptyMessage: 'No Data to display.',
       setParams: setParams,
       params: params,
@@ -109,9 +160,45 @@ function Distributors() {
     },
   ];
   return (
-    <ContentWrapper>
-      <DynamicTable tabsConfig={tabConfig} />
-    </ContentWrapper>
+    <>
+      <ContentWrapper>
+        <DynamicTable tabsConfig={tabConfig} />
+      </ContentWrapper>
+      {opened && (
+        <DynamicModal
+          onClose={() => {
+            setDeleteId('');
+            close();
+          }}
+          opened={opened}
+          title={`Are you sure you want to delete this hub?`}
+          type="warning"
+          description="This cannot be undone."
+          onCancel={() => {
+            setDeleteId('');
+            close();
+          }}
+          onProceed={() => {
+            mutate(
+              {},
+              {
+                onSuccess: () => {
+                  successNotification('Successfully deleted hub.');
+                  refetch();
+                  close();
+                },
+                onError: () => {
+                  errorNotification(
+                    'Something went wrong while deleting hub. Please try again.',
+                  );
+                },
+              },
+            );
+          }}
+          proceedLoading={isPending}
+        />
+      )}
+    </>
   );
 }
 

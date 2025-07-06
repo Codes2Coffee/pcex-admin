@@ -4,6 +4,7 @@ import { createTheme, MantineProvider, MantineTheme } from '@mantine/core';
 import { BrowserRouter } from 'react-router';
 import { Notifications } from '@mantine/notifications';
 import { ModalsProvider } from '@mantine/modals';
+import AuthProvider from './components/AuthProvider';
 
 const queryClient = new QueryClient();
 
@@ -11,7 +12,7 @@ interface IProviderProps {
   children: ReactNode;
 }
 const theme = createTheme({
-  primaryColor: 'orange',
+  primaryColor: 'red',
   fontFamily: 'DM Sans',
   colors: {
     defaultBlue: [
@@ -25,6 +26,30 @@ const theme = createTheme({
       '#372D64',
       '#261F44',
       '#05004E', // Darkest
+    ],
+    phBlue: [
+      '#E6E5F3', // Lightest
+      '#D4D3EF',
+      '#B1B8E6',
+      '#8F9CDD',
+      '#6C81D4', // Main lighter shade
+      '#4A65CB',
+      '#374DB5',
+      '#26379F',
+      '#152189',
+      '#0432FF', // Darkest
+    ],
+    black: [
+      '#F5F5F5', // Lightest gray
+      '#E0E0E0',
+      '#BDBDBD',
+      '#9E9E9E',
+      '#757575', // Mid-tone gray
+      '#616161',
+      '#424242',
+      '#212121',
+      '#121212',
+      '#000000', // Black
     ],
   },
 
@@ -41,6 +66,28 @@ const theme = createTheme({
       }),
     },
     TextInput: {
+      styles: (theme: MantineTheme) => ({
+        label: {
+          display: 'flex',
+          color: theme.colors.defaultBlue[9],
+        },
+      }),
+      defaultProps: {
+        labelProps: { color: 'defaultBlue.9' },
+      },
+    },
+    DateInput: {
+      styles: (theme: MantineTheme) => ({
+        label: {
+          display: 'flex',
+          color: theme.colors.defaultBlue[9],
+        },
+      }),
+      defaultProps: {
+        labelProps: { color: 'defaultBlue.9' },
+      },
+    },
+    Textarea: {
       styles: (theme: MantineTheme) => ({
         label: {
           display: 'flex',
@@ -87,6 +134,20 @@ const theme = createTheme({
         },
       }),
     },
+    Table: {
+      styles: () => ({
+        td: {
+          textAlign: 'left',
+        },
+      }),
+    },
+    Tabs: {
+      styles: () => ({
+        tab: {
+          outline: 0,
+        },
+      }),
+    },
   },
 });
 
@@ -96,10 +157,16 @@ const Provider: FunctionComponent<IProviderProps> = (props) => {
       <QueryClientProvider client={queryClient}>
         <MantineProvider theme={theme}>
           <ModalsProvider>
-            <BrowserRouter>
-              <Notifications position="bottom-right" limit={5} zIndex={21000} />
-              {props.children}
-            </BrowserRouter>
+            <AuthProvider>
+              <BrowserRouter>
+                <Notifications
+                  position="bottom-right"
+                  limit={5}
+                  zIndex={21000}
+                />
+                {props.children}
+              </BrowserRouter>
+            </AuthProvider>
           </ModalsProvider>
         </MantineProvider>
       </QueryClientProvider>
