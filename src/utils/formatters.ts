@@ -206,7 +206,7 @@ export const getAccountTypeLabel = (type: number | string): string => {
   const typeMap: { [key: number]: string } = {
     5: 'REGIONAL',
     4: 'PROVINCIAL',
-    3: 'DISTRICT',
+    3: 'DFO (District)',
     2: 'CFO (Commercial)',
     1: 'HFO (Home)',
   };

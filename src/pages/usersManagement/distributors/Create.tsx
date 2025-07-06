@@ -450,7 +450,7 @@ function CreateDistributor() {
                   data={[
                     { label: 'HFO (Home)', value: '1' },
                     { label: 'CFO (Commercial)', value: '2' },
-                    { label: 'District', value: '3' },
+                    { label: 'DFO (District)', value: '3' },
                   ]}
                 />
               </Grid.Col>
