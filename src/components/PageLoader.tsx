@@ -19,7 +19,7 @@ function PageLoader() {
       <div style={{ width: 300, height: 300 }}>
         <Stack>
           <Lottie animationData={Loading} autoPlay loop />
-          <Text size="xl">{`PCEX is Loading${dots}`}</Text>
+          <Text size="xl">{`PCEx is Loading${dots}`}</Text>
         </Stack>
       </div>
     </Center>
