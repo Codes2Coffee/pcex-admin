@@ -137,7 +137,7 @@ const Login: FunctionComponent = () => {
                 w={matches ? '100%' : '50%'}
               >
                 <Image src={LoginLogo} w={300} maw={'90%'} />
-                <Text fw={600}>Welcome to PCEX Admin</Text>
+                <Text fw={600}>Welcome to PCEx Admin</Text>
                 <form
                   style={{ width: '70%' }}
                   onSubmit={(event) =>

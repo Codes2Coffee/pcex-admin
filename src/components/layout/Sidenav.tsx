@@ -52,6 +52,11 @@ const navData: NavItem[] = [
     id: 'users_management',
     label: 'Users Management',
     icon: <IconUsersGroup />,
+    requiredPermissions: [
+      PermissionAdminModules.user.LIST,
+      PermissionAdminModules.hub.LIST,
+      PermissionAdminModules.hubUser.LIST,
+    ],
     rightSection: (
       <IconChevronRight
         size="1rem"
@@ -85,6 +90,7 @@ const navData: NavItem[] = [
     label: 'Parcel Management',
     icon: <IconExchange />,
     href: '/parcels',
+    requiredPermissions: [PermissionAdminModules.parcel.LIST],
   },
   // {
   //   id: 'parcel-management',

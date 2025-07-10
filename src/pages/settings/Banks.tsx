@@ -177,22 +177,24 @@ function Banks() {
             .map((primaryBank: any) => (
               <Grid.Col key={primaryBank._id} span={{ base: 12, md: 6 }}>
                 <Card withBorder radius="md" p="xl" pos={'relative'}>
-                  <ActionIcon
-                    variant="light"
-                    onClick={() =>
-                      navigate(
-                        `edit-bank?id=${primaryBank?._id ?? primaryBank?.id}`,
-                      )
-                    }
-                    style={{
-                      position: 'absolute',
-                      top: 12,
-                      right: 12,
-                      zIndex: 1,
-                    }}
-                  >
-                    <IconEdit size={18} />
-                  </ActionIcon>
+                  <Can I={PermissionAdminModules.settings.update_banks}>
+                    <ActionIcon
+                      variant="light"
+                      onClick={() =>
+                        navigate(
+                          `edit-bank?id=${primaryBank?._id ?? primaryBank?.id}`,
+                        )
+                      }
+                      style={{
+                        position: 'absolute',
+                        top: 12,
+                        right: 12,
+                        zIndex: 1,
+                      }}
+                    >
+                      <IconEdit size={18} />
+                    </ActionIcon>
+                  </Can>
                   <Group justify="apart">
                     <Flex gap={20}>
                       <Avatar

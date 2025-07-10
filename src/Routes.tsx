@@ -10,7 +10,7 @@ import CreateHubUser from './pages/usersManagement/hubUsers/Create';
 import RouteGuard from './components/RouteGuard';
 import { PermissionAdminModules } from './constants/permissions';
 import NotFoundPage from './pages/NotFound';
-import Book from './pages/book/Book';
+// import Book from './pages/book/Book';
 import BookingHistory from './pages/book/history/History';
 import Drivers from './pages/drivers/Drivers';
 import CreateDriver from './pages/drivers/Create';
@@ -208,10 +208,17 @@ function AppRoutes() {
       <Route path="history" element={<Outlet />}>
         <Route index element={<BookingHistory />} />
       </Route>
-      <Route path="create-parcel" element={<Outlet />}>
+      {/* <Route path="create-parcel" element={<Outlet />}>
         <Route index element={<Book />} />
-      </Route>
-      <Route path="parcels" element={<Outlet />}>
+      </Route> */}
+      <Route
+        path="parcels"
+        element={
+          <RouteGuard requiredPermission={PermissionAdminModules.parcel.LIST}>
+            <Outlet />
+          </RouteGuard>
+        }
+      >
         <Route index element={<Parcels />} />
       </Route>
       <Route
@@ -223,8 +230,26 @@ function AppRoutes() {
         }
       >
         <Route index element={<Settings />} />
-        <Route path="create-bank" element={<CreateBankPage />} />
-        <Route path="edit-bank" element={<CreateBankPage />} />
+        <Route
+          path="create-bank"
+          element={
+            <RouteGuard
+              requiredPermission={PermissionAdminModules.settings.add_bank}
+            >
+              <CreateBankPage />
+            </RouteGuard>
+          }
+        />
+        <Route
+          path="edit-bank"
+          element={
+            <RouteGuard
+              requiredPermission={PermissionAdminModules.settings.update_banks}
+            >
+              <CreateBankPage />
+            </RouteGuard>
+          }
+        />
       </Route>
       <Route path="map-view" element={<Outlet />}>
         <Route index element={<MapView />} />

@@ -1,3 +1,4 @@
+import { useAuth } from '@/components/AuthProvider';
 import { errorNotification, successNotification } from '@/helpers/notification';
 import { useGet, usePatch, usePost } from '@/hooks/react-query/react-query';
 import {
@@ -16,7 +17,7 @@ import {
 import { useForm } from '@mantine/form';
 import { IconChecks } from '@tabler/icons-react';
 import { QueryObserverResult, RefetchOptions } from '@tanstack/react-query';
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 
 interface Props {
   opened: boolean;
@@ -28,6 +29,8 @@ interface Props {
 }
 
 function CreateRole({ close, opened, editId, refetch }: Props) {
+  const { permissions, currentUser } = useAuth();
+  console.log('myPerm', permissions, ' && ', currentUser);
   const { data: permissionData, isLoading } = useGet('/admin/permission', [
     'getAdminPermissions',
   ]);
@@ -65,6 +68,38 @@ function CreateRole({ close, opened, editId, refetch }: Props) {
     }
   }, [editData, editId]);
 
+  // Filter permissions data based on user's permissions if not super admin
+  const filteredPermissionData = useMemo(() => {
+    if (!permissionData) return {};
+
+    if (currentUser?.super_user) {
+      return permissionData; // Super admin sees all permissions
+    }
+
+    // Create a Set for faster permission checking
+    const userPermissionsSet = new Set(permissions || []);
+
+    const filtered: Record<string, any> = {};
+
+    Object.entries(permissionData).forEach(([group, groupPermissions]) => {
+      const filteredGroup: Record<string, string> = {};
+
+      Object.entries(groupPermissions as Record<string, string>).forEach(
+        ([action, permission]) => {
+          if (userPermissionsSet.has(permission)) {
+            filteredGroup[action] = permission;
+          }
+        },
+      );
+
+      if (Object.keys(filteredGroup).length > 0) {
+        filtered[group] = filteredGroup;
+      }
+    });
+
+    return filtered;
+  }, [permissionData, currentUser?.super_user, permissions]);
+
   const handleCheckboxChange = (checked: boolean, value: string) => {
     form.setFieldValue(
       'permissions',
@@ -74,21 +109,21 @@ function CreateRole({ close, opened, editId, refetch }: Props) {
     );
   };
   const handleToggleSelectAll = () => {
-    const allPermissions = Object.values(permissionData ?? {}).flatMap(
+    const allPermissions = Object.values(filteredPermissionData).flatMap(
       (group: any) => Object.values(group) as string[],
     );
 
     const allSelected =
       form.values.permissions.length === allPermissions.length;
-
     form.setFieldValue('permissions', allSelected ? [] : allPermissions);
   };
 
-  const isAllSelected =
-    form.values.permissions.length ===
-    Object.values(permissionData ?? {}).flatMap((group: any) =>
-      Object.values(group),
-    ).length;
+  const isAllSelected = useMemo(() => {
+    const allPermissions = Object.values(filteredPermissionData).flatMap(
+      (group: any) => Object.values(group) as string[],
+    );
+    return form.values.permissions.length === allPermissions.length;
+  }, [form.values.permissions, filteredPermissionData]);
 
   const handleSubmit = (values: any) => {
     if (editId) {
@@ -159,7 +194,7 @@ function CreateRole({ close, opened, editId, refetch }: Props) {
             form.onSubmit(() => handleSubmit(form.values))(event)
           }
         >
-          {Object.entries(permissionData ?? {})?.map(
+          {Object.entries(filteredPermissionData)?.map(
             ([key, value]: any, index) => {
               return (
                 <Box key={index} mb="md" mt={'md'}>
@@ -170,27 +205,31 @@ function CreateRole({ close, opened, editId, refetch }: Props) {
                   </Text>
 
                   <Grid mt="sm">
-                    {Object.entries(value).map(([subKey, value]: any) => {
-                      const formattedKey = subKey.replace(/_/g, ' ');
-                      return (
-                        <Grid.Col span={6} key={value}>
-                          <Checkbox
-                            key={value}
-                            label={
-                              formattedKey.charAt(0).toUpperCase() +
-                              formattedKey.slice(1).toLowerCase()
-                            }
-                            checked={form.values.permissions.includes(value)}
-                            onChange={(event) =>
-                              handleCheckboxChange(
-                                event.currentTarget.checked,
-                                value,
-                              )
-                            }
-                          />
-                        </Grid.Col>
-                      );
-                    })}
+                    {Object.entries(value as Record<string, string>).map(
+                      ([action, permission]) => {
+                        const formattedAction = action.replace(/_/g, ' ');
+                        return (
+                          <Grid.Col span={6} key={value}>
+                            <Checkbox
+                              key={value}
+                              label={
+                                formattedAction.charAt(0).toUpperCase() +
+                                formattedAction.slice(1).toLowerCase()
+                              }
+                              checked={form.values.permissions.includes(
+                                permission,
+                              )}
+                              onChange={(event) =>
+                                handleCheckboxChange(
+                                  event.currentTarget.checked,
+                                  permission,
+                                )
+                              }
+                            />
+                          </Grid.Col>
+                        );
+                      },
+                    )}
                   </Grid>
                 </Box>
               );
