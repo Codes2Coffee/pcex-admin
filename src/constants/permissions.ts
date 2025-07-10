@@ -74,5 +74,14 @@ export const PermissionAdminModules = {
         COMPLETE: "admin.transport.complete",
         DELETE: "admin.transport.delete"
     },
+    parcel: {
+        CREATE: "admin.parcel.create",
+        LIST: "admin.parcel.list",
+        UPDATE: "admin.parcel.update",
+        DELETE: "admin.parcel.delete",
+        DETAILS: "admin.parcel.details",
+        PICKUP: "admin.parcel.pickup",
+        RESOLVE_ISSUE: "admin.parcel.resolve_issue"
+    },
   };
   

@@ -59,7 +59,7 @@ function Vehicles() {
       <Table.Td>{vehicle?.name}</Table.Td>
       <Table.Td>{vehicle?.driver}</Table.Td>
       <Table.Td>{vehicle?.type}</Table.Td>
-      <Table.Td>{vehicle?.owner ?? 'PCEX'}</Table.Td>
+      <Table.Td>{vehicle?.owner ?? 'PCEx'}</Table.Td>
       <Table.Td>{formatIsoDate(vehicle?.created_at)}</Table.Td>
       <Table.Td>
         <Badge color={getVehicleStatusDisplay(vehicle.status).color}>
