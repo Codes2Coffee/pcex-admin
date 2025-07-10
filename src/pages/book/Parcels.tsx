@@ -1,7 +1,7 @@
 import ContentWrapper from '@/components/ContentWrapper';
 import DynamicTable, { TabConfig } from '@/components/DynamicTable';
 import ParcelDetailsModal from '@/components/transactions/ParcelDetailsModal';
-import { useDelete, useGet } from '@/hooks/react-query/react-query';
+import { useDelete, useGet, usePatch } from '@/hooks/react-query/react-query';
 import useDashboardSelector from '@/hooks/useDashboardSelector';
 import { useParcelDetailsModal } from '@/hooks/useParcelDetailsModal';
 import { getParcelStatus } from '@/utils';
@@ -27,6 +27,7 @@ import {
   IconArrowUp,
   IconDotsVertical,
   IconEye,
+  IconPackageExport,
   IconPencil,
   IconTrash,
 } from '@tabler/icons-react';
@@ -38,11 +39,14 @@ import { DynamicModal } from '@/components/DynamicModal';
 import { useAuth } from '@/components/AuthProvider';
 import ReportIssueModal from '@/components/transactions/ReportIssueModal';
 import ResolveIssueModal from '@/components/transactions/ResolveIssueModal';
+import { hasPermission } from '@/utils/permission';
+import { PermissionAdminModules } from '@/constants/permissions';
+import Can from '@/components/Can';
 // import { useNavigate } from 'react-router';
 
 function Parcels() {
   useDashboardSelector('parcel-management');
-  const { currentUser } = useAuth();
+  const { currentUser, permissions } = useAuth();
   const { showParcelDetailsModal, viewClose, viewId, viewOpened } =
     useParcelDetailsModal();
   //
@@ -54,6 +58,7 @@ function Parcels() {
     useDisclosure();
   const [resolveOpened, { open: resolveOpen, close: resolveClose }] =
     useDisclosure();
+  const [pickOpened, { open: pickOpen, close: pickClose }] = useDisclosure();
   //
   const [edit, setEdit] = useState('');
   const [deleteId, setDeleteId] = useState('');
@@ -64,6 +69,7 @@ function Parcels() {
     status?: number;
     trackingNumber: string;
   }>({ id: '', status: undefined, trackingNumber: '' });
+  const [pickupRef, setPickupRef] = useState('');
 
   //
   const [unassignedParams, setUnassignedParams] = useState({
@@ -137,6 +143,8 @@ function Parcels() {
   const { mutate: deleteMutate, isPending: deletePending } = useDelete(
     `/admin/parcel/${deleteId}`,
   );
+  const { mutate: pickupMutate, isPending: pickupPending } =
+    usePatch(`/admin/parcel/pickup`);
 
   const Rows = ({ data, type }: { data: any; type?: string }) => (
     <Table.Tr key={data._id}>
@@ -194,66 +202,99 @@ function Parcels() {
           </Menu.Target>
           <Menu.Dropdown>
             <Menu.Label>Actions</Menu.Label>
-            <Menu.Item
-              leftSection={<IconEye size={14} />}
-              onClick={() => {
-                showParcelDetailsModal(data._id);
-              }}
-            >
-              View Details
-            </Menu.Item>
-            {type === 'unassigned' && (
-              <>
-                <Menu.Item
-                  leftSection={<IconPencil size={14} />}
-                  onClick={() => {
-                    setEdit(data?._id);
-                    open();
-                  }}
-                >
-                  Edit
-                </Menu.Item>
-                <Menu.Label>Danger zone</Menu.Label>
-                <Menu.Item
-                  color="red"
-                  leftSection={<IconTrash size={14} />}
-                  onClick={() => {
-                    setDeleteId(data?._id);
-                    deleteOpen();
-                  }}
-                >
-                  Delete
-                </Menu.Item>
-              </>
-            )}
-            <Menu.Item
-              leftSection={<IconAlertHexagon size={14} />}
-              color="orange"
-              onClick={() => {
-                setReportId({
-                  id: data?._id,
-                  trackingNumber: data?.tracking_number,
-                });
-                reportOpen();
-              }}
-            >
-              Report Issue
-            </Menu.Item>
-            {[7, 8, 9].includes(data?.status) && (
+            {data.status === 3 &&
+              data?.current_hub?._id === data?.destination_hub_id &&
+              data?.current_hub?._id === currentUser?.hub?._id && (
+                <>
+                  <Can I={PermissionAdminModules.parcel.PICKUP}>
+                    <Menu.Item
+                      leftSection={<IconPackageExport size={14} />}
+                      color="green"
+                      onClick={() => {
+                        setPickupRef(data?.tracking_number);
+                        pickOpen();
+                      }}
+                    >
+                      Pick-up
+                    </Menu.Item>
+                  </Can>
+                </>
+              )}
+            <Can I={PermissionAdminModules.parcel.DETAILS}>
               <Menu.Item
-                leftSection={<IconAlertHexagon size={14} />}
-                color="teal"
+                leftSection={<IconEye size={14} />}
                 onClick={() => {
-                  setResolveData({
-                    id: data?._id,
-                    status: data?.status,
-                    trackingNumber: data?.tracking_number,
-                  });
-                  resolveOpen();
+                  showParcelDetailsModal(data._id);
                 }}
               >
-                Resolve Issue
+                View Details
               </Menu.Item>
+            </Can>
+            {type === 'unassigned' && (
+              <>
+                <Can I={PermissionAdminModules.parcel.UPDATE}>
+                  <Menu.Item
+                    leftSection={<IconPencil size={14} />}
+                    onClick={() => {
+                      setEdit(data?._id);
+                      open();
+                    }}
+                  >
+                    Edit
+                  </Menu.Item>
+                </Can>
+
+                <Can I={PermissionAdminModules.parcel.DELETE}>
+                  <>
+                    <Menu.Label>Danger zone</Menu.Label>
+                    <Menu.Item
+                      color="red"
+                      leftSection={<IconTrash size={14} />}
+                      onClick={() => {
+                        setDeleteId(data?._id);
+                        deleteOpen();
+                      }}
+                    >
+                      Delete
+                    </Menu.Item>
+                  </>
+                </Can>
+              </>
+            )}
+            <Can I={PermissionAdminModules.parcel.RESOLVE_ISSUE}>
+              <Menu.Item
+                leftSection={<IconAlertHexagon size={14} />}
+                color="orange"
+                onClick={() => {
+                  setReportId({
+                    id: data?._id,
+                    trackingNumber: data?.tracking_number,
+                  });
+                  reportOpen();
+                }}
+              >
+                Report Issue
+              </Menu.Item>
+            </Can>
+            {[7, 8, 9].includes(data?.status) && (
+              <>
+                <Can I={PermissionAdminModules.parcel.RESOLVE_ISSUE}>
+                  <Menu.Item
+                    leftSection={<IconAlertHexagon size={14} />}
+                    color="teal"
+                    onClick={() => {
+                      setResolveData({
+                        id: data?._id,
+                        status: data?.status,
+                        trackingNumber: data?.tracking_number,
+                      });
+                      resolveOpen();
+                    }}
+                  >
+                    Resolve Issue
+                  </Menu.Item>
+                </Can>
+              </>
             )}
           </Menu.Dropdown>
         </Menu>
@@ -383,7 +424,14 @@ function Parcels() {
       onExport: () => {
         console.log('Export');
       },
-      onAddNew: open,
+      onAddNew:
+        currentUser?.super_user ||
+        hasPermission({
+          I: PermissionAdminModules.parcel.CREATE,
+          permissions: permissions,
+        })
+          ? () => open()
+          : undefined,
       emptyMessage: 'No unassigned parcels to display.',
       setParams: setUnassignedParams,
       params: unassignedParams,
@@ -476,7 +524,14 @@ function Parcels() {
         },
         'Action',
       ],
-      onAddNew: open,
+      onAddNew:
+        currentUser?.super_user ||
+        hasPermission({
+          I: PermissionAdminModules.parcel.CREATE,
+          permissions,
+        })
+          ? () => open()
+          : undefined,
       onSearch: (value: any) => {
         setAssignedParams((prev) => ({ ...prev, search: value }));
       },
@@ -569,7 +624,14 @@ function Parcels() {
         },
         'Action',
       ],
-      onAddNew: open,
+      onAddNew:
+        currentUser?.super_user ||
+        hasPermission({
+          I: PermissionAdminModules.parcel.CREATE,
+          permissions: permissions,
+        })
+          ? () => open()
+          : undefined,
       onSearch: (value: any) => {
         setActiveParams((prev) => ({ ...prev, search: value }));
       },
@@ -662,7 +724,14 @@ function Parcels() {
         },
         'Action',
       ],
-      onAddNew: open,
+      onAddNew:
+        currentUser?.super_user ||
+        hasPermission({
+          I: PermissionAdminModules.parcel.CREATE,
+          permissions: permissions,
+        })
+          ? () => open()
+          : undefined,
       onSearch: (value: any) => {
         setArriveParams((prev) => ({ ...prev, search: value }));
       },
@@ -755,7 +824,14 @@ function Parcels() {
         },
         'Action',
       ],
-      onAddNew: open,
+      onAddNew:
+        currentUser?.super_user ||
+        hasPermission({
+          I: PermissionAdminModules.parcel.CREATE,
+          permissions: permissions,
+        })
+          ? () => open()
+          : undefined,
       onSearch: (value: any) => {
         setCompletedParams((prev) => ({ ...prev, search: value }));
       },
@@ -848,7 +924,14 @@ function Parcels() {
         },
         'Action',
       ],
-      onAddNew: open,
+      onAddNew:
+        currentUser?.super_user ||
+        hasPermission({
+          I: PermissionAdminModules.parcel.CREATE,
+          permissions: permissions,
+        })
+          ? () => open()
+          : undefined,
       onSearch: (value: any) => {
         setIssuesParams((prev) => ({ ...prev, search: value }));
       },
@@ -970,6 +1053,40 @@ function Parcels() {
             arriveRefetch();
             issueRefetch();
           }}
+        />
+      )}
+      {pickOpened && (
+        <DynamicModal
+          onClose={() => {
+            setPickupRef('');
+            pickClose();
+          }}
+          opened={pickOpened}
+          title={`Confirm pick-up (${pickupRef})`}
+          type="info"
+          description="Are you sure the customer has picked up this parcel?"
+          onCancel={() => {
+            setPickupRef('');
+            pickClose();
+          }}
+          onProceed={() => {
+            pickupMutate(
+              { ref: pickupRef },
+              {
+                onSuccess: () => {
+                  successNotification('Parcel updated successfully.');
+                  unassignedRefetch();
+                  pickClose();
+                },
+                onError: (e: any) => {
+                  errorNotification(
+                    `Something went wrong while updating parcel. ${e?.code ? e?.code : e?.message?.[0] ? e?.message?.[0] : ''}`,
+                  );
+                },
+              },
+            );
+          }}
+          proceedLoading={pickupPending}
         />
       )}
     </ContentWrapper>

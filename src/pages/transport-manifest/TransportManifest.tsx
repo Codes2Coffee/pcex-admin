@@ -317,7 +317,7 @@ function TransportManifest() {
         console.log('Export');
       },
       onAddNew:
-        currentUser?.super_user &&
+        currentUser?.super_user ||
         hasPermission({
           I: PermissionAdminModules.transport.CREATE,
           permissions: permissions,
@@ -355,7 +355,7 @@ function TransportManifest() {
         console.log('Export');
       },
       onAddNew:
-        currentUser?.super_user &&
+        currentUser?.super_user ||
         hasPermission({
           I: PermissionAdminModules.transport.CREATE,
           permissions: permissions,
@@ -393,7 +393,7 @@ function TransportManifest() {
         console.log('Export');
       },
       onAddNew:
-        currentUser?.super_user &&
+        currentUser?.super_user ||
         hasPermission({
           I: PermissionAdminModules.transport.CREATE,
           permissions: permissions,
@@ -431,7 +431,7 @@ function TransportManifest() {
         console.log('Export');
       },
       onAddNew:
-        currentUser?.super_user &&
+        currentUser?.super_user ||
         hasPermission({
           I: PermissionAdminModules.transport.CREATE,
           permissions: permissions,
