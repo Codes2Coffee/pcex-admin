@@ -3,6 +3,7 @@ import Can from '@/components/Can';
 import { PermissionAdminModules } from '@/constants/permissions';
 import { errorNotification, successNotification } from '@/helpers/notification';
 import { useGet, usePatch } from '@/hooks/react-query/react-query';
+import { usePermissions } from '@/hooks/usePermission';
 import { Grid, Group, NumberInput, Paper } from '@mantine/core';
 import { useForm } from '@mantine/form';
 import { useEffect } from 'react';
@@ -17,6 +18,7 @@ interface CalculationValues {
 }
 
 function Calculations() {
+  const { hasPermission } = usePermissions();
   const { mutate, isPending } = usePatch('/admin/settings/profit-distribution');
   const { data } = useGet('/admin/settings/profit-distribution', [
     'getCalculations',
@@ -40,6 +42,14 @@ function Calculations() {
   }, [data]);
 
   const handleSubmit = (values: CalculationValues) => {
+    if (
+      !hasPermission(PermissionAdminModules.settings.update_profit_distribution)
+    ) {
+      errorNotification(
+        'You do not have permission to update profit distribution settings.',
+      );
+      return;
+    }
     mutate(values, {
       onSuccess: () => {
         successNotification('Successfully updated calculation values.');
