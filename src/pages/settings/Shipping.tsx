@@ -3,6 +3,7 @@ import Can from '@/components/Can';
 import { PermissionAdminModules } from '@/constants/permissions';
 import { errorNotification, successNotification } from '@/helpers/notification';
 import { usePost } from '@/hooks/react-query/react-query';
+import { usePermissions } from '@/hooks/usePermission';
 import {
   Flex,
   Grid,
@@ -21,6 +22,7 @@ interface Props {
 
 function Shipping({ settingsData }: Props) {
   const { mutate, isPending } = usePost('/admin/settings/shipping');
+  const { hasPermission } = usePermissions();
   const initialShippingSettings = {
     shipping_base_rate: 0,
     shipping_weight_fee: {
@@ -84,6 +86,12 @@ function Shipping({ settingsData }: Props) {
   }, [settingsData]);
 
   const handleSubmit = (values: typeof form.values) => {
+    if (!hasPermission(PermissionAdminModules.settings.update_shipping)) {
+      errorNotification(
+        'You do not have permission to update shipping settings.',
+      );
+      return;
+    }
     console.log('Shipping Settings:', values);
     mutate(values, {
       onSuccess: () => {

@@ -26,7 +26,6 @@ import { useDashboardStore } from '../../store/useDashboardStore';
 import { useNavigate } from 'react-router';
 import { useAuth } from '../AuthProvider';
 import PCEXLOGO from '../../assets/svg/dashboard-logo.svg';
-import { useGet } from '@/hooks/react-query/react-query';
 import { PermissionAdminModules } from '@/constants/permissions';
 import { hasPermission } from '@/utils/permission';
 
@@ -171,9 +170,6 @@ function Sidenav() {
   const { selected, setSelected } = useDashboardStore();
   const navigate = useNavigate();
   const { handleLogout, permissions, currentUser } = useAuth();
-  const { data: userData } = useGet('/admin/user/profile', [
-    'getCurrentProfile',
-  ]);
 
   const handleLinkClick = (id: string, href?: string) => {
     setSelected(id);
@@ -194,7 +190,37 @@ function Sidenav() {
               permissions: permissions,
             })
           : true);
+
+      const hasPermissionsChildren = hasSublinks
+        ? item.sublinks!.some(
+            (subLink) =>
+              currentUser?.super_user ||
+              (subLink.requiredPermissions
+                ? hasPermission({
+                    I: subLink.requiredPermissions,
+                    permissions: permissions,
+                  })
+                : true),
+          )
+        : true;
+      if (!hasPermissionsMain && (!hasSublinks || !hasPermissionsChildren)) {
+        return null;
+      }
       if (hasSublinks) {
+        const filteredSublinks = item.sublinks!.filter((subLink) => {
+          return (
+            currentUser?.super_user ||
+            (subLink.requiredPermissions
+              ? hasPermission({
+                  I: subLink.requiredPermissions,
+                  permissions: permissions,
+                })
+              : true)
+          );
+        });
+        if (filteredSublinks.length === 0) {
+          return null;
+        }
         return (
           <NavLink
             key={item.id}
@@ -226,29 +252,17 @@ function Sidenav() {
             })}
             active={
               isActive ||
-              item.sublinks!.some((link) =>
+              filteredSublinks.some((link) =>
                 location.pathname.includes(link.href!),
               )
             }
             onClick={() => handleLinkClick(item.id)}
-            defaultOpened={item.sublinks!.some((link) =>
+            defaultOpened={filteredSublinks.some((link) =>
               location.pathname.includes(link.href!),
             )}
           >
-            {item.sublinks!.map((subLink) => {
+            {filteredSublinks.map((subLink) => {
               const isSubLinkActive = selected === subLink.id;
-              const hasPermissions =
-                currentUser?.super_user ||
-                (subLink.requiredPermissions
-                  ? hasPermission({
-                      I: subLink.requiredPermissions,
-                      permissions: permissions,
-                    })
-                  : true);
-
-              if (!hasPermissions) {
-                return null;
-              }
 
               return (
                 <NavLink
@@ -275,28 +289,26 @@ function Sidenav() {
           </NavLink>
         );
       }
-      if (hasPermissionsMain) {
-        return (
-          <NavLink
-            key={item.id}
-            px={40}
-            py={15}
-            label={item.label}
-            leftSection={item.icon}
-            disabled={item.enabled != undefined ? !item.enabled : false}
-            color="orange"
-            variant="light"
-            c={isActive ? '#FF4500' : 'defaultBlue.9'}
-            styles={() => ({
-              root: {
-                borderLeft: isActive ? '4px solid #FF4500' : '0px',
-              },
-            })}
-            active={isActive}
-            onClick={() => handleLinkClick(item.id, item.href)}
-          />
-        );
-      }
+      return (
+        <NavLink
+          key={item.id}
+          px={40}
+          py={15}
+          label={item.label}
+          leftSection={item.icon}
+          disabled={item.enabled != undefined ? !item.enabled : false}
+          color="orange"
+          variant="light"
+          c={isActive ? '#FF4500' : 'defaultBlue.9'}
+          styles={() => ({
+            root: {
+              borderLeft: isActive ? '4px solid #FF4500' : '0px',
+            },
+          })}
+          active={isActive}
+          onClick={() => handleLinkClick(item.id, item.href)}
+        />
+      );
     });
   };
   return (
@@ -307,7 +319,7 @@ function Sidenav() {
         </Box>
         <Box bg={'#F7FAFE'} py={24} px={32} mt={40}>
           <Text fs={'20'} fw={'600'}>
-            {userData?.super_user ? 'SUPER ADMIN' : 'ADMIN'}
+            {currentUser?.super_user ? 'SUPER ADMIN' : 'ADMIN'}
           </Text>
         </Box>
         <Space h={40} />

@@ -57,9 +57,7 @@ function Receiver({
   );
   //
   useEffect(() => {
-    setRegionsState(
-      regionsData?.filter((val: any) => [4, 6, 14].includes(val.id)),
-    );
+    setRegionsState(regionsData);
   }, [regionsData]);
 
   useEffect(() => {
