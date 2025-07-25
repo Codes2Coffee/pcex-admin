@@ -3,6 +3,7 @@ import Can from '@/components/Can';
 import { PermissionAdminModules } from '@/constants/permissions';
 import { errorNotification, successNotification } from '@/helpers/notification';
 import { usePost } from '@/hooks/react-query/react-query';
+import { usePermissions } from '@/hooks/usePermission';
 import { Flex, Grid, Group, NumberInput, Paper, Text } from '@mantine/core';
 import { useForm } from '@mantine/form';
 import { useEffect } from 'react';
@@ -12,6 +13,7 @@ interface Props {
 }
 
 function Package({ settingsData }: Props) {
+  const { hasPermission } = usePermissions();
   const { mutate, isPending } = usePost('/admin/settings/package-size');
   const initialPackageSizes = {
     pouch_sm: { length: 0, width: 0, height: 0 },
@@ -42,7 +44,12 @@ function Package({ settingsData }: Props) {
   }, [settingsData]);
 
   const handleSubmit = (values: typeof form.values) => {
-    console.log('Shipping Settings:', values);
+    if (!hasPermission(PermissionAdminModules.settings.update_package_size)) {
+      errorNotification(
+        'You do not have permission to update package settings.',
+      );
+      return;
+    }
     mutate(values, {
       onSuccess: () => {
         successNotification('Successfully updated package settings.');

@@ -25,43 +25,48 @@ function Receiver({
   edit,
   parcelData,
 }: Props) {
+  // State for address components
   const [regionsState, setRegionsState] = useState<Region[]>([]);
   const [provincesState, setProvincesState] = useState<Province[]>([]);
   const [citiesState, setCitiesState] = useState<City[]>([]);
   const [brgysState, setBrgysState] = useState<Brgy[]>([]);
-  //
+
+  // Selected address values
   const [selectedRegion, setSelectedRegion] = useState('');
   const [selectedProvince, setSelectedProvince] = useState('');
   const [selectedCity, setSelectedCity] = useState('');
   const [selectedBrgy, setSelectedBrgy] = useState('');
-  //
+
+  // Data fetching hooks
   const { data: hubSelect } = useGet('/admin/hub/select', ['getHubSelect']);
   const { data: regionsData } = useGet('/address/regions', ['getRegions']);
-  const { data: provinceData } = useGet(
+  const { data: provinceData, refetch: provinceRefetch } = useGet(
     '/address/province',
-    ['getProvinces'],
+    ['getProvinces', selectedRegion],
     { 'filter.main_region_id': `$eq:${selectedRegion}` },
     !!selectedRegion,
   );
-  const { data: citiesData } = useGet(
+  const { data: citiesData, refetch: cityRefetch } = useGet(
     '/address/city',
-    ['getCities'],
+    ['getCities', selectedProvince],
     { 'filter.main_province_id': `$eq:${selectedProvince}` },
     !!selectedProvince,
   );
-  const { data: brgydata } = useGet(
+  const { data: brgydata, refetch: brgyRefetch } = useGet(
     '/address/barangay',
-    ['getBarangays'],
+    ['getBarangays', selectedCity],
     { 'filter.main_city_id': `$eq:${selectedCity}` },
     !!selectedCity,
   );
-  //
+
+  // Set regions data when loaded
   useEffect(() => {
-    setRegionsState(
-      regionsData?.filter((val: any) => [4, 6, 14].includes(val.id)),
-    );
+    if (regionsData) {
+      setRegionsState(regionsData);
+    }
   }, [regionsData]);
 
+  // Handle provinces data
   useEffect(() => {
     if (provinceData) {
       const uniqueProvinces = Array.from(
@@ -72,29 +77,24 @@ function Receiver({
       ).map(([, value]: any) => value);
 
       setProvincesState(uniqueProvinces);
-
-      setSelectedProvince('');
-      setSelectedCity('');
-      setSelectedBrgy('');
     }
   }, [provinceData]);
 
+  // Handle cities data
   useEffect(() => {
     if (citiesData) {
       setCitiesState(citiesData);
-      setSelectedCity('');
-      setSelectedBrgy('');
     }
   }, [citiesData]);
 
+  // Handle barangays data
   useEffect(() => {
     if (brgydata) {
       setBrgysState(brgydata);
-      setSelectedBrgy('');
     }
   }, [brgydata]);
-  //
 
+  // Form initialization
   const form = useForm<ReceiverForm>({
     initialValues: data || {
       receiver: {
@@ -131,103 +131,116 @@ function Receiver({
     },
   });
 
+  // Load parcel data in edit mode
   useEffect(() => {
-    if (
-      edit &&
-      parcelData &&
-      !receiverEdit &&
-      regionsState &&
-      provincesState &&
-      citiesState &&
-      brgysState
-    ) {
-      form.setFieldValue('destination_hub', parcelData.destination_hub ?? '');
-      form.setFieldValue('receiver', parcelData.receiver ?? '');
-      form.setFieldValue(
-        'receiver_address.addressLine',
-        parcelData.receiver_address.addressLine ?? '',
-      );
-      form.setFieldValue(
-        'receiver_address.region',
-        parcelData.receiver_address.region.main_id ?? '',
-      );
-      form.setFieldValue(
-        'receiver_address.province',
-        parcelData.receiver_address.province.main_id ?? '',
-      );
-      form.setFieldValue(
-        'receiver_address.city',
-        parcelData.receiver_address.city.main_id ?? '',
-      );
-      form.setFieldValue(
-        'receiver_address.barangay',
-        parcelData.receiver_address.barangay.main_id ?? '',
-      );
-      form.setFieldValue(
-        'receiver_address.postal_code',
-        parcelData.receiver_address.postal_code ?? '',
-      );
-      form.setFieldValue(
-        'receiver_address.note',
-        parcelData.receiver_address.note ?? '',
-      );
-      setSelectedRegion(parcelData.receiver_address.region.main_id ?? '');
-      setSelectedProvince(parcelData.receiver_address.province.main_id ?? '');
-      setSelectedCity(parcelData.receiver_address.city.main_id ?? '');
-      setSelectedBrgy(parcelData.receiver_address.barangay.main_id ?? '');
-      const currentregion = regionsState.find(
-        (reg) => reg.main_id === parcelData.receiver_address.region.main_id,
-      );
-      const currentProvince = provincesState.find(
-        (prov) => prov.main_id === parcelData.receiver_address.province.main_id,
-      );
-      const currentCity = citiesState.find(
-        (city) => city.main_id === parcelData.receiver_address.city.main_id,
-      );
-      const currentBrgy = brgysState.find(
-        (brgy) => brgy.main_id === parcelData.receiver_address.barangay.main_id,
-      );
-      setSelectedAddress((prev) => ({
-        ...prev,
-        receiver: {
-          ...prev.receiver,
-          region: currentregion?.region_name ?? '',
-          province: currentProvince?.province_name ?? '',
-          city: currentCity?.city_name ?? '',
-          barangay: currentBrgy?.barangay_name ?? '',
-        },
-      }));
-    }
-  }, [edit, parcelData, regionsState, provincesState, citiesState, brgysState]);
+    const loadParcelData = async () => {
+      if (!edit || !parcelData || receiverEdit || !regionsState?.length) return;
 
+      try {
+        // Set basic form values
+        form.setValues({
+          destination_hub: parcelData.destination_hub ?? '',
+          receiver: parcelData.receiver ?? '',
+          receiver_address: {
+            ...parcelData.receiver_address,
+            region: parcelData.receiver_address.region.main_id ?? '',
+            province: parcelData.receiver_address.province.main_id ?? '',
+            city: parcelData.receiver_address.city.main_id ?? '',
+            barangay: parcelData.receiver_address.barangay.main_id ?? '',
+          },
+        });
+
+        // Set selected address values
+        const regionId = parcelData.receiver_address.region.main_id;
+        if (regionId) {
+          setSelectedRegion(regionId);
+
+          // Wait for provinces to load
+          await provinceRefetch();
+
+          const provinceId = parcelData.receiver_address.province.main_id;
+          if (provinceId) {
+            setSelectedProvince(provinceId);
+
+            // Wait for cities to load
+            await cityRefetch();
+
+            const cityId = parcelData.receiver_address.city.main_id;
+            if (cityId) {
+              setSelectedCity(cityId);
+
+              // Wait for barangays to load
+              await brgyRefetch();
+
+              const barangayId = parcelData.receiver_address.barangay.main_id;
+              if (barangayId) {
+                setSelectedBrgy(barangayId);
+              }
+            }
+          }
+        }
+
+        // Update selected address names
+        const currentRegion = regionsState.find(
+          (reg) => reg.main_id === regionId,
+        );
+        const currentProvince = provincesState.find(
+          (prov) =>
+            prov.main_id === parcelData.receiver_address.province.main_id,
+        );
+        const currentCity = citiesState.find(
+          (city) => city.main_id === parcelData.receiver_address.city.main_id,
+        );
+        const currentBrgy = brgysState.find(
+          (brgy) =>
+            brgy.main_id === parcelData.receiver_address.barangay.main_id,
+        );
+
+        setSelectedAddress((prev) => ({
+          ...prev,
+          receiver: {
+            ...prev.receiver,
+            region: currentRegion?.region_name ?? '',
+            province: currentProvince?.province_name ?? '',
+            city: currentCity?.city_name ?? '',
+            barangay: currentBrgy?.barangay_name ?? '',
+          },
+        }));
+      } catch (error) {
+        console.error('Error loading parcel data:', error);
+      }
+    };
+
+    loadParcelData();
+  }, [edit, parcelData, regionsState]);
+
+  // Handle receiver edit mode
   useEffect(() => {
     if (receiverEdit) {
-      if (citiesState && data.receiver_address.region) {
+      form.setValues(data);
+
+      if (data.receiver_address.region) {
         setSelectedRegion(data.receiver_address.region);
       }
-      if (data.receiver_address.province && provincesState) {
+      if (data.receiver_address.province) {
         setSelectedProvince(data.receiver_address.province);
       }
-      if (data.receiver_address.city && citiesState) {
+      if (data.receiver_address.city) {
         setSelectedCity(data.receiver_address.city);
       }
-      if (data.receiver_address.barangay && brgysState) {
+      if (data.receiver_address.barangay) {
         setSelectedBrgy(data.receiver_address.barangay);
       }
     }
-  }, [
-    data,
-    citiesState,
-    provincesState,
-    regionsState,
-    brgysState,
-    receiverEdit,
-  ]);
+  }, [receiverEdit, data]);
+
+  // Reset receiver edit flag when address is fully loaded
   useEffect(() => {
     if (receiverEdit && selectedBrgy) {
       setReceiverEdit(false);
     }
-  }, [selectedBrgy, receiverEdit]);
+  }, [receiverEdit, selectedBrgy]);
+
   return (
     <form id="step-2-form" onSubmit={form.onSubmit(onSubmit)}>
       <Stack>
@@ -379,6 +392,7 @@ function Receiver({
                 setSelectedBrgy('');
                 setSelectedProvince(val ?? '');
               }}
+              disabled={!selectedRegion}
             />
           </Grid.Col>
           <Grid.Col span={6}>
@@ -410,6 +424,7 @@ function Receiver({
                 setSelectedBrgy('');
                 setSelectedCity(val ?? '');
               }}
+              disabled={!selectedProvince}
             />
           </Grid.Col>
           <Grid.Col span={6}>
@@ -439,6 +454,7 @@ function Receiver({
                 form.setFieldValue('receiver_address.barangay', val ?? '');
                 setSelectedBrgy(val ?? '');
               }}
+              disabled={!selectedCity}
             />
           </Grid.Col>
           <Grid.Col span={12}>
