@@ -312,6 +312,7 @@ function CreateBooking({ close, opened, edit, refetch }: Props) {
     } = mergedData;
 
     const { email: receiverEmail, ...newReceiver } = receiver;
+    const { email: senderEmail, ...newSender } = sender;
 
     const { amount, type, ...newPaymentValues }: any = payment;
 
@@ -342,8 +343,8 @@ function CreateBooking({ close, opened, edit, refetch }: Props) {
         ...newPaymentValues,
       },
       sender: {
-        ...sender,
-        ...(sender.email ? { email: sender.email } : {}),
+        ...newSender,
+        ...(senderEmail ? { email: senderEmail } : {}),
       },
       receiver: {
         ...newReceiver,
