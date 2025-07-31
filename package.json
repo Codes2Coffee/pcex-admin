@@ -12,7 +12,9 @@
     "lint": "eslint \"**/*.{ts,tsx}\"",
     "preview": "vite preview",
     "start": "npx serve -s dist -l tcp://0.0.0.0:3000",
-    "deploy:dev": "npm run build && firebase deploy"
+    "deploy:dev": "vite build --mode development && firebase deploy",
+    "deploy:uat": "vite build --mode uat && firebase deploy",
+    "deploy:prod": "vite build --mode production && firebase deploy"
   },
   "dependencies": {
     "@mantine/carousel": "^7.15.2",
