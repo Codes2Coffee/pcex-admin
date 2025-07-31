@@ -16,7 +16,7 @@ export function usePermissions() {
     any: boolean = true
   ): boolean => {
     // Admin check first for performance (short-circuit)
-    if (currentUser?.isAdmin) return true;
+    if (currentUser?.super_user) return true;
 
     if (Array.isArray(requiredPermissions)) {
       return any
