@@ -104,8 +104,6 @@ const Login: FunctionComponent = () => {
                     c={'#fff'}
                     style={{
                       fontStyle: 'italic',
-                      fontSize: '60px',
-                      lineHeight: '70px',
                       textAlign: 'center',
                     }}
                     maw={{
@@ -116,14 +114,38 @@ const Login: FunctionComponent = () => {
                       xs: '90%',
                     }}
                     fw={600}
+                    fz={{
+                      xl: 50,
+                      lg: 40,
+                      md: 30,
+                      sm: 20,
+                      xs: 24,
+                    }}
+                    lh={{
+                      xl: '70px',
+                      lg: '60px',
+                      md: '50px',
+                      sm: '40px',
+                      xs: '30px',
+                    }}
                   >
                     PRECISION IN CARGO EXCELLENCE
                   </Text>
-                  <Flex w={'100%'} justify={'flex-end'}>
+                  <Flex w={'100%'} justify={'center'}>
                     <Image
                       src={Truck}
-                      alt="Decorative"
-                      style={{ width: '80%' }}
+                      alt="Decorative truck"
+                      w={{
+                        base: '100%', // for xs screens
+                        sm: '90%', // for sm screens
+                        md: '80%', // for md screens
+                        lg: '70%', // for lg screens
+                        xl: '60%', // for xl screens
+                      }}
+                      style={{
+                        maxWidth: '600px', // absolute maximum size
+                        objectFit: 'contain',
+                      }}
                     />
                   </Flex>
                 </Stack>

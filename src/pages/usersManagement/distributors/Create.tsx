@@ -23,19 +23,23 @@ function CreateDistributor() {
   const location = useLocation();
   const searchParams = new URLSearchParams(location.search);
   const id = searchParams.get('id');
+
+  // State for address components
   const [regionsState, setRegionsState] = useState<Region[]>([]);
   const [provincesState, setProvincesState] = useState<Province[]>([]);
   const [citiesState, setCitiesState] = useState<City[]>([]);
   const [brgysState, setBrgysState] = useState<Brgy[]>([]);
-  //
+
+  // Selected address values
   const [selectedRegion, setSelectedRegion] = useState('');
   const [selectedProvince, setSelectedProvince] = useState('');
   const [selectedCity, setSelectedCity] = useState('');
   const [selectedBrgy, setSelectedBrgy] = useState('');
-  //
-  const { data: regionsData } = useGet('/address/regions', ['getRegions']);
+
+  // Data fetching hooks
+  const { data: regionsData } = useGet('/address/regions', ['getRegions', id]);
   const { mutate, isPending } = usePost('/admin/hub');
-  const { data: hubData, isLoading } = useGet(
+  const { data: hubData, isLoading: isHubLoading } = useGet(
     `/admin/hub/${id}`,
     ['getHub'],
     undefined,
@@ -44,67 +48,29 @@ function CreateDistributor() {
   const { mutate: updateHub, isPending: updatePending } = usePatch(
     `/admin/hub/${id}`,
   );
-  const { data: provinceData } = useGet(
+  const { data: provinceData, refetch: provinceRefetch } = useGet(
     '/address/province',
-    ['getProvinces'],
+    ['getProvinces', selectedRegion],
     { 'filter.main_region_id': `$eq:${selectedRegion}` },
     !!selectedRegion,
   );
-  const { data: citiesData } = useGet(
+  const { data: citiesData, refetch: cityRefetch } = useGet(
     '/address/city',
-    ['getCities'],
+    ['getCities', selectedProvince],
     { 'filter.main_province_id': `$eq:${selectedProvince}` },
     !!selectedProvince,
   );
-  const { data: brgydata } = useGet(
+  const { data: brgydata, refetch: brgyRefetch } = useGet(
     '/address/barangay',
-    ['getBarangays'],
+    ['getBarangays', selectedCity],
     { 'filter.main_city_id': `$eq:${selectedCity}` },
     !!selectedCity,
   );
-
   const { data: dfoData } = useGet('/admin/hub/select?type=district', [
     'getDfoSelect',
   ]);
 
-  //
-  useEffect(() => {
-    setRegionsState(regionsData);
-  }, [regionsData]);
-
-  useEffect(() => {
-    if (provinceData) {
-      const uniqueProvinces = Array.from(
-        provinceData?.reduce((map: any, item: any) => {
-          map.set(item.province_code, item);
-          return map;
-        }, new Map<string, Province>()),
-      ).map(([, value]: any) => value);
-
-      setProvincesState(uniqueProvinces);
-
-      setSelectedProvince('');
-      setSelectedCity('');
-      setSelectedBrgy('');
-    }
-  }, [provinceData]);
-
-  useEffect(() => {
-    if (citiesData) {
-      setCitiesState(citiesData);
-      setSelectedCity('');
-      setSelectedBrgy('');
-    }
-  }, [citiesData]);
-
-  useEffect(() => {
-    if (brgydata) {
-      setBrgysState(brgydata);
-      setSelectedBrgy('');
-    }
-  }, [brgydata]);
-  //
-  // form
+  // Form initialization
   const form = useForm({
     initialValues: {
       name: '',
@@ -140,74 +106,125 @@ function CreateDistributor() {
     },
   });
 
-  //
-  console.log(hubData);
+  // Effect to set regions data when loaded
   useEffect(() => {
-    if (
-      !isLoading &&
-      hubData &&
-      regionsState &&
-      provincesState &&
-      citiesState &&
-      brgysState
-    ) {
-      form.setFieldValue('name', hubData?.name ?? '');
-      form.setFieldValue('owner_first_name', hubData?.owner_first_name ?? '');
-      form.setFieldValue('owner_middle_name', hubData?.owner_middle_name ?? '');
-      form.setFieldValue('owner_last_name', hubData?.owner_last_name ?? '');
-      form.setFieldValue('phone_number', hubData?.phone_number ?? '');
-      form.setFieldValue('address.region', hubData?.address?.region ?? '');
-      setSelectedRegion(hubData?.address?.region ?? '');
-      form.setFieldValue('address.province', hubData?.address?.province ?? '');
-      setSelectedProvince(hubData?.address?.province ?? '');
-      form.setFieldValue('address.city', hubData?.address?.city ?? '');
-      setSelectedCity(hubData?.address?.city ?? '');
-      form.setFieldValue('address.barangay', hubData?.address?.barangay ?? '');
-      setSelectedBrgy(hubData?.address?.barangay ?? '');
-      form.setFieldValue(
-        'address.addressLine',
-        hubData?.address?.addressLine ?? '',
-      );
-      form.setFieldValue(
-        'address.postal_code',
-        hubData?.address?.postal_code ?? '',
-      );
-      form.setFieldValue('type', hubData?.type.toString() ?? '');
-      form.setFieldValue('co_founder', hubData?.co_founder ?? '');
-      form.setFieldValue('equity_stake', hubData?.equity_stake ?? '');
-      form.setFieldValue('district_hub', hubData?.district_hub ?? '');
-      form.setFieldValue('active', hubData?.active ?? true);
-      form.setFieldValue(
-        'latLng',
-        hubData?.latLng ?? {
-          lat: '',
-          lng: '',
-        },
-      );
+    if (regionsData) {
+      setRegionsState(regionsData);
     }
-  }, [
-    id,
-    hubData,
-    isLoading,
-    regionsState,
-    provincesState,
-    citiesState,
-    brgysState,
-  ]);
-  //
+  }, [regionsData]);
+
+  // Effect to handle provinces data
+  useEffect(() => {
+    if (provinceData) {
+      const uniqueProvinces = Array.from(
+        provinceData?.reduce((map: any, item: any) => {
+          map.set(item.province_code, item);
+          return map;
+        }, new Map<string, Province>()),
+      ).map(([, value]: any) => value);
+
+      setProvincesState(uniqueProvinces);
+    }
+  }, [provinceData]);
+
+  // Effect to handle cities data
+  useEffect(() => {
+    if (citiesData) {
+      setCitiesState(citiesData);
+    }
+  }, [citiesData]);
+
+  // Effect to handle barangays data
+  useEffect(() => {
+    if (brgydata) {
+      setBrgysState(brgydata);
+    }
+  }, [brgydata]);
+
+  // Effect to load hub data in edit mode
+  useEffect(() => {
+    const loadHubData = async () => {
+      if (!id || isHubLoading || !hubData || !regionsData) return;
+
+      try {
+        // Set basic form values
+        form.setValues({
+          ...form.values,
+          name: hubData?.name ?? '',
+          owner_first_name: hubData?.owner_first_name ?? '',
+          owner_middle_name: hubData?.owner_middle_name ?? '',
+          owner_last_name: hubData?.owner_last_name ?? '',
+          phone_number: hubData?.phone_number ?? '',
+          type: hubData?.type?.toString() ?? '',
+          co_founder: hubData?.co_founder ?? false,
+          equity_stake: hubData?.equity_stake ?? '',
+          district_hub: hubData?.district_hub ?? '',
+          active: hubData?.active ?? true,
+          latLng: hubData?.latLng ?? { lat: '', lng: '' },
+        });
+
+        // Load address chain if exists
+        if (hubData?.address) {
+          const { region, province, city, barangay, addressLine, postal_code } =
+            hubData.address;
+
+          // Set region
+          if (region) {
+            form.setFieldValue('address.region', region);
+            setSelectedRegion(region);
+
+            // Wait for provinces to load
+            await provinceRefetch();
+
+            // Set province if available
+            if (province) {
+              form.setFieldValue('address.province', province);
+              setSelectedProvince(province);
+
+              // Wait for cities to load
+              await cityRefetch();
+
+              // Set city if available
+              if (city) {
+                form.setFieldValue('address.city', city);
+                setSelectedCity(city);
+
+                // Wait for barangays to load
+                await brgyRefetch();
+
+                // Set barangay if available
+                if (barangay) {
+                  form.setFieldValue('address.barangay', barangay);
+                  setSelectedBrgy(barangay);
+                }
+              }
+            }
+          }
+
+          // Set address line and postal code
+          form.setFieldValue('address.addressLine', addressLine ?? '');
+          form.setFieldValue('address.postal_code', postal_code ?? '');
+        }
+      } catch (error) {
+        console.error('Error loading hub data:', error);
+      }
+    };
+
+    loadHubData();
+  }, [id, hubData, isHubLoading, regionsData]);
+
   const handleLocationSelect = (lat: number, lng: number) => {
-    console.log('Selected Location:', lat, lng);
     form.setFieldValue('latLng', { lat: lat.toString(), lng: lng.toString() });
   };
-  //
+
   const handleSubmit = (values: any) => {
-    console.log(values);
     const { type, equity_stake, district_hub, ...newvalues } = values;
     newvalues.type = parseInt(type, 10);
 
     if (newvalues.type > 2) {
       newvalues.district_hub = district_hub;
     }
+
     if (newvalues.co_founder) {
       newvalues.equity_stake = parseInt(equity_stake, 10);
     } else {
@@ -236,20 +253,16 @@ function CreateDistributor() {
       });
     }
   };
+
   const locRef = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
-    if (form.errors.latLng) {
-      if (locRef.current) {
-        locRef.current.scrollIntoView({ behavior: 'smooth' });
-      }
+    if (form.errors.latLng && locRef.current) {
+      locRef.current.scrollIntoView({ behavior: 'smooth' });
     }
   }, [form.errors.latLng]);
+
   return (
-    <form
-      onSubmit={(event) =>
-        form.onSubmit(() => handleSubmit(form.values))(event)
-      }
-    >
+    <form onSubmit={form.onSubmit(handleSubmit)}>
       <Stack px={50} mt={50} gap={40}>
         <Flex justify={'space-between'} align={'center'}>
           <Button
@@ -351,18 +364,20 @@ function CreateDistributor() {
                   onChange={(val) => {
                     form.setFieldValue('address.region', val ?? '');
                     form.setFieldValue('address.province', '');
+                    form.setFieldValue('address.city', '');
+                    form.setFieldValue('address.barangay', '');
+                    setSelectedRegion(val ?? '');
                     setSelectedProvince('');
                     setSelectedCity('');
                     setSelectedBrgy('');
-                    setSelectedRegion(val ?? '');
                   }}
                 />
               </Grid.Col>
               <Grid.Col span={6}>
                 <Select
                   allowDeselect={false}
-                  required
                   key={selectedRegion}
+                  required
                   label="Province"
                   placeholder="Select Province"
                   searchable
@@ -374,17 +389,19 @@ function CreateDistributor() {
                   onChange={(val) => {
                     form.setFieldValue('address.province', val ?? '');
                     form.setFieldValue('address.city', '');
+                    form.setFieldValue('address.barangay', '');
+                    setSelectedProvince(val ?? '');
                     setSelectedCity('');
                     setSelectedBrgy('');
-                    setSelectedProvince(val ?? '');
                   }}
+                  disabled={!selectedRegion}
                 />
               </Grid.Col>
               <Grid.Col span={6}>
                 <Select
                   allowDeselect={false}
-                  required
                   key={selectedProvince}
+                  required
                   label="City/Municipality"
                   placeholder="Select City/Municipality"
                   searchable
@@ -396,9 +413,10 @@ function CreateDistributor() {
                   onChange={(val) => {
                     form.setFieldValue('address.city', val ?? '');
                     form.setFieldValue('address.barangay', '');
-                    setSelectedBrgy('');
                     setSelectedCity(val ?? '');
+                    setSelectedBrgy('');
                   }}
+                  disabled={!selectedProvince}
                 />
               </Grid.Col>
               <Grid.Col span={6}>
@@ -418,6 +436,7 @@ function CreateDistributor() {
                     form.setFieldValue('address.barangay', val ?? '');
                     setSelectedBrgy(val ?? '');
                   }}
+                  disabled={!selectedCity}
                 />
               </Grid.Col>
               <Grid.Col span={6}>

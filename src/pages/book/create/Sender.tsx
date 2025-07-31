@@ -9,6 +9,10 @@ import {
 } from '@mantine/core';
 import { useForm } from '@mantine/form';
 import { useEffect, useState } from 'react';
+import { Brgy, City, Province, Region } from '../../../types/address';
+import { SenderForm } from '@/types/values';
+import { useGet } from '@/hooks/react-query/react-query';
+import { SelectedAddress } from './Create';
 
 interface Props {
   data: SenderForm;
@@ -19,10 +23,7 @@ interface Props {
   edit?: string;
   parcelData?: any;
 }
-import { Brgy, City, Province, Region } from '../../../types/address';
-import { SenderForm } from '@/types/values';
-import { useGet } from '@/hooks/react-query/react-query';
-import { SelectedAddress } from './Create';
+
 function Sender({
   data,
   onSubmit,
@@ -34,47 +35,55 @@ function Sender({
 }: Props) {
   const [usePreviousSender, setUsePreviousSender] = useState(false);
   const [hasLastSender, setHasLastSender] = useState(false);
-  //
+
+  // State for address components
   const [regionsState, setRegionsState] = useState<Region[]>([]);
   const [provincesState, setProvincesState] = useState<Province[]>([]);
   const [citiesState, setCitiesState] = useState<City[]>([]);
   const [brgysState, setBrgysState] = useState<Brgy[]>([]);
-  //
+
+  // Selected address values
   const [selectedRegion, setSelectedRegion] = useState('');
   const [selectedProvince, setSelectedProvince] = useState('');
   const [selectedCity, setSelectedCity] = useState('');
   const [selectedBrgy, setSelectedBrgy] = useState('');
-  //
+
+  // Data fetching hooks
   const { data: hubSelect } = useGet('/admin/hub/select', ['getHubSelect']);
   const { data: regionsData } = useGet('/address/regions', ['getRegions']);
-  const { data: provinceData } = useGet(
+  const { data: provinceData, refetch: provinceRefetch } = useGet(
     '/address/province',
-    ['getProvinces'],
+    ['getProvinces', selectedRegion],
     { 'filter.main_region_id': `$eq:${selectedRegion}` },
     !!selectedRegion,
   );
-  const { data: citiesData } = useGet(
+  const { data: citiesData, refetch: cityRefetch } = useGet(
     '/address/city',
-    ['getCities'],
+    ['getCities', selectedProvince],
     { 'filter.main_province_id': `$eq:${selectedProvince}` },
     !!selectedProvince,
   );
-  const { data: brgydata } = useGet(
+  const { data: brgydata, refetch: brgyRefetch } = useGet(
     '/address/barangay',
-    ['getBarangays'],
+    ['getBarangays', selectedCity],
     { 'filter.main_city_id': `$eq:${selectedCity}` },
     !!selectedCity,
   );
-  //
+
+  // Check for last sender in localStorage
   useEffect(() => {
     const lastSender = localStorage.getItem('lastSender');
     setHasLastSender(!!lastSender);
   }, []);
-  //
+
+  // Set regions data when loaded
   useEffect(() => {
-    setRegionsState(regionsData);
+    if (regionsData) {
+      setRegionsState(regionsData);
+    }
   }, [regionsData]);
 
+  // Handle provinces data
   useEffect(() => {
     if (provinceData) {
       const uniqueProvinces = Array.from(
@@ -85,29 +94,24 @@ function Sender({
       ).map(([, value]: any) => value);
 
       setProvincesState(uniqueProvinces);
-
-      setSelectedProvince('');
-      setSelectedCity('');
-      setSelectedBrgy('');
     }
   }, [provinceData]);
 
+  // Handle cities data
   useEffect(() => {
     if (citiesData) {
       setCitiesState(citiesData);
-      setSelectedCity('');
-      setSelectedBrgy('');
     }
   }, [citiesData]);
 
+  // Handle barangays data
   useEffect(() => {
     if (brgydata) {
       setBrgysState(brgydata);
-      setSelectedBrgy('');
     }
   }, [brgydata]);
-  //
 
+  // Form initialization
   const form = useForm<SenderForm>({
     initialValues: data || {
       sender: {
@@ -143,140 +147,154 @@ function Sender({
     },
   });
 
+  // Load parcel data in edit mode
   useEffect(() => {
-    if (
-      edit &&
-      parcelData &&
-      !senderEdit &&
-      regionsState &&
-      provincesState &&
-      citiesState &&
-      brgysState
-    ) {
-      form.setFieldValue('origin_hub', parcelData.origin_hub[0]._id ?? '');
-      form.setFieldValue('sender', parcelData.sender);
-      form.setFieldValue(
-        'sender_address.addressLine',
-        parcelData.sender_address.addressLine ?? '',
-      );
-      form.setFieldValue(
-        'sender_address.region',
-        parcelData.sender_address.region.main_id ?? '',
-      );
-      form.setFieldValue(
-        'sender_address.province',
-        parcelData.sender_address.province.main_id ?? '',
-      );
-      form.setFieldValue(
-        'sender_address.city',
-        parcelData.sender_address.city.main_id ?? '',
-      );
-      form.setFieldValue(
-        'sender_address.barangay',
-        parcelData.sender_address.barangay.main_id ?? '',
-      );
-      form.setFieldValue(
-        'sender_address.postal_code',
-        parcelData.sender_address.postal_code ?? '',
-      );
-      setSelectedRegion(parcelData.sender_address.region.main_id ?? '');
-      setSelectedProvince(parcelData.sender_address.province.main_id ?? '');
-      setSelectedCity(parcelData.sender_address.city.main_id ?? '');
-      setSelectedBrgy(parcelData.sender_address.barangay.main_id ?? '');
-      const currentregion = regionsState.find(
-        (reg) => reg.main_id === parcelData.sender_address.region.main_id,
-      );
-      const currentProvince = provincesState.find(
-        (prov) => prov.main_id === parcelData.sender_address.province.main_id,
-      );
-      const currentCity = citiesState.find(
-        (city) => city.main_id === parcelData.sender_address.city.main_id,
-      );
-      const currentBrgy = brgysState.find(
-        (brgy) => brgy.main_id === parcelData.sender_address.barangay.main_id,
-      );
-      setSelectedAddress((prev) => ({
-        ...prev,
-        sender: {
-          ...prev.sender,
-          region: currentregion?.region_name ?? '',
-          province: currentProvince?.province_name ?? '',
-          city: currentCity?.city_name ?? '',
-          barangay: currentBrgy?.barangay_name ?? '',
-        },
-      }));
-    }
-  }, [edit, parcelData, regionsState, provincesState, citiesState, brgysState]);
+    const loadParcelData = async () => {
+      if (!edit || !parcelData || senderEdit || !regionsState?.length) return;
 
+      try {
+        // Set basic form values
+        form.setValues({
+          origin_hub: parcelData.origin_hub[0]._id ?? '',
+          sender: parcelData.sender,
+          sender_address: {
+            ...parcelData.sender_address,
+            region: parcelData.sender_address.region.main_id ?? '',
+            province: parcelData.sender_address.province.main_id ?? '',
+            city: parcelData.sender_address.city.main_id ?? '',
+            barangay: parcelData.sender_address.barangay.main_id ?? '',
+          },
+        });
+
+        // Set selected address values
+        const regionId = parcelData.sender_address.region.main_id;
+        if (regionId) {
+          setSelectedRegion(regionId);
+
+          // Wait for provinces to load
+          await provinceRefetch();
+
+          const provinceId = parcelData.sender_address.province.main_id;
+          if (provinceId) {
+            setSelectedProvince(provinceId);
+
+            // Wait for cities to load
+            await cityRefetch();
+
+            const cityId = parcelData.sender_address.city.main_id;
+            if (cityId) {
+              setSelectedCity(cityId);
+
+              // Wait for barangays to load
+              await brgyRefetch();
+
+              const barangayId = parcelData.sender_address.barangay.main_id;
+              if (barangayId) {
+                setSelectedBrgy(barangayId);
+              }
+            }
+          }
+        }
+
+        // Update selected address names
+        const currentRegion = regionsState.find(
+          (reg) => reg.main_id === regionId,
+        );
+        const currentProvince = provincesState.find(
+          (prov) => prov.main_id === parcelData.sender_address.province.main_id,
+        );
+        const currentCity = citiesState.find(
+          (city) => city.main_id === parcelData.sender_address.city.main_id,
+        );
+        const currentBrgy = brgysState.find(
+          (brgy) => brgy.main_id === parcelData.sender_address.barangay.main_id,
+        );
+
+        setSelectedAddress((prev) => ({
+          ...prev,
+          sender: {
+            ...prev.sender,
+            region: currentRegion?.region_name ?? '',
+            province: currentProvince?.province_name ?? '',
+            city: currentCity?.city_name ?? '',
+            barangay: currentBrgy?.barangay_name ?? '',
+          },
+        }));
+      } catch (error) {
+        console.error('Error loading parcel data:', error);
+      }
+    };
+
+    loadParcelData();
+  }, [edit, parcelData, regionsState]);
+
+  // Handle sender edit mode
   useEffect(() => {
     if (senderEdit) {
-      if (citiesState && data.sender_address.region) {
+      form.setValues(data);
+
+      if (data.sender_address.region) {
         setSelectedRegion(data.sender_address.region);
       }
-      if (data.sender_address.province && provincesState) {
+      if (data.sender_address.province) {
         setSelectedProvince(data.sender_address.province);
       }
-      if (data.sender_address.city && citiesState) {
+      if (data.sender_address.city) {
         setSelectedCity(data.sender_address.city);
       }
-      if (data.sender_address.barangay && brgysState) {
+      if (data.sender_address.barangay) {
         setSelectedBrgy(data.sender_address.barangay);
       }
     }
-  }, [data, citiesState, provincesState, regionsState, brgysState, senderEdit]);
+  }, [senderEdit, data]);
 
+  // Reset sender edit flag when address is fully loaded
   useEffect(() => {
     if (senderEdit && selectedBrgy) {
       setSenderEdit(false);
     }
   }, [senderEdit, selectedBrgy]);
 
-  // use previous sender effect
+  // Handle use previous sender
   useEffect(() => {
-    if (usePreviousSender) {
-      const lastSender = localStorage.getItem('lastSender');
-      if (lastSender) {
-        const parsed = JSON.parse(lastSender);
+    const loadPreviousSender = async () => {
+      if (!usePreviousSender) return;
 
+      const lastSender = localStorage.getItem('lastSender');
+      if (!lastSender) return;
+
+      const parsed = JSON.parse(lastSender);
+      form.setValues(parsed);
+
+      // Load address chain from previous sender
+      if (parsed.sender_address.region) {
         setSelectedRegion(parsed.sender_address.region);
-        setSelectedProvince('');
-        setSelectedCity('');
-        setSelectedBrgy('');
 
-        form.setValues(parsed);
+        // Wait for provinces to load
+        await provinceRefetch();
+
+        if (parsed.sender_address.province) {
+          setSelectedProvince(parsed.sender_address.province);
+
+          // Wait for cities to load
+          await cityRefetch();
+
+          if (parsed.sender_address.city) {
+            setSelectedCity(parsed.sender_address.city);
+
+            // Wait for barangays to load
+            await brgyRefetch();
+
+            if (parsed.sender_address.barangay) {
+              setSelectedBrgy(parsed.sender_address.barangay);
+            }
+          }
+        }
       }
-    }
+    };
+
+    loadPreviousSender();
   }, [usePreviousSender]);
-
-  useEffect(() => {
-    if (usePreviousSender && selectedRegion && provinceData) {
-      const lastSender = localStorage.getItem('lastSender');
-      if (lastSender) {
-        const parsed = JSON.parse(lastSender);
-        setSelectedProvince(parsed.sender_address.province);
-      }
-    }
-  }, [selectedRegion, provinceData, usePreviousSender]);
-
-  useEffect(() => {
-    if (usePreviousSender && selectedProvince && citiesData) {
-      const lastSender = localStorage.getItem('lastSender');
-      if (lastSender) {
-        const parsed = JSON.parse(lastSender);
-        setSelectedCity(parsed.sender_address.city);
-      }
-    }
-  }, [selectedProvince, citiesData, usePreviousSender]);
-
-  useEffect(() => {
-    if (usePreviousSender && selectedCity && brgydata) {
-      const lastSender = localStorage.getItem('lastSender');
-      if (lastSender) {
-        const parsed = JSON.parse(lastSender);
-        setSelectedBrgy(parsed.sender_address.barangay);
-      }
-    }
-  }, [selectedCity, brgydata, usePreviousSender]);
 
   return (
     <form
@@ -447,6 +465,7 @@ function Sender({
                 setSelectedBrgy('');
                 setSelectedProvince(val ?? '');
               }}
+              disabled={!selectedRegion}
             />
           </Grid.Col>
           <Grid.Col span={6}>
@@ -478,6 +497,7 @@ function Sender({
                 setSelectedBrgy('');
                 setSelectedCity(val ?? '');
               }}
+              disabled={!selectedProvince}
             />
           </Grid.Col>
           <Grid.Col span={6}>
@@ -507,6 +527,7 @@ function Sender({
                 form.setFieldValue('sender_address.barangay', val ?? '');
                 setSelectedBrgy(val ?? '');
               }}
+              disabled={!selectedCity}
             />
           </Grid.Col>
         </Grid>
