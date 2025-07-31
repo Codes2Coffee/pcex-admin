@@ -204,7 +204,8 @@ function CreateDistributor() {
     console.log(values);
     const { type, equity_stake, district_hub, ...newvalues } = values;
     newvalues.type = parseInt(type, 10);
-    if (newvalues.type === 0) {
+
+    if (newvalues.type > 2) {
       newvalues.district_hub = district_hub;
     }
     if (newvalues.co_founder) {
