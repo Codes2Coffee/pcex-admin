@@ -10,16 +10,7 @@ import {
   formatToPeso,
   getDeliveryTypeLabel,
 } from '@/utils/formatters';
-import {
-  ActionIcon,
-  Badge,
-  Button,
-  Checkbox,
-  Flex,
-  Group,
-  Menu,
-  Table,
-} from '@mantine/core';
+import { ActionIcon, Badge, Checkbox, Flex, Menu, Table } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import {
   IconAlertHexagon,
@@ -33,7 +24,6 @@ import {
 } from '@tabler/icons-react';
 import { useState } from 'react';
 import CreateBooking from './create/Create';
-import Load from './Load';
 import { errorNotification, successNotification } from '@/helpers/notification';
 import { DynamicModal } from '@/components/DynamicModal';
 import { useAuth } from '@/components/AuthProvider';
@@ -51,7 +41,7 @@ function Parcels() {
     useParcelDetailsModal();
   //
   const [opened, { open, close }] = useDisclosure(false);
-  const [loadOpened, { open: loadOpen, close: loadClose }] = useDisclosure();
+  // const [loadOpened, { open: loadOpen, close: loadClose }] = useDisclosure();
   const [deleteOpened, { open: deleteOpen, close: deleteClose }] =
     useDisclosure();
   const [reportOpened, { open: reportOpen, close: reportClose }] =
@@ -323,10 +313,10 @@ function Parcels() {
     <Rows data={val} key={index} />
   ));
 
-  const onLoadSuccess = () => {
-    assignedRefetch();
-    unassignedRefetch();
-  };
+  // const onLoadSuccess = () => {
+  //   assignedRefetch();
+  //   unassignedRefetch();
+  // };
 
   const handleColumnSort = (key: string, direction: 'asc' | 'desc') => {
     console.log(`Sorting by ${key} in ${direction} order`);
@@ -438,18 +428,18 @@ function Parcels() {
       rows: unassignedRows,
       scrollable: true,
       minWidth: 1400,
-      topElements: selectedParcels.length > 0 && (
-        <Group justify="flex-end">
-          <Button
-            color="green"
-            onClick={() => {
-              loadOpen();
-            }}
-          >
-            Assign
-          </Button>
-        </Group>
-      ),
+      // topElements: selectedParcels.length > 0 && (
+      //   <Group justify="flex-end">
+      //     <Button
+      //       color="green"
+      //       onClick={() => {
+      //         loadOpen();
+      //       }}
+      //     >
+      //       Assign
+      //     </Button>
+      //   </Group>
+      // ),
     },
     {
       label: 'Assigned',
@@ -1005,15 +995,6 @@ function Parcels() {
             );
           }}
           proceedLoading={deletePending}
-        />
-      )}
-      {loadOpened && (
-        <Load
-          refetch={unassignedRefetch}
-          close={loadClose}
-          opened={loadOpened}
-          parcels={selectedParcels}
-          onSuccess={onLoadSuccess}
         />
       )}
       {reportOpened && (

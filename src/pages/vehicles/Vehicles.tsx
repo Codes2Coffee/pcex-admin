@@ -224,6 +224,7 @@ function Vehicles() {
       setParams: setParams,
       params: params,
       rows: rows,
+      scrollable: true,
     },
     {
       label: 'Types',

@@ -1,5 +1,5 @@
 import { ActionIcon, Badge, Menu, Table } from '@mantine/core';
-import DynamicTable from '../../components/DynamicTable';
+import DynamicTable, { TabConfig } from '../../components/DynamicTable';
 import {
   IconDotsVertical,
   IconEye,
@@ -108,7 +108,7 @@ function Drivers() {
     console.log(`Sorting by ${key} in ${direction} order`);
   };
 
-  const tabConfig = [
+  const tabConfig: TabConfig[] = [
     {
       label: 'Drivers',
       data: {
@@ -179,6 +179,7 @@ function Drivers() {
       setParams: setParams,
       params: params,
       rows: rows,
+      scrollable: true,
     },
   ];
   return (

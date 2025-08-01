@@ -2,7 +2,7 @@ import { useAuth } from '@/components/AuthProvider';
 import Can from '@/components/Can';
 import ContentWrapper from '@/components/ContentWrapper';
 import { DynamicModal } from '@/components/DynamicModal';
-import DynamicTable from '@/components/DynamicTable';
+import DynamicTable, { TabConfig } from '@/components/DynamicTable';
 import { PermissionAdminModules } from '@/constants/permissions';
 import { errorNotification, successNotification } from '@/helpers/notification';
 import { useDelete, useGet } from '@/hooks/react-query/react-query';
@@ -99,7 +99,7 @@ function HubUsers() {
     console.log(`Sorting by ${key} in ${direction} order`);
   };
 
-  const tabConfig = [
+  const tabConfig: TabConfig[] = [
     {
       label: 'Users',
       data: {
@@ -170,6 +170,7 @@ function HubUsers() {
       setParams: setParams,
       params: params,
       rows: rows,
+      scrollable: true,
     },
   ];
   return (
