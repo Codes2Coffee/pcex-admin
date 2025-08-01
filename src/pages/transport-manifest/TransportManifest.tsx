@@ -1,6 +1,6 @@
 import ContentWrapper from '@/components/ContentWrapper';
 import { DynamicModal } from '@/components/DynamicModal';
-import DynamicTable from '@/components/DynamicTable';
+import DynamicTable, { TabConfig } from '@/components/DynamicTable';
 import { errorNotification, successNotification } from '@/helpers/notification';
 import { useDelete, useGet, usePatch } from '@/hooks/react-query/react-query';
 import useDashboardSelector from '@/hooks/useDashboardSelector';
@@ -292,7 +292,7 @@ function TransportManifest() {
     'Action',
   ];
 
-  const tabConfig = [
+  const tabConfig: TabConfig[] = [
     {
       label: 'Pending',
       data: {
@@ -330,6 +330,7 @@ function TransportManifest() {
       setParams: setPendingParams,
       params: pendingParams,
       rows: pendingRows,
+      scrollable: true,
     },
     {
       label: 'Active',
@@ -368,6 +369,7 @@ function TransportManifest() {
       setParams: setActiveParams,
       params: activeParams,
       rows: activeRows,
+      scrollable: true,
     },
     {
       label: 'Received',
@@ -406,6 +408,7 @@ function TransportManifest() {
       setParams: setReceivedParams,
       params: receivedParams,
       rows: receivedRows,
+      scrollable: true,
     },
     {
       label: 'Completed',
@@ -444,6 +447,7 @@ function TransportManifest() {
       setParams: setCompleteParams,
       params: completeParams,
       rows: completedRows,
+      scrollable: true,
     },
   ];
   return (

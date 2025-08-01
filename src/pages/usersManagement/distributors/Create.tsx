@@ -221,7 +221,7 @@ function CreateDistributor() {
     const { type, equity_stake, district_hub, ...newvalues } = values;
     newvalues.type = parseInt(type, 10);
 
-    if (newvalues.type > 2) {
+    if (newvalues.type < 3 && district_hub) {
       newvalues.district_hub = district_hub;
     }
 

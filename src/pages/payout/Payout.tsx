@@ -1,5 +1,5 @@
 import ContentWrapper from '@/components/ContentWrapper';
-import DynamicTable from '@/components/DynamicTable';
+import DynamicTable, { TabConfig } from '@/components/DynamicTable';
 import { useGet } from '@/hooks/react-query/react-query';
 import useDashboardSelector from '@/hooks/useDashboardSelector';
 import { getPayoutStatus } from '@/utils';
@@ -169,7 +169,7 @@ function Payout() {
   //   <Row key={val._id} data={val} />
   // ));
 
-  const tabConfig = [
+  const tabConfig: TabConfig[] = [
     {
       label: 'All',
       data: {
@@ -206,6 +206,7 @@ function Payout() {
       setParams: setParams,
       params: params,
       rows: rows,
+      scrollable: true,
     },
     // {
     //   label: 'Generated',
