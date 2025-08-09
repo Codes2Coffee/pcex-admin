@@ -1,6 +1,6 @@
 import Can from '@/components/Can';
 import ContentWrapper from '@/components/ContentWrapper';
-import DynamicTable from '@/components/DynamicTable';
+import DynamicTable, { TabConfig } from '@/components/DynamicTable';
 import RemitDetailsModal from '@/components/remittance/RemitDetailsModal';
 import { PermissionAdminModules } from '@/constants/permissions';
 import { useGet } from '@/hooks/react-query/react-query';
@@ -187,7 +187,7 @@ function Remittance() {
     'Action',
   ];
 
-  const tabConfig = [
+  const tabConfig: TabConfig[] = [
     {
       label: 'All',
       data: {
@@ -215,6 +215,7 @@ function Remittance() {
       setParams: setParams,
       params: params,
       rows: rows,
+      scrollable: true,
     },
     // {
     //   label: 'Pending',
