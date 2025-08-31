@@ -15,6 +15,7 @@ interface CalculationValues {
   origin_hub: number;
   incoming_dfo_commission: number;
   outgoing_dfo_commission: number;
+  tri_media: number;
 }
 
 function Calculations() {
@@ -32,6 +33,7 @@ function Calculations() {
       origin_hub: 0,
       incoming_dfo_commission: 0,
       outgoing_dfo_commission: 0,
+      tri_media: 0,
     },
   });
 
@@ -54,9 +56,11 @@ function Calculations() {
       onSuccess: () => {
         successNotification('Successfully updated calculation values.');
       },
-      onError: () => {
+      onError: (err: any) => {
+        const errorMessage =
+          err?.message || err?.message?.[0] || err?.code || '';
         errorNotification(
-          'Something went wrong while updating calculation values.',
+          `Something went wrong while updating calculation values. ${errorMessage}`,
         );
       },
     });
@@ -112,6 +116,14 @@ function Calculations() {
               rightSection="%"
               {...form.getInputProps('service_fee')}
               label="Service Fee"
+            />
+          </Grid.Col>
+          <Grid.Col span={{ base: 12, md: 6 }}>
+            <NumberInput
+              required
+              rightSection="%"
+              {...form.getInputProps('tri_media')}
+              label="Tri-media"
             />
           </Grid.Col>
         </Grid>

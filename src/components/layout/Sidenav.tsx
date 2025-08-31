@@ -16,6 +16,7 @@ import {
   IconExchange,
   IconLayoutDashboardFilled,
   IconLogout,
+  IconMessage,
   IconSettingsFilled,
   IconSteeringWheelFilled,
   IconTruck,
@@ -141,6 +142,13 @@ const navData: NavItem[] = [
     href: '/payout',
     icon: <IconCash />,
     requiredPermissions: [PermissionAdminModules.payout.LIST],
+  },
+  {
+    id: 'sms',
+    label: 'SMS',
+    href: '/sms',
+    icon: <IconMessage />,
+    // requiredPermissions: [PermissionAdminModules.payout.LIST],
   },
   // {
   //   id: 'wallet',
