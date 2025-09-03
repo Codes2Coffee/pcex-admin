@@ -456,8 +456,9 @@ function Preview({
             <Text fw={600}>Delivery Type Fee ({step3.delivery_type}):</Text>
             <Text>
               {formatToPeso(
-                settingsData?.shipping_delivery_type_fee[step3.delivery_type] ??
-                  0,
+                settingsData?.shipping_delivery_type_fee?.[
+                  step3.delivery_type
+                ] ?? 0,
               )}
             </Text>
           </Flex>
