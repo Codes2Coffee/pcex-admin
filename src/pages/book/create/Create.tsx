@@ -362,8 +362,12 @@ function CreateBooking({ close, opened, edit, refetch }: Props) {
             modalOpen();
             refetch();
           },
-          onError: () => {
-            errorNotification('Something went wrong while updating parcel.');
+          onError: (err: any) => {
+            const errMessage =
+              err?.message || err?.message?.[0] || err?.code || '';
+            errorNotification(
+              `Something went wrong while updating parcel. ${errMessage}`,
+            );
           },
         });
       } else {
@@ -372,8 +376,12 @@ function CreateBooking({ close, opened, edit, refetch }: Props) {
             modalOpen();
             refetch();
           },
-          onError: () => {
-            errorNotification('Something went wrong while creating parcel.');
+          onError: (err: any) => {
+            const errMessage =
+              err?.message || err?.message?.[0] || err?.code || '';
+            errorNotification(
+              `Something went wrong while creating parcel. ${errMessage}`,
+            );
           },
         });
       }

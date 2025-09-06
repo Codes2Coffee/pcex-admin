@@ -5,6 +5,7 @@ import { ReceiverForm } from '@/types/values';
 import { useEffect, useState } from 'react';
 import { useGet } from '@/hooks/react-query/react-query';
 import { SelectedAddress } from './Create';
+import LocationPicker from '@/components/LocationPicker';
 
 interface Props {
   data: ReceiverForm;
@@ -36,9 +37,26 @@ function Receiver({
   const [selectedProvince, setSelectedProvince] = useState('');
   const [selectedCity, setSelectedCity] = useState('');
   const [selectedBrgy, setSelectedBrgy] = useState('');
+  //
+  const [selectedLatLng, setSelectedLatLng] = useState<{
+    lat: number;
+    lng: number;
+  } | null>(null);
+
+  const nearestParams = {
+    ...selectedLatLng,
+    limit: 100,
+  };
 
   // Data fetching hooks
   const { data: hubSelect } = useGet('/admin/hub/select', ['getHubSelect']);
+  const { data: nearestHubs } = useGet(
+    '/admin/hub/nearest',
+    ['getNearestHubs'],
+    nearestParams,
+    !!selectedLatLng,
+  );
+  console.log('nearest', nearestHubs);
   const { data: regionsData } = useGet('/address/regions', ['getRegions']);
   const { data: provinceData, refetch: provinceRefetch } = useGet(
     '/address/province',
@@ -241,10 +259,17 @@ function Receiver({
     }
   }, [receiverEdit, selectedBrgy]);
 
+  const handleLocationSelect = (lat: number, lng: number) => {
+    if (lat === 0 && lng === 0) {
+      return setSelectedLatLng(null);
+    }
+    setSelectedLatLng({ lat, lng });
+  };
+
   return (
     <form id="step-2-form" onSubmit={form.onSubmit(onSubmit)}>
       <Stack>
-        <Grid>
+        {/* <Grid>
           <Grid.Col span={12}>
             <Select
               label="Destination Hub"
@@ -259,7 +284,7 @@ function Receiver({
               required
             />
           </Grid.Col>
-        </Grid>
+        </Grid> */}
         <Text size="lg" fw={500}>
           Personal Information
         </Text>
@@ -465,6 +490,37 @@ function Receiver({
               minRows={2}
               maxRows={4}
               {...form.getInputProps('receiver_address.note')}
+            />
+          </Grid.Col>
+          <Grid.Col span={12}>
+            <LocationPicker
+              clearable
+              onLocationSelect={handleLocationSelect}
+              latLng={
+                selectedLatLng?.lat && selectedLatLng?.lng
+                  ? {
+                      lat: selectedLatLng.lat,
+                      lng: selectedLatLng.lng,
+                    }
+                  : undefined
+              }
+            />
+          </Grid.Col>
+          <Grid.Col span={12}>
+            <Select
+              label="Destination Hub"
+              placeholder="Select Nearest Destination hub"
+              searchable
+              allowDeselect={false}
+              {...form.getInputProps('destination_hub')}
+              data={(selectedLatLng ? nearestHubs : hubSelect)?.map(
+                (hub: { name: string; _id: string }) => ({
+                  label: hub.name,
+                  value: hub._id,
+                }),
+              )}
+              nothingFoundMessage="No hubs near the pinned location"
+              required
             />
           </Grid.Col>
         </Grid>
