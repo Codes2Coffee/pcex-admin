@@ -104,10 +104,10 @@ function TransportManifest() {
   const Row = ({ data, type }: any) => (
     <Table.Tr key={data?._id}>
       <Table.Td>{data?.ref}</Table.Td>
-      <Table.Td>{data?.driver_name ?? 'N/A'}</Table.Td>
+      <Table.Td>{data?.driver ?? 'N/A'}</Table.Td>
       <Table.Td>{data?.origin_name ?? ''}</Table.Td>
       <Table.Td>{data?.destination_name ?? ''}</Table.Td>
-      <Table.Td>{data?.vehicle ?? 'N/A'}</Table.Td>
+      <Table.Td>{data?.vehicle_name ?? 'N/A'}</Table.Td>
       <Table.Td>
         {data?.created_at ? formatIsoDate(data?.created_at) : 'N/A'}
       </Table.Td>

@@ -173,8 +173,8 @@ function Remittance() {
       onSort: handleColumnSort,
     },
     {
-      label: 'Total Profit',
-      key: 'totalProfit',
+      label: 'Total Sales',
+      key: 'totalSales',
       sortable: true,
       onSort: handleColumnSort,
     },
