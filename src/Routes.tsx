@@ -22,6 +22,7 @@ import Remittance from './pages/remittance/Remittance';
 import Payout from './pages/payout/Payout';
 import CreateBankPage from './pages/settings/CreateBank';
 import MapView from './pages/map-view/MapView';
+import SendSMS from './pages/usersManagement/sms/SendSms';
 
 function AppRoutes() {
   return (
@@ -220,6 +221,9 @@ function AppRoutes() {
         }
       >
         <Route index element={<Parcels />} />
+      </Route>
+      <Route path="sms" element={<Outlet />}>
+        <Route index element={<SendSMS />} />
       </Route>
       <Route
         path="settings"

@@ -1,5 +1,5 @@
 import ContentWrapper from '@/components/ContentWrapper';
-import DynamicTable from '@/components/DynamicTable';
+import DynamicTable, { TabConfig } from '@/components/DynamicTable';
 import { useGet } from '@/hooks/react-query/react-query';
 import useDashboardSelector from '@/hooks/useDashboardSelector';
 import { getPayoutStatus } from '@/utils';
@@ -88,6 +88,13 @@ function Payout() {
             {maskAccountNumber(data.account)} */}
           </Text>
         </Table.Td>
+
+        <Table.Td>
+          <Text fw={600}>{formatToPeso(data.disbursed_amount)}</Text>
+        </Table.Td>
+        <Table.Td>
+          <Text c="red">-{formatToPeso(data.total_deduction)}</Text>
+        </Table.Td>
         <Table.Td>
           <Stack gap={0}>
             <Text size="sm" fw={500}>
@@ -107,9 +114,6 @@ function Payout() {
                 : '-'}
             </Text>
           </Stack>
-        </Table.Td>
-        <Table.Td>
-          <Text c="red">-{formatToPeso(data.deductions)}</Text>
         </Table.Td>
         <Table.Td>
           {getPayoutStatus(data?.status)}
@@ -169,7 +173,7 @@ function Payout() {
   //   <Row key={val._id} data={val} />
   // ));
 
-  const tabConfig = [
+  const tabConfig: TabConfig[] = [
     {
       label: 'All',
       data: {
@@ -185,8 +189,9 @@ function Payout() {
         'Date',
         'Hub',
         'Total Amount',
-        'Bank Details',
+        'Net Amount',
         'Deductions',
+        'Bank Details',
         'Status',
         'Action',
       ],
@@ -206,6 +211,7 @@ function Payout() {
       setParams: setParams,
       params: params,
       rows: rows,
+      scrollable: true,
     },
     // {
     //   label: 'Generated',

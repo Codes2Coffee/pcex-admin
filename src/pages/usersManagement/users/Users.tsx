@@ -8,7 +8,7 @@ import {
   IconUserShield,
 } from '@tabler/icons-react';
 import { useState } from 'react';
-import DynamicTable from '../../../components/DynamicTable';
+import DynamicTable, { TabConfig } from '../../../components/DynamicTable';
 import useDashboardSelector from '../../../hooks/useDashboardSelector';
 import { useNavigate } from 'react-router';
 import { useDisclosure } from '@mantine/hooks';
@@ -209,7 +209,7 @@ function Users() {
   };
 
   //
-  const tabConfig = [
+  const tabConfig: TabConfig[] = [
     {
       label: 'Users',
       tabIcon: IconUsersGroup,
@@ -274,7 +274,7 @@ function Users() {
       setParams: setUserParams,
       params: userParams,
       rows: userRows,
-      requiredPermissions: [PermissionAdminModules.user.LIST],
+      scrollable: true,
     },
     {
       label: 'Roles',
@@ -326,7 +326,7 @@ function Users() {
       setParams: setRoleParams,
       params: roleParams,
       rows: roleRows,
-      requiredPermissions: [PermissionAdminModules.role.LIST],
+      scrollable: true,
     },
   ];
   return (

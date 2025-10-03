@@ -63,3 +63,4 @@ export const philippineBanks = [
     "PesoPay",
   ];
   
+  export const LIBRARIES: ('places' | 'maps')[] = ['places', 'maps'];
