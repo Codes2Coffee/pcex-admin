@@ -164,6 +164,10 @@ function Parcels() {
       {type !== 'unassigned' && (
         <Table.Td>{formatIsoDate(data?.created_at)}</Table.Td>
       )}
+      {type === 'unassigned' && (
+        <Table.Td>{data?.current_hub?.name ?? 'N/A'}</Table.Td>
+      )}
+
       <Table.Td>{data?.origin_hub ?? 'N/A'}</Table.Td>
       <Table.Td>{data?.destination_hub ?? 'N/A'}</Table.Td>
       <Table.Td>{getDeliveryTypeLabel(data?.delivery_type ?? '')}</Table.Td>
@@ -373,6 +377,12 @@ function Parcels() {
         {
           label: 'Total',
           key: 'total',
+          sortable: true,
+          onSort: handleColumnSort,
+        },
+        {
+          label: 'Current Hub',
+          key: 'current',
           sortable: true,
           onSort: handleColumnSort,
         },
