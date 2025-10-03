@@ -88,6 +88,13 @@ function Payout() {
             {maskAccountNumber(data.account)} */}
           </Text>
         </Table.Td>
+
+        <Table.Td>
+          <Text fw={600}>{formatToPeso(data.disbursed_amount)}</Text>
+        </Table.Td>
+        <Table.Td>
+          <Text c="red">-{formatToPeso(data.total_deduction)}</Text>
+        </Table.Td>
         <Table.Td>
           <Stack gap={0}>
             <Text size="sm" fw={500}>
@@ -107,9 +114,6 @@ function Payout() {
                 : '-'}
             </Text>
           </Stack>
-        </Table.Td>
-        <Table.Td>
-          <Text c="red">-{formatToPeso(data.deductions)}</Text>
         </Table.Td>
         <Table.Td>
           {getPayoutStatus(data?.status)}
@@ -185,8 +189,9 @@ function Payout() {
         'Date',
         'Hub',
         'Total Amount',
-        'Bank Details',
+        'Net Amount',
         'Deductions',
+        'Bank Details',
         'Status',
         'Action',
       ],

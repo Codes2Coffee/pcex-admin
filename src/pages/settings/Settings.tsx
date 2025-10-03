@@ -9,6 +9,7 @@ import { useAuth } from '@/components/AuthProvider';
 import { hasPermission } from '@/utils/permission';
 import { PermissionAdminModules } from '@/constants/permissions';
 import Banks from './Banks';
+import SMSTemplates from './SMSTemplates';
 
 function Settings() {
   useDashboardSelector('settings');
@@ -51,15 +52,17 @@ function Settings() {
     })
       ? [{ label: 'BANKS', value: 'banks' }]
       : []),
+    { label: 'SMS', value: 'sms' },
   ];
   const [active, setActive] = useState<
-    'shipping' | 'package' | 'calculations' | 'banks' | undefined
+    'shipping' | 'package' | 'calculations' | 'banks' | 'sms' | undefined
   >(
     segmentData[0]?.value as
       | 'shipping'
       | 'package'
       | 'calculations'
       | 'banks'
+      | 'sms'
       | undefined,
   );
 
@@ -69,7 +72,16 @@ function Settings() {
         <>
           <SegmentedControl
             value={active}
-            onChange={(value) => setActive(value as 'shipping' | 'package')}
+            onChange={(value) =>
+              setActive(
+                value as
+                  | 'shipping'
+                  | 'package'
+                  | 'calculations'
+                  | 'banks'
+                  | 'sms',
+              )
+            }
             data={segmentData}
             color="phBlue.9"
             radius="md"
@@ -82,6 +94,8 @@ function Settings() {
             <Package settingsData={settingsData} />
           ) : active === 'calculations' ? (
             <Calculations />
+          ) : active === 'sms' ? (
+            <SMSTemplates />
           ) : (
             <Banks />
           )}

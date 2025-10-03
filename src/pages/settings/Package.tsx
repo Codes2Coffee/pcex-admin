@@ -32,14 +32,38 @@ function Package({ settingsData }: Props) {
 
   useEffect(() => {
     if (settingsData) {
-      form.setFieldValue('box_lg', settingsData?.box_lg);
-      form.setFieldValue('box_md', settingsData?.box_md);
-      form.setFieldValue('box_sm', settingsData?.box_sm);
-      form.setFieldValue('box_xl', settingsData?.box_xl);
-      form.setFieldValue('pouch_lg', settingsData?.pouch_lg);
-      form.setFieldValue('pouch_md', settingsData?.pouch_md);
-      form.setFieldValue('pouch_sm', settingsData?.pouch_sm);
-      form.setFieldValue('pouch_xl', settingsData?.pouch_xl);
+      form.setFieldValue(
+        'box_lg',
+        settingsData?.box_lg || { length: 0, width: 0, height: 0 },
+      );
+      form.setFieldValue(
+        'box_md',
+        settingsData?.box_md || { length: 0, width: 0, height: 0 },
+      );
+      form.setFieldValue(
+        'box_sm',
+        settingsData?.box_sm || { length: 0, width: 0, height: 0 },
+      );
+      form.setFieldValue(
+        'box_xl',
+        settingsData?.box_xl || { length: 0, width: 0, height: 0 },
+      );
+      form.setFieldValue(
+        'pouch_lg',
+        settingsData?.pouch_lg || { length: 0, width: 0, height: 0 },
+      );
+      form.setFieldValue(
+        'pouch_md',
+        settingsData?.pouch_md || { length: 0, width: 0, height: 0 },
+      );
+      form.setFieldValue(
+        'pouch_sm',
+        settingsData?.pouch_sm || { length: 0, width: 0, height: 0 },
+      );
+      form.setFieldValue(
+        'pouch_xl',
+        settingsData?.pouch_xl || { length: 0, width: 0, height: 0 },
+      );
     }
   }, [settingsData]);
 
@@ -72,6 +96,8 @@ function Package({ settingsData }: Props) {
         <Grid mt={'md'}>
           <Grid.Col span={{ base: 12, md: 4 }}>
             <NumberInput
+              rightSection={'/cm'}
+              rightSectionWidth={35}
               label="Length"
               {...form.getInputProps('pouch_sm.length')}
               required
@@ -79,6 +105,8 @@ function Package({ settingsData }: Props) {
           </Grid.Col>
           <Grid.Col span={{ base: 12, md: 4 }}>
             <NumberInput
+              rightSection={'/cm'}
+              rightSectionWidth={35}
               label="Width"
               {...form.getInputProps('pouch_sm.width')}
               required
@@ -86,6 +114,8 @@ function Package({ settingsData }: Props) {
           </Grid.Col>
           <Grid.Col span={{ base: 12, md: 4 }}>
             <NumberInput
+              rightSection={'/cm'}
+              rightSectionWidth={35}
               label="Height"
               {...form.getInputProps('pouch_sm.height')}
               required
@@ -102,6 +132,8 @@ function Package({ settingsData }: Props) {
         <Grid mt={'md'}>
           <Grid.Col span={{ base: 12, md: 4 }}>
             <NumberInput
+              rightSection={'/cm'}
+              rightSectionWidth={35}
               label="Length"
               {...form.getInputProps('pouch_md.length')}
               required
@@ -109,6 +141,8 @@ function Package({ settingsData }: Props) {
           </Grid.Col>
           <Grid.Col span={{ base: 12, md: 4 }}>
             <NumberInput
+              rightSection={'/cm'}
+              rightSectionWidth={35}
               label="Width"
               {...form.getInputProps('pouch_md.width')}
               required
@@ -116,6 +150,8 @@ function Package({ settingsData }: Props) {
           </Grid.Col>
           <Grid.Col span={{ base: 12, md: 4 }}>
             <NumberInput
+              rightSection={'/cm'}
+              rightSectionWidth={35}
               label="Height"
               {...form.getInputProps('pouch_md.height')}
               required
@@ -132,6 +168,8 @@ function Package({ settingsData }: Props) {
         <Grid mt={'md'}>
           <Grid.Col span={{ base: 12, md: 4 }}>
             <NumberInput
+              rightSection={'/cm'}
+              rightSectionWidth={35}
               label="Length"
               {...form.getInputProps('pouch_lg.length')}
               required
@@ -139,6 +177,8 @@ function Package({ settingsData }: Props) {
           </Grid.Col>
           <Grid.Col span={{ base: 12, md: 4 }}>
             <NumberInput
+              rightSection={'/cm'}
+              rightSectionWidth={35}
               label="Width"
               {...form.getInputProps('pouch_lg.width')}
               required
@@ -146,6 +186,8 @@ function Package({ settingsData }: Props) {
           </Grid.Col>
           <Grid.Col span={{ base: 12, md: 4 }}>
             <NumberInput
+              rightSection={'/cm'}
+              rightSectionWidth={35}
               label="Height"
               {...form.getInputProps('pouch_lg.height')}
               required
@@ -162,6 +204,8 @@ function Package({ settingsData }: Props) {
         <Grid mt={'md'}>
           <Grid.Col span={{ base: 12, md: 4 }}>
             <NumberInput
+              rightSection={'/cm'}
+              rightSectionWidth={35}
               label="Length"
               {...form.getInputProps('pouch_xl.length')}
               required
@@ -169,6 +213,8 @@ function Package({ settingsData }: Props) {
           </Grid.Col>
           <Grid.Col span={{ base: 12, md: 4 }}>
             <NumberInput
+              rightSection={'/cm'}
+              rightSectionWidth={35}
               label="Width"
               {...form.getInputProps('pouch_xl.width')}
               required
@@ -176,6 +222,8 @@ function Package({ settingsData }: Props) {
           </Grid.Col>
           <Grid.Col span={{ base: 12, md: 4 }}>
             <NumberInput
+              rightSection={'/cm'}
+              rightSectionWidth={35}
               label="Height"
               {...form.getInputProps('pouch_xl.height')}
               required
@@ -192,6 +240,8 @@ function Package({ settingsData }: Props) {
         <Grid mt={'md'}>
           <Grid.Col span={{ base: 12, md: 4 }}>
             <NumberInput
+              rightSection={'/cm'}
+              rightSectionWidth={35}
               label="Length"
               {...form.getInputProps('box_sm.length')}
               required
@@ -199,6 +249,8 @@ function Package({ settingsData }: Props) {
           </Grid.Col>
           <Grid.Col span={{ base: 12, md: 4 }}>
             <NumberInput
+              rightSection={'/cm'}
+              rightSectionWidth={35}
               label="Width"
               {...form.getInputProps('box_sm.width')}
               required
@@ -206,6 +258,8 @@ function Package({ settingsData }: Props) {
           </Grid.Col>
           <Grid.Col span={{ base: 12, md: 4 }}>
             <NumberInput
+              rightSection={'/cm'}
+              rightSectionWidth={35}
               label="Height"
               {...form.getInputProps('box_sm.height')}
               required
@@ -222,6 +276,8 @@ function Package({ settingsData }: Props) {
         <Grid mt={'md'}>
           <Grid.Col span={{ base: 12, md: 4 }}>
             <NumberInput
+              rightSection={'/cm'}
+              rightSectionWidth={35}
               label="Length"
               {...form.getInputProps('box_md.length')}
               required
@@ -229,6 +285,8 @@ function Package({ settingsData }: Props) {
           </Grid.Col>
           <Grid.Col span={{ base: 12, md: 4 }}>
             <NumberInput
+              rightSection={'/cm'}
+              rightSectionWidth={35}
               label="Width"
               {...form.getInputProps('box_md.width')}
               required
@@ -236,6 +294,8 @@ function Package({ settingsData }: Props) {
           </Grid.Col>
           <Grid.Col span={{ base: 12, md: 4 }}>
             <NumberInput
+              rightSection={'/cm'}
+              rightSectionWidth={35}
               label="Height"
               {...form.getInputProps('box_md.height')}
               required
@@ -252,6 +312,8 @@ function Package({ settingsData }: Props) {
         <Grid mt={'md'}>
           <Grid.Col span={{ base: 12, md: 4 }}>
             <NumberInput
+              rightSection={'/cm'}
+              rightSectionWidth={35}
               label="Length"
               {...form.getInputProps('box_lg.length')}
               required
@@ -259,6 +321,8 @@ function Package({ settingsData }: Props) {
           </Grid.Col>
           <Grid.Col span={{ base: 12, md: 4 }}>
             <NumberInput
+              rightSection={'/cm'}
+              rightSectionWidth={35}
               label="Width"
               {...form.getInputProps('box_lg.width')}
               required
@@ -266,6 +330,8 @@ function Package({ settingsData }: Props) {
           </Grid.Col>
           <Grid.Col span={{ base: 12, md: 4 }}>
             <NumberInput
+              rightSection={'/cm'}
+              rightSectionWidth={35}
               label="Height"
               {...form.getInputProps('box_lg.height')}
               required
@@ -282,6 +348,8 @@ function Package({ settingsData }: Props) {
         <Grid mt={'md'}>
           <Grid.Col span={{ base: 12, md: 4 }}>
             <NumberInput
+              rightSection={'/cm'}
+              rightSectionWidth={35}
               label="Length"
               {...form.getInputProps('box_xl.length')}
               required
@@ -289,6 +357,8 @@ function Package({ settingsData }: Props) {
           </Grid.Col>
           <Grid.Col span={{ base: 12, md: 4 }}>
             <NumberInput
+              rightSection={'/cm'}
+              rightSectionWidth={35}
               label="Width"
               {...form.getInputProps('box_xl.width')}
               required
@@ -296,6 +366,8 @@ function Package({ settingsData }: Props) {
           </Grid.Col>
           <Grid.Col span={{ base: 12, md: 4 }}>
             <NumberInput
+              rightSection={'/cm'}
+              rightSectionWidth={35}
               label="Height"
               {...form.getInputProps('box_xl.height')}
               required
