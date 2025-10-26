@@ -19,13 +19,13 @@ function BookingHistory() {
   const [activeParams, setActiveParams] = useState({
     search: '',
     limit: '',
-    page: '',
+    page: 1,
     'filter.status': '$gt:3',
   });
   const [completedParams, setCompletedParams] = useState({
     search: '',
     limit: '',
-    page: '',
+    page: 1,
     'filter.status': '$lt:2',
   });
   const { data: activeData, isLoading: activeLoading } = useGet(
@@ -110,7 +110,7 @@ function BookingHistory() {
         'Status',
       ],
       onSearch: (value: any) => {
-        setActiveParams((prev) => ({ ...prev, search: value }));
+        setActiveParams((prev) => ({ ...prev, search: value, page: 1 }));
       },
       onSort: (value: any) => {
         console.log('Sort:', value);
@@ -150,7 +150,7 @@ function BookingHistory() {
         'Status',
       ],
       onSearch: (value: any) => {
-        setCompletedParams((prev) => ({ ...prev, search: value }));
+        setCompletedParams((prev) => ({ ...prev, search: value, page: 1 }));
       },
       onSort: (value: any) => {
         console.log('Sort:', value);
