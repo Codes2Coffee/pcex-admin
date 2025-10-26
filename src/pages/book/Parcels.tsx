@@ -10,7 +10,16 @@ import {
   formatToPeso,
   getDeliveryTypeLabel,
 } from '@/utils/formatters';
-import { ActionIcon, Badge, Checkbox, Flex, Menu, Table } from '@mantine/core';
+import {
+  ActionIcon,
+  Badge,
+  Button,
+  Checkbox,
+  Flex,
+  Group,
+  Menu,
+  Table,
+} from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import {
   IconAlertHexagon,
@@ -32,6 +41,7 @@ import ResolveIssueModal from '@/components/transactions/ResolveIssueModal';
 import { hasPermission } from '@/utils/permission';
 import { PermissionAdminModules } from '@/constants/permissions';
 import Can from '@/components/Can';
+import Load from './Load';
 // import { useNavigate } from 'react-router';
 
 function Parcels() {
@@ -41,7 +51,7 @@ function Parcels() {
     useParcelDetailsModal();
   //
   const [opened, { open, close }] = useDisclosure(false);
-  // const [loadOpened, { open: loadOpen, close: loadClose }] = useDisclosure();
+  const [loadOpened, { open: loadOpen, close: loadClose }] = useDisclosure();
   const [deleteOpened, { open: deleteOpen, close: deleteClose }] =
     useDisclosure();
   const [reportOpened, { open: reportOpen, close: reportClose }] =
@@ -65,38 +75,38 @@ function Parcels() {
   const [unassignedParams, setUnassignedParams] = useState({
     search: '',
     limit: '',
-    page: '',
+    page: 1,
     'filter.status': '$eq:3',
     'filter.origin_hub_id': `$eq:${currentUser?.hub?._id}`,
   });
   const [assignedParams, setAssignedParams] = useState({
     search: '',
     limit: '',
-    page: '',
+    page: 1,
     'filter.status': '$eq:4',
   });
   const [activeParams, setActiveParams] = useState({
     search: '',
     limit: '',
-    page: '',
+    page: 1,
     'filter.status': '$eq:5',
   });
   const [completedParams, setCompletedParams] = useState({
     search: '',
     limit: '',
-    page: '',
+    page: 1,
     'filter.status': '$lt:3',
   });
   const [issuesParams, setIssuesParams] = useState({
     search: '',
     limit: '',
-    page: '',
+    page: 1,
     'filter.status': '$gt:6',
   });
   const [arriveParams, setArriveParams] = useState({
     search: '',
     limit: '',
-    page: '',
+    page: 1,
     'filter.status': '$eq:6',
   });
   const {
@@ -317,10 +327,10 @@ function Parcels() {
     <Rows data={val} key={index} />
   ));
 
-  // const onLoadSuccess = () => {
-  //   assignedRefetch();
-  //   unassignedRefetch();
-  // };
+  const onLoadSuccess = () => {
+    assignedRefetch();
+    unassignedRefetch();
+  };
 
   const handleColumnSort = (key: string, direction: 'asc' | 'desc') => {
     console.log(`Sorting by ${key} in ${direction} order`);
@@ -413,7 +423,7 @@ function Parcels() {
         'Action',
       ],
       onSearch: (value: any) => {
-        setUnassignedParams((prev) => ({ ...prev, search: value }));
+        setUnassignedParams((prev) => ({ ...prev, search: value, page: 1 }));
       },
       onSort: (value: any) => {
         console.log('Sort:', value);
@@ -438,18 +448,18 @@ function Parcels() {
       rows: unassignedRows,
       scrollable: true,
       minWidth: 1400,
-      // topElements: selectedParcels.length > 0 && (
-      //   <Group justify="flex-end">
-      //     <Button
-      //       color="green"
-      //       onClick={() => {
-      //         loadOpen();
-      //       }}
-      //     >
-      //       Assign
-      //     </Button>
-      //   </Group>
-      // ),
+      topElements: selectedParcels.length > 0 && (
+        <Group justify="flex-end">
+          <Button
+            color="green"
+            onClick={() => {
+              loadOpen();
+            }}
+          >
+            Assign
+          </Button>
+        </Group>
+      ),
     },
     {
       label: 'Assigned',
@@ -533,7 +543,7 @@ function Parcels() {
           ? () => open()
           : undefined,
       onSearch: (value: any) => {
-        setAssignedParams((prev) => ({ ...prev, search: value }));
+        setAssignedParams((prev) => ({ ...prev, search: value, page: 1 }));
       },
       onSort: (value: any) => {
         console.log('Sort:', value);
@@ -633,7 +643,7 @@ function Parcels() {
           ? () => open()
           : undefined,
       onSearch: (value: any) => {
-        setActiveParams((prev) => ({ ...prev, search: value }));
+        setActiveParams((prev) => ({ ...prev, search: value, page: 1 }));
       },
       onSort: (value: any) => {
         console.log('Sort:', value);
@@ -733,7 +743,7 @@ function Parcels() {
           ? () => open()
           : undefined,
       onSearch: (value: any) => {
-        setArriveParams((prev) => ({ ...prev, search: value }));
+        setArriveParams((prev) => ({ ...prev, search: value, page: 1 }));
       },
       onSort: (value: any) => {
         console.log('Sort:', value);
@@ -833,7 +843,7 @@ function Parcels() {
           ? () => open()
           : undefined,
       onSearch: (value: any) => {
-        setCompletedParams((prev) => ({ ...prev, search: value }));
+        setCompletedParams((prev) => ({ ...prev, search: value, page: 1 }));
       },
       onSort: (value: any) => {
         console.log('Sort:', value);
@@ -933,7 +943,7 @@ function Parcels() {
           ? () => open()
           : undefined,
       onSearch: (value: any) => {
-        setIssuesParams((prev) => ({ ...prev, search: value }));
+        setIssuesParams((prev) => ({ ...prev, search: value, page: 1 }));
       },
       onSort: (value: any) => {
         console.log('Sort:', value);
@@ -1005,6 +1015,15 @@ function Parcels() {
             );
           }}
           proceedLoading={deletePending}
+        />
+      )}
+      {loadOpened && (
+        <Load
+          refetch={unassignedRefetch}
+          close={loadClose}
+          opened={loadOpened}
+          parcels={selectedParcels}
+          onSuccess={onLoadSuccess}
         />
       )}
       {reportOpened && (

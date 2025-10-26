@@ -33,25 +33,25 @@ function TransportManifest() {
   const [pendingParams, setPendingParams] = useState({
     search: '',
     limit: '',
-    page: '',
+    page: 1,
     'filter.status': '$eq:2',
   });
   const [activeParams, setActiveParams] = useState({
     search: '',
     limit: '',
-    page: '',
+    page: 1,
     'filter.status': '$eq:3',
   });
   const [receivedParams, setReceivedParams] = useState({
     search: '',
     limit: '',
-    page: '',
+    page: 1,
     'filter.status': '$eq:4',
   });
   const [completeParams, setCompleteParams] = useState({
     search: '',
     limit: '',
-    page: '',
+    page: 1,
     'filter.status': '$lt:2',
   });
   const [deleteId, setDeleteId] = useState('');
@@ -305,7 +305,7 @@ function TransportManifest() {
       loading: pendingLoading,
       columns: columnData,
       onSearch: (value: any) => {
-        setPendingParams((prev) => ({ ...prev, search: value }));
+        setPendingParams((prev) => ({ ...prev, search: value, page: 1 }));
       },
       onSort: (value: any) => {
         console.log('Sort:', value);
@@ -344,7 +344,7 @@ function TransportManifest() {
       loading: activeLoading,
       columns: columnData,
       onSearch: (value: any) => {
-        setActiveParams((prev) => ({ ...prev, search: value }));
+        setActiveParams((prev) => ({ ...prev, search: value, page: 1 }));
       },
       onSort: (value: any) => {
         console.log('Sort:', value);
@@ -383,7 +383,7 @@ function TransportManifest() {
       loading: receivedLoading,
       columns: columnData,
       onSearch: (value: any) => {
-        setReceivedParams((prev) => ({ ...prev, search: value }));
+        setReceivedParams((prev) => ({ ...prev, search: value, page: 1 }));
       },
       onSort: (value: any) => {
         console.log('Sort:', value);
@@ -422,7 +422,7 @@ function TransportManifest() {
       loading: completedLoading,
       columns: columnData,
       onSearch: (value: any) => {
-        setCompleteParams((prev) => ({ ...prev, search: value }));
+        setCompleteParams((prev) => ({ ...prev, search: value, page: 1 }));
       },
       onSort: (value: any) => {
         console.log('Sort:', value);

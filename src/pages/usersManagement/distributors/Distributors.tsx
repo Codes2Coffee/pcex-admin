@@ -27,7 +27,7 @@ function Distributors() {
   const [params, setParams] = useState({
     search: '',
     limit: '',
-    page: '',
+    page: 1,
   });
   const {
     data: hubs,
@@ -132,7 +132,7 @@ function Distributors() {
       ],
       onSearch: (value: any) => {
         console.log('Search:', value);
-        setParams((prev) => ({ ...prev, search: value }));
+        setParams((prev) => ({ ...prev, search: value, page: 1 }));
       },
       onSort: (value: any) => {
         console.log('Sort:', value);

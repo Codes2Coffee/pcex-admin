@@ -37,7 +37,7 @@ function Vehicles() {
   const [params, setParams] = useState({
     search: '',
     limit: '',
-    page: '',
+    page: 1,
   });
   const {
     data: vehicles,
@@ -199,7 +199,7 @@ function Vehicles() {
       ],
       onSearch: (value: any) => {
         console.log('Search:', value);
-        setParams((prev) => ({ ...prev, search: value }));
+        setParams((prev) => ({ ...prev, search: value, page: 1 }));
       },
       onSort: (value: any) => {
         console.log('Sort:', value);
