@@ -28,7 +28,7 @@ function HubUsers() {
   const [params, setParams] = useState({
     search: '',
     limit: '',
-    page: '',
+    page: 1,
   });
   const { data, isLoading, refetch } = useGet(
     '/admin/hub-user',
@@ -145,7 +145,7 @@ function HubUsers() {
       ],
       onSearch: (value: any) => {
         console.log('Search:', value);
-        setParams((prev) => ({ ...prev, search: value }));
+        setParams((prev) => ({ ...prev, search: value, page: 1 }));
       },
       onSort: (value: any) => {
         console.log('Sort:', value);
