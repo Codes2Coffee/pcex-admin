@@ -249,7 +249,7 @@ function Users() {
         'Action',
       ],
       onSearch: (value: any) => {
-        setUserParams((prev) => ({ ...prev, search: value }));
+        setUserParams((prev) => ({ ...prev, search: value, page: 1 }));
       },
       onSort: (value: any) => {
         console.log('Sort:', value);
@@ -303,7 +303,7 @@ function Users() {
         'Action',
       ],
       onSearch: (value: any) => {
-        setRoleParams((prev) => ({ ...prev, search: value }));
+        setRoleParams((prev) => ({ ...prev, search: value, page: 1 }));
       },
       onSort: (value: any) => {
         console.log('Sort:', value);
