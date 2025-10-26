@@ -37,7 +37,7 @@ function Book() {
   const [params, setParams] = useState({
     search: '',
     limit: '',
-    page: '',
+    page: 1,
     'filter.status': `$eq:3`,
   });
   const [opened, { open, close }] = useDisclosure(false);
@@ -161,7 +161,7 @@ function Book() {
         'Action',
       ],
       onSearch: (value: any) => {
-        setParams((prev) => ({ ...prev, search: value }));
+        setParams((prev) => ({ ...prev, search: value, page: 1 }));
       },
       onSort: (value: any) => {
         console.log('Sort:', value);
