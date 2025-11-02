@@ -7,9 +7,13 @@ import { useGet } from '@/hooks/react-query/react-query';
 import useDashboardSelector from '@/hooks/useDashboardSelector';
 import { getRemittanceStatusInfo } from '@/utils';
 import { formatIsoDateOnly, formatToPeso } from '@/utils/formatters';
-import { ActionIcon, Badge, Menu, Table, Text } from '@mantine/core';
+import { ActionIcon, Badge, Group, Menu, Table, Text } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
-import { IconDotsVertical, IconEye } from '@tabler/icons-react';
+import {
+  IconAlertTriangle,
+  IconDotsVertical,
+  IconEye,
+} from '@tabler/icons-react';
 import { useState } from 'react';
 
 function Remittance() {
@@ -86,9 +90,20 @@ function Remittance() {
         <Table.Td>{formatIsoDateOnly(data?.created_at)}</Table.Td>
         <Table.Td>{formatToPeso(data?.total_profit)}</Table.Td>
         <Table.Td>
-          <Badge color={getRemittanceStatusInfo(data?.status).color}>
-            {getRemittanceStatusInfo(data.status).label}
-          </Badge>
+          <Group gap="xs" align="center">
+            <Badge color={getRemittanceStatusInfo(data?.status).color}>
+              {getRemittanceStatusInfo(data.status).label}
+            </Badge>
+            {data?.overdue && (
+              <Badge
+                color="orange"
+                variant="light"
+                leftSection={<IconAlertTriangle size={12} />}
+              >
+                Overdue
+              </Badge>
+            )}
+          </Group>
           {data.declineReason && (
             <Text size="xs" c="dimmed" mt={4} truncate>
               {data.declineReason}
