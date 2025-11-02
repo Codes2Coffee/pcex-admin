@@ -24,6 +24,7 @@ import {
 } from '@mantine/core';
 import { useMemo, useState } from 'react';
 import {
+  IconAlertTriangle,
   IconCheck,
   IconCopy,
   IconInfoCircle,
@@ -183,13 +184,25 @@ function RemitDetailsModal({ close, id, opened, date, refetch }: Props) {
                 <Text size="sm" c="dimmed">
                   Status
                 </Text>
-                <Badge
-                  color={getRemittanceStatusInfo(details.status).color}
-                  variant="light"
-                  size="lg"
-                >
-                  {getRemittanceStatusInfo(details.status).label}
-                </Badge>
+                <Group gap="xs" align="center">
+                  <Badge
+                    color={getRemittanceStatusInfo(details.status).color}
+                    variant="light"
+                    size="lg"
+                  >
+                    {getRemittanceStatusInfo(details.status).label}
+                  </Badge>
+                  {details?.overdue && (
+                    <Badge
+                      color="orange"
+                      variant="light"
+                      size="lg"
+                      leftSection={<IconAlertTriangle size={14} />}
+                    >
+                      Overdue
+                    </Badge>
+                  )}
+                </Group>
               </Box>
             </Group>
           </Paper>
