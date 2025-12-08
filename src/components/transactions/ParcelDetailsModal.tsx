@@ -37,6 +37,7 @@ import {
   IconMapPin,
   IconTruck,
 } from '@tabler/icons-react';
+import OfficialReceipt from '../Receipt';
 
 interface Props {
   close: () => void;
@@ -116,6 +117,58 @@ function ParcelDetailsModal({ close, opened, viewId }: Props) {
     }
   };
 
+  const handleViewReceipt = async (parcel: Parcel) => {
+    try {
+      const qrCodeUrl = await generateQRCode(parcel.tracking_number);
+      const total = parcel.shipping?.total || 0;
+      const subtotal = total / 1.12; // Assuming 12% VAT
+      const tax = total - subtotal;
+
+      // Format customer address
+      const customerAddress = parcel.sender_address
+        ? `${parcel.sender_address.addressLine}, ${parcel.sender_address.barangay?.barangay_name || ''}, ${parcel.sender_address.city?.city_name || ''}, ${parcel.sender_address.province?.province_name || ''}, ${parcel.sender_address.region?.region_name || ''} ${parcel.sender_address.postal_code || ''}`
+        : '';
+
+      // Format receiver address
+      const receiverAddress = parcel.receiver_address
+        ? `${parcel.receiver_address.addressLine}, ${parcel.receiver_address.barangay?.barangay_name || ''}, ${parcel.receiver_address.city?.city_name || ''}, ${parcel.receiver_address.province?.province_name || ''}, ${parcel.receiver_address.region?.region_name || ''} ${parcel.receiver_address.postal_code || ''}`
+        : '';
+
+      const receiptData = {
+        receiptNumber: parcel.tracking_number || 'N/A',
+        date: new Date(parcel.created_at).toLocaleDateString('en-US', {
+          year: 'numeric',
+          month: 'long',
+          day: 'numeric',
+        }),
+        customerName:
+          `${parcel.sender?.first_name || ''} ${parcel.sender?.middle_name || ''} ${parcel.sender?.last_name || ''}`.trim(),
+        customerAddress: customerAddress,
+        customerTIN: 'N/A',
+        trackingNumber: parcel.tracking_number || 'N/A',
+        waybillNumber: parcel.tracking_number || 'N/A',
+        item: parcel.item,
+        subtotal: subtotal,
+        tax: tax,
+        total: total,
+        receiverName:
+          `${parcel.receiver?.first_name || ''} ${parcel.receiver?.middle_name || ''} ${parcel.receiver?.last_name || ''}`.trim() ||
+          'N/A',
+        receiverContactNumber: parcel.receiver?.phone || 'N/A',
+        receiverAddress: receiverAddress || 'N/A',
+        qrCodeUrl,
+        package: parcel.package,
+      };
+
+      const blob = await pdf(
+        <OfficialReceipt receiptData={receiptData} />,
+      ).toBlob();
+      window.open(URL.createObjectURL(blob), '_blank');
+    } catch (error) {
+      console.error('Failed to generate receipt:', error);
+    }
+  };
+
   return (
     <Modal
       onClose={close}
@@ -173,12 +226,20 @@ function ParcelDetailsModal({ close, opened, viewId }: Props) {
                   </Badge>
                 </Box>
               </Group>
-              <BlueButton
-                onClick={() => handleViewWaybill(parcelData!)}
-                disabled={isLoading || !parcelData}
-              >
-                View Waybill
-              </BlueButton>
+              <Group gap={'xs'}>
+                <BlueButton
+                  onClick={() => handleViewWaybill(parcelData!)}
+                  disabled={isLoading || !parcelData}
+                >
+                  View Waybill
+                </BlueButton>
+                <BlueButton
+                  onClick={() => handleViewReceipt(parcelData!)}
+                  disabled={isLoading || !parcelData}
+                >
+                  View Stub
+                </BlueButton>
+              </Group>
             </Group>
           </Card>
 
