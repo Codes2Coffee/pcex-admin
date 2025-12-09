@@ -7,8 +7,13 @@
     "node": ">=20.0.0"
   },
   "scripts": {
-    "dev": "vite",
+    "dev": "vite --mode development",
+    "uat": "vite --mode uat",
+    "prod": "vite --mode production",
     "build": "tsc -b && vite build",
+    "build:dev": "tsc -b && vite build --mode development",
+    "build:uat": "tsc -b && vite build --mode uat",
+    "build:prod": "tsc -b && vite build --mode production",
     "lint": "eslint \"**/*.{ts,tsx}\"",
     "preview": "vite preview",
     "start": "npx serve -s dist -l tcp://0.0.0.0:3000",
