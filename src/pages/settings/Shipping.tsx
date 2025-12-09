@@ -58,31 +58,64 @@ function Shipping({ settingsData }: Props) {
 
   useEffect(() => {
     if (settingsData) {
-      form.setFieldValue(
-        'shipping_base_rate',
-        settingsData.shipping_base_rate ?? 0,
-      );
-      form.setFieldValue(
-        'shipping_weight_fee',
-        settingsData.shipping_weight_fee,
-      );
-      form.setFieldValue(
-        'shipping_volumetric_divisor',
-        settingsData.shipping_volumetric_divisor,
-      );
-      form.setFieldValue('shipping_zone_fee', settingsData.shipping_zone_fee);
-      form.setFieldValue(
-        'shipping_delivery_type_fee',
-        settingsData.shipping_delivery_type_fee,
-      );
-      form.setFieldValue('shipping_valuation', settingsData.shipping_valuation);
-      form.setFieldValue('tax', settingsData.tax);
-      form.setFieldValue(
-        'shipping_computation_type',
-        settingsData.shipping_computation_type,
-      );
-      form.setFieldValue('rate_per_km', settingsData.rate_per_km);
+      form.setValues({
+        shipping_base_rate: settingsData.shipping_base_rate ?? 0,
+        shipping_weight_fee: {
+          actual_weight:
+            settingsData.shipping_weight_fee?.actual_weight ??
+            initialShippingSettings.shipping_weight_fee.actual_weight,
+          volumetric_weight:
+            settingsData.shipping_weight_fee?.volumetric_weight ??
+            initialShippingSettings.shipping_weight_fee.volumetric_weight,
+        },
+        shipping_volumetric_divisor:
+          settingsData.shipping_volumetric_divisor ?? 0,
+        shipping_zone_fee: {
+          local:
+            settingsData.shipping_zone_fee?.local ??
+            initialShippingSettings.shipping_zone_fee.local,
+          provincial:
+            settingsData.shipping_zone_fee?.provincial ??
+            initialShippingSettings.shipping_zone_fee.provincial,
+          regional:
+            settingsData.shipping_zone_fee?.regional ??
+            initialShippingSettings.shipping_zone_fee.regional,
+          national:
+            settingsData.shipping_zone_fee?.national ??
+            initialShippingSettings.shipping_zone_fee.national,
+          international:
+            settingsData.shipping_zone_fee?.international ??
+            initialShippingSettings.shipping_zone_fee.international,
+        },
+        shipping_delivery_type_fee: {
+          regular:
+            settingsData.shipping_delivery_type_fee?.regular ??
+            initialShippingSettings.shipping_delivery_type_fee.regular,
+          express:
+            settingsData.shipping_delivery_type_fee?.express ??
+            initialShippingSettings.shipping_delivery_type_fee.express,
+          same_day:
+            settingsData.shipping_delivery_type_fee?.same_day ??
+            initialShippingSettings.shipping_delivery_type_fee.same_day,
+        },
+        shipping_valuation: {
+          percentage:
+            settingsData.shipping_valuation?.percentage ??
+            initialShippingSettings.shipping_valuation.percentage,
+          min_amount:
+            settingsData.shipping_valuation?.min_amount ??
+            initialShippingSettings.shipping_valuation.min_amount,
+          base_price:
+            settingsData.shipping_valuation?.base_price ??
+            initialShippingSettings.shipping_valuation.base_price,
+        },
+        tax: settingsData.tax ?? 0,
+        shipping_computation_type: settingsData.shipping_computation_type ?? 0,
+        rate_per_km: settingsData.rate_per_km ?? 0,
+        shipping_volume_fee: settingsData.shipping_volume_fee ?? 0,
+      });
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [settingsData]);
 
   const handleSubmit = (values: typeof form.values) => {
