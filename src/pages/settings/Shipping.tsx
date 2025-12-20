@@ -51,6 +51,7 @@ function Shipping({ settingsData }: Props) {
     tax: 0,
     shipping_computation_type: 0,
     rate_per_km: 0,
+    deliverFulfillmentFee: 0,
   };
   const form = useForm({
     initialValues: initialShippingSettings,
@@ -113,6 +114,7 @@ function Shipping({ settingsData }: Props) {
         shipping_computation_type: settingsData.shipping_computation_type ?? 0,
         rate_per_km: settingsData.rate_per_km ?? 0,
         shipping_volume_fee: settingsData.shipping_volume_fee ?? 0,
+        deliverFulfillmentFee: settingsData.deliverFulfillmentFee ?? 0,
       });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -323,6 +325,20 @@ function Shipping({ settingsData }: Props) {
             <NumberInput
               label="Handling Fee"
               {...form.getInputProps('tax')}
+              required
+            />
+          </Grid.Col>
+        </Grid>
+        <Flex align="center" gap={10} mt={'lg'}>
+          <Text size="md" fw={'600'}>
+            Delivery Fulfillment
+          </Text>
+        </Flex>
+        <Grid mt={'md'}>
+          <Grid.Col span={{ base: 12, md: 4 }}>
+            <NumberInput
+              label="Delivery Fulfillment Fee"
+              {...form.getInputProps('deliverFulfillmentFee')}
               required
             />
           </Grid.Col>

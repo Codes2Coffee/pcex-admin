@@ -1,6 +1,7 @@
 import ContentWrapper from '@/components/ContentWrapper';
 import DynamicTable, { TabConfig } from '@/components/DynamicTable';
-import { useGet } from '@/hooks/react-query/react-query';
+import { errorNotification, successNotification } from '@/helpers/notification';
+import { useGet, usePost } from '@/hooks/react-query/react-query';
 import useDashboardSelector from '@/hooks/useDashboardSelector';
 import { getPayoutStatus } from '@/utils';
 import {
@@ -11,7 +12,8 @@ import {
   // maskAccountNumber,
   // truncateString,
 } from '@/utils/formatters';
-import { ActionIcon, Menu, Stack, Table, Text } from '@mantine/core';
+import { axios } from '@/config/axios';
+import { ActionIcon, Checkbox, Menu, Stack, Table, Text } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import {
   IconCreditCardPay,
@@ -30,6 +32,12 @@ function Payout() {
     useDisclosure(false);
   const [opened, { open, close }] = useDisclosure(false);
   const [selectedId, setSelectedId] = useState('');
+  // Selection state - track selected IDs per tab (0: All, 1: Generated, 2: Disbursed)
+  const [selectedIds, setSelectedIds] = useState<Record<number, Set<string>>>({
+    0: new Set(),
+    1: new Set(),
+    2: new Set(),
+  });
   const [params, setParams] = useState({
     search: '',
     limit: '',
@@ -66,11 +74,41 @@ function Payout() {
     isRefetching: disbursedRefetching,
   } = useGet('/admin/payout', ['getDisbursedPayouts'], disbursedParams);
 
+  // Export mutation with blob response handling
+  const { mutate: exportPayout } = usePost('/admin/payout/export', {
+    mutationFn: async (data: { ids: string[] }): Promise<Blob> => {
+      const response = await axios.post('/admin/payout/export', data, {
+        responseType: 'blob',
+      });
+      // The interceptor returns response.data, which for blob is the blob itself
+      return response instanceof Blob
+        ? response
+        : (response as unknown as Blob);
+    },
+  });
+
   //
 
-  const Row = ({ data }: any) => {
+  const Row = ({ data, tabIndex }: any) => {
+    const isSelected = selectedIds[tabIndex]?.has(data?._id) ?? false;
+
+    const handleToggle = () => {
+      setSelectedIds((prev) => {
+        const newSet = new Set(prev[tabIndex] || []);
+        if (isSelected) {
+          newSet.delete(data?._id);
+        } else {
+          newSet.add(data?._id);
+        }
+        return { ...prev, [tabIndex]: newSet };
+      });
+    };
+
     return (
       <Table.Tr key={data?._id}>
+        <Table.Td>
+          <Checkbox checked={isSelected} onChange={handleToggle} />
+        </Table.Td>
         <Table.Td>{data?.batch_id}</Table.Td>
         <Table.Td>{formatIsoDateOnly(data?.created_at)}</Table.Td>
         <Table.Td>
@@ -165,12 +203,102 @@ function Payout() {
     );
   };
 
-  const rows = data?.docs?.map((val: any) => <Row key={val._id} data={val} />);
+  // Helper function to create checkbox header
+  const createCheckboxHeader = (tabIndex: number, docs: any[]) => {
+    const currentSelected = selectedIds[tabIndex] || new Set();
+    const allIds = docs?.map((doc: any) => doc._id) || [];
+    const allSelected =
+      allIds.length > 0 &&
+      allIds.every((id: string) => currentSelected.has(id));
+    const someSelected =
+      allIds.some((id: string) => currentSelected.has(id)) && !allSelected;
+
+    const handleSelectAll = () => {
+      setSelectedIds((prev) => {
+        if (allSelected) {
+          // Deselect all
+          return { ...prev, [tabIndex]: new Set() };
+        } else {
+          // Select all
+          return { ...prev, [tabIndex]: new Set(allIds) };
+        }
+      });
+    };
+
+    return (
+      <Checkbox
+        checked={allSelected}
+        indeterminate={someSelected}
+        onChange={handleSelectAll}
+      />
+    );
+  };
+
+  // Export handler
+  const handleExport = (tabIndex: number) => {
+    const selected = Array.from(selectedIds[tabIndex] || []);
+    if (selected.length === 0) {
+      errorNotification('Please select at least one payout to export.');
+      return;
+    }
+
+    exportPayout(
+      { ids: selected },
+      {
+        onSuccess: (response: any) => {
+          // Handle blob response - check if it's already a Blob or needs conversion
+          let blob: Blob;
+          if (response instanceof Blob) {
+            blob = response;
+          } else if (response?.data instanceof Blob) {
+            blob = response.data;
+          } else {
+            // Convert to blob if it's a string or other format
+            blob = new Blob([response], { type: 'text/csv' });
+          }
+
+          // Create blob URL and trigger download
+          const url = window.URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = `payout-export-${new Date().toISOString()}.csv`;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          window.URL.revokeObjectURL(url);
+
+          successNotification('Payout exported successfully.');
+        },
+        onError: (error: any) => {
+          errorNotification(
+            `Failed to export payout: ${error?.message || 'Unknown error'}`,
+          );
+        },
+      },
+    );
+  };
+
+  const getColumnsData = (tabIndex: number, docs: any[]) => [
+    createCheckboxHeader(tabIndex, docs),
+    'Batch ID',
+    'Date',
+    'Hub',
+    'Total Amount',
+    'Net Amount',
+    'Deductions',
+    'Bank Details',
+    'Status',
+    'Action',
+  ];
+
+  const rows = data?.docs?.map((val: any) => (
+    <Row key={val._id} data={val} tabIndex={0} />
+  ));
   const generatedRows = generatedData?.docs?.map((val: any) => (
-    <Row key={val._id} data={val} />
+    <Row key={val._id} data={val} tabIndex={1} />
   ));
   const disbursedRows = disbursedData?.docs?.map((val: any) => (
-    <Row key={val._id} data={val} />
+    <Row key={val._id} data={val} tabIndex={2} />
   ));
 
   const tabConfig: TabConfig[] = [
@@ -184,17 +312,7 @@ function Payout() {
         page: data?.page,
       },
       loading: isLoading || isRefetching,
-      columns: [
-        'Batch ID',
-        'Date',
-        'Hub',
-        'Total Amount',
-        'Net Amount',
-        'Deductions',
-        'Bank Details',
-        'Status',
-        'Action',
-      ],
+      columns: getColumnsData(0, data?.docs || []),
       onSearch: (value: any) => {
         setParams((prev) => ({ ...prev, search: value, page: 1 }));
       },
@@ -204,9 +322,11 @@ function Payout() {
       onFilter: (value: any) => {
         console.log('Filter:', value);
       },
-      onExport: () => {
-        console.log('Export');
-      },
+      ...(selectedIds[0]?.size > 0 && {
+        onExport: () => {
+          handleExport(0);
+        },
+      }),
       emptyMessage: 'No Payouts.',
       setParams: setParams,
       params: params,
@@ -223,17 +343,7 @@ function Payout() {
         page: generatedData?.page,
       },
       loading: generatedLoading || generatedRefetching,
-      columns: [
-        'Batch ID',
-        'Date',
-        'Hub',
-        'Total Amount',
-        'Net Amount',
-        'Deductions',
-        'Bank Details',
-        'Status',
-        'Action',
-      ],
+      columns: getColumnsData(1, generatedData?.docs || []),
       onSearch: (value: any) => {
         setGeneratedParams((prev) => ({ ...prev, search: value, page: 1 }));
       },
@@ -243,9 +353,11 @@ function Payout() {
       onFilter: (value: any) => {
         console.log('Filter:', value);
       },
-      onExport: () => {
-        console.log('Export');
-      },
+      ...(selectedIds[1]?.size > 0 && {
+        onExport: () => {
+          handleExport(1);
+        },
+      }),
       emptyMessage: 'No Generated Payouts.',
       setParams: setGeneratedParams,
       params: generatedParams,
@@ -262,17 +374,7 @@ function Payout() {
         page: disbursedData?.page,
       },
       loading: disbursedLoading || disbursedRefetching,
-      columns: [
-        'Batch ID',
-        'Date',
-        'Hub',
-        'Total Amount',
-        'Net Amount',
-        'Deductions',
-        'Bank Details',
-        'Status',
-        'Action',
-      ],
+      columns: getColumnsData(2, disbursedData?.docs || []),
       onSearch: (value: any) => {
         setDisbursedParams((prev) => ({ ...prev, search: value, page: 1 }));
       },
@@ -282,9 +384,11 @@ function Payout() {
       onFilter: (value: any) => {
         console.log('Filter:', value);
       },
-      onExport: () => {
-        console.log('Export');
-      },
+      ...(selectedIds[2]?.size > 0 && {
+        onExport: () => {
+          handleExport(2);
+        },
+      }),
       emptyMessage: 'No Disbursed Payouts.',
       setParams: setDisbursedParams,
       params: disbursedParams,

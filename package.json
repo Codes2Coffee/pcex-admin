@@ -8,6 +8,7 @@
   },
   "scripts": {
     "dev": "vite --mode development",
+    "local": "vite --mode devlocal",
     "uat": "vite --mode uat",
     "prod": "vite --mode production",
     "build": "tsc -b && vite build",
