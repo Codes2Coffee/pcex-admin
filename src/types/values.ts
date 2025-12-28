@@ -20,6 +20,7 @@ interface Sender {
     region: string;
     postal_code: string;
     note?: string;
+    latLng?: { lat: number; lng: number };
   }
   
   interface Package {

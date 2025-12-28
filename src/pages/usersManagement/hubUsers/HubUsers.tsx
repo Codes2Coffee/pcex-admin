@@ -153,9 +153,6 @@ function HubUsers() {
       onFilter: (value: any) => {
         console.log('Filter:', value);
       },
-      onExport: () => {
-        console.log('Export');
-      },
       onAddNew:
         !currentUser?.super_user &&
         !hasPermission({

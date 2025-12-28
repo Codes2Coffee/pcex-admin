@@ -431,9 +431,6 @@ function Parcels() {
       onFilter: (value: any) => {
         console.log('Filter:', value);
       },
-      onExport: () => {
-        console.log('Export');
-      },
       onAddNew:
         currentUser?.super_user ||
         hasPermission({
@@ -551,9 +548,6 @@ function Parcels() {
       onFilter: (value: any) => {
         console.log('Filter:', value);
       },
-      onExport: () => {
-        console.log('Export');
-      },
       emptyMessage: 'No assigned parcels to display.',
       setParams: setAssignedParams,
       params: assignedParams,
@@ -650,9 +644,6 @@ function Parcels() {
       },
       onFilter: (value: any) => {
         console.log('Filter:', value);
-      },
-      onExport: () => {
-        console.log('Export');
       },
       emptyMessage: 'No parcels in transit to display.',
       setParams: setActiveParams,
@@ -751,9 +742,6 @@ function Parcels() {
       onFilter: (value: any) => {
         console.log('Filter:', value);
       },
-      onExport: () => {
-        console.log('Export');
-      },
       emptyMessage: 'No arrived parcels to display.',
       setParams: setArriveParams,
       params: arriveParams,
@@ -851,9 +839,6 @@ function Parcels() {
       onFilter: (value: any) => {
         console.log('Filter:', value);
       },
-      onExport: () => {
-        console.log('Export');
-      },
       emptyMessage: 'No completed parcels to display.',
       setParams: setCompletedParams,
       params: completedParams,
@@ -950,9 +935,6 @@ function Parcels() {
       },
       onFilter: (value: any) => {
         console.log('Filter:', value);
-      },
-      onExport: () => {
-        console.log('Export');
       },
       emptyMessage: 'No parcels with issues to display.',
       setParams: setIssuesParams,

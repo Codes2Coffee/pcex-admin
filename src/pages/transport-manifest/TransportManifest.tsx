@@ -313,9 +313,6 @@ function TransportManifest() {
       onFilter: (value: any) => {
         console.log('Filter:', value);
       },
-      onExport: () => {
-        console.log('Export');
-      },
       onAddNew:
         currentUser?.super_user ||
         hasPermission({
@@ -351,9 +348,6 @@ function TransportManifest() {
       },
       onFilter: (value: any) => {
         console.log('Filter:', value);
-      },
-      onExport: () => {
-        console.log('Export');
       },
       onAddNew:
         currentUser?.super_user ||
@@ -391,9 +385,6 @@ function TransportManifest() {
       onFilter: (value: any) => {
         console.log('Filter:', value);
       },
-      onExport: () => {
-        console.log('Export');
-      },
       onAddNew:
         currentUser?.super_user ||
         hasPermission({
@@ -429,9 +420,6 @@ function TransportManifest() {
       },
       onFilter: (value: any) => {
         console.log('Filter:', value);
-      },
-      onExport: () => {
-        console.log('Export');
       },
       onAddNew:
         currentUser?.super_user ||

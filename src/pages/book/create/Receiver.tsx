@@ -130,6 +130,7 @@ function Receiver({
         province: '',
         region: '',
         note: '',
+        latLng: undefined,
       },
       destination_hub: '',
     },
@@ -145,6 +146,12 @@ function Receiver({
           const phMobileRegex = /^09\d{9}$/;
           return phMobileRegex.test(value) ? null : 'Invalid mobile number';
         },
+      },
+      receiver_address: {
+        latLng: (value) =>
+          value && value.lat && value.lng
+            ? null
+            : 'Please select a location on the map',
       },
     },
   });
@@ -165,8 +172,33 @@ function Receiver({
             province: parcelData.receiver_address.province.main_id ?? '',
             city: parcelData.receiver_address.city.main_id ?? '',
             barangay: parcelData.receiver_address.barangay.main_id ?? '',
+            latLng: parcelData.receiver_address.latLng
+              ? {
+                  lat:
+                    typeof parcelData.receiver_address.latLng.lat === 'string'
+                      ? parseFloat(parcelData.receiver_address.latLng.lat)
+                      : parcelData.receiver_address.latLng.lat,
+                  lng:
+                    typeof parcelData.receiver_address.latLng.lng === 'string'
+                      ? parseFloat(parcelData.receiver_address.latLng.lng)
+                      : parcelData.receiver_address.latLng.lng,
+                }
+              : undefined,
           },
         });
+
+        // Set selected latLng if it exists
+        if (parcelData.receiver_address.latLng) {
+          const lat =
+            typeof parcelData.receiver_address.latLng.lat === 'string'
+              ? parseFloat(parcelData.receiver_address.latLng.lat)
+              : parcelData.receiver_address.latLng.lat;
+          const lng =
+            typeof parcelData.receiver_address.latLng.lng === 'string'
+              ? parseFloat(parcelData.receiver_address.latLng.lng)
+              : parcelData.receiver_address.latLng.lng;
+          setSelectedLatLng({ lat, lng });
+        }
 
         // Set selected address values
         const regionId = parcelData.receiver_address.region.main_id;
@@ -249,6 +281,9 @@ function Receiver({
       if (data.receiver_address.barangay) {
         setSelectedBrgy(data.receiver_address.barangay);
       }
+      if (data.receiver_address.latLng) {
+        setSelectedLatLng(data.receiver_address.latLng);
+      }
     }
   }, [receiverEdit, data]);
 
@@ -261,9 +296,12 @@ function Receiver({
 
   const handleLocationSelect = (lat: number, lng: number) => {
     if (lat === 0 && lng === 0) {
-      return setSelectedLatLng(null);
+      setSelectedLatLng(null);
+      form.setFieldValue('receiver_address.latLng', undefined);
+    } else {
+      setSelectedLatLng({ lat, lng });
+      form.setFieldValue('receiver_address.latLng', { lat, lng });
     }
-    setSelectedLatLng({ lat, lng });
   };
 
   return (
@@ -494,6 +532,8 @@ function Receiver({
           </Grid.Col>
           <Grid.Col span={12}>
             <LocationPicker
+              label="Select Location"
+              required
               clearable
               onLocationSelect={handleLocationSelect}
               latLng={
@@ -502,6 +542,13 @@ function Receiver({
                       lat: selectedLatLng.lat,
                       lng: selectedLatLng.lng,
                     }
+                  : undefined
+              }
+              error={
+                typeof form.errors.receiver_address === 'object' &&
+                form.errors.receiver_address !== null &&
+                'latLng' in form.errors.receiver_address
+                  ? (form.errors.receiver_address as { latLng?: string }).latLng
                   : undefined
               }
             />
