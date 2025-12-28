@@ -25,12 +25,16 @@ import { DisburseModal } from './DisburseModal';
 import { PayoutDetailsModal } from './PayoutDetails';
 import Can from '@/components/Can';
 import { PermissionAdminModules } from '@/constants/permissions';
+import { FilterField, FilterModal } from '@/components/FilterModal';
 
 function Payout() {
   useDashboardSelector('payout');
   const [disburseOpened, { open: disburseOpen, close: disburseClose }] =
     useDisclosure(false);
   const [opened, { open, close }] = useDisclosure(false);
+  const [filterOpened, { open: filterOpen, close: filterClose }] =
+    useDisclosure();
+  const [activeFilterTab, setActiveFilterTab] = useState<number>(0);
   const [selectedId, setSelectedId] = useState('');
   // Selection state - track selected IDs per tab (0: All, 1: Generated, 2: Disbursed)
   const [selectedIds, setSelectedIds] = useState<Record<number, Set<string>>>({
@@ -57,10 +61,11 @@ function Payout() {
   });
 
   //
-  const { data, isLoading, refetch, isRefetching } = useGet('/admin/payout', [
-    'getAdminPayouts',
+  const { data, isLoading, refetch, isRefetching } = useGet(
+    '/admin/payout',
+    ['getAllAdminPayouts'],
     params,
-  ]);
+  );
   const {
     data: generatedData,
     isLoading: generatedLoading,
@@ -73,6 +78,8 @@ function Payout() {
     refetch: disbursedRefetch,
     isRefetching: disbursedRefetching,
   } = useGet('/admin/payout', ['getDisbursedPayouts'], disbursedParams);
+
+  const { data: hubsData } = useGet('/admin/hub/select', ['getHubs']);
 
   // Export mutation with blob response handling
   const { mutate: exportPayout } = usePost('/admin/payout/export', {
@@ -88,6 +95,57 @@ function Payout() {
   });
 
   //
+
+  const payoutFilterFields: FilterField[] = [
+    {
+      name: 'hub_id',
+      label: 'Hub',
+      type: 'select',
+      options: hubsData
+        ? hubsData.map((val: any) => ({
+            value: val?._id,
+            label: val?.name,
+          }))
+        : [],
+    },
+    {
+      name: 'amount',
+      label: 'Total Amount',
+      type: 'number',
+      numberType: 'range',
+      directParam: true,
+    },
+    {
+      name: 'disbursed_amount',
+      label: 'Net Amount',
+      type: 'number',
+      numberType: 'range',
+      directParam: true,
+    },
+    {
+      name: 'total_deduction',
+      label: 'Deduction',
+      type: 'number',
+      numberType: 'range',
+      directParam: true,
+    },
+    {
+      name: 'date_preset',
+      label: 'Date',
+      type: 'datePreset',
+      options: [
+        { value: 'all', label: 'All' },
+        { value: 'today', label: 'Today' },
+        { value: 'this_week', label: 'This Week' },
+        { value: 'this_month', label: 'This Month' },
+        { value: 'last_month', label: 'Last Month' },
+        { value: 'this_year', label: 'This Year' },
+        { value: 'custom', label: 'Custom' },
+      ],
+      dateStartField: 'date_start',
+      dateEndField: 'date_end',
+    },
+  ];
 
   const Row = ({ data, tabIndex }: any) => {
     const isSelected = selectedIds[tabIndex]?.has(data?._id) ?? false;
@@ -278,6 +336,116 @@ function Payout() {
     );
   };
 
+  // Helper to extract current filter values from params
+  const getCurrentFilters = (currentParams: any) => {
+    const filters: Record<string, any> = {};
+    if (currentParams['filter.status']) {
+      const statusValue = currentParams['filter.status'].replace('$eq:', '');
+      filters.status = statusValue;
+    }
+    if (currentParams['filter.overdue']) {
+      const overdueValue = currentParams['filter.overdue'].replace('$eq:', '');
+      filters.overdue = overdueValue === 'true';
+    }
+    // Extract total_profit range filters
+    if (
+      currentParams.total_profit_min !== undefined &&
+      currentParams.total_profit_min !== null &&
+      currentParams.total_profit_min !== ''
+    ) {
+      filters.total_profit_min = parseFloat(currentParams.total_profit_min);
+    }
+    if (
+      currentParams.total_profit_max !== undefined &&
+      currentParams.total_profit_max !== null &&
+      currentParams.total_profit_max !== ''
+    ) {
+      filters.total_profit_max = parseFloat(currentParams.total_profit_max);
+    }
+    // Extract date preset filters
+    if (
+      currentParams.date_preset !== undefined &&
+      currentParams.date_preset !== null &&
+      currentParams.date_preset !== ''
+    ) {
+      filters.date_preset = currentParams.date_preset;
+      // If custom preset, include date_start and date_end
+      if (currentParams.date_preset === 'custom') {
+        if (currentParams.date_start) {
+          filters.date_start = currentParams.date_start;
+        }
+        if (currentParams.date_end) {
+          filters.date_end = currentParams.date_end;
+        }
+      }
+    }
+    return filters;
+  };
+
+  // Helper to get params setter based on tab index
+  const getParamsSetter = (tabIndex: number) => {
+    switch (tabIndex) {
+      case 0:
+        return setParams;
+      case 1:
+        return setGeneratedParams;
+      case 2:
+        return setDisbursedParams;
+      default:
+        return setParams;
+    }
+  };
+
+  // Helper to get current params based on tab index
+  const getCurrentParams = (tabIndex: number) => {
+    switch (tabIndex) {
+      case 0:
+        return params;
+      case 1:
+        return generatedParams;
+      case 2:
+        return disbursedParams;
+      default:
+        return params;
+    }
+  };
+
+  // Handle filter button click
+  const handleFilterClick = (tabIndex: number) => {
+    setActiveFilterTab(tabIndex);
+    filterOpen();
+  };
+
+  // Handle filter apply
+  const handleFilterApply = (filters: Record<string, any>) => {
+    console.log('active tab', activeFilterTab);
+    const setParamsFn = getParamsSetter(activeFilterTab);
+    const currentParams: any = getCurrentParams(activeFilterTab);
+
+    // Start with base params (search, limit, page)
+    const newParams: any = {
+      search: currentParams.search || '',
+      limit: currentParams.limit || '',
+      page: 1, // Reset to page 1 when filters change
+    };
+
+    if (currentParams['filter.status']) {
+      newParams['filter.status'] = currentParams['filter.status'];
+    }
+
+    // Merge filter params
+    Object.keys(filters).forEach((key) => {
+      const value = filters[key];
+      if (value !== undefined && value !== null && value !== '') {
+        // All filters from FilterModal are already in the correct format
+        // (direct params for total_profit_min/max, date_preset, date_start/end, and filter.* for others)
+        newParams[key] = value;
+      }
+    });
+    console.log(newParams);
+    setParamsFn(newParams);
+  };
+
   const getColumnsData = (tabIndex: number, docs: any[]) => [
     createCheckboxHeader(tabIndex, docs),
     'Batch ID',
@@ -319,8 +487,8 @@ function Payout() {
       onSort: (value: any) => {
         console.log('Sort:', value);
       },
-      onFilter: (value: any) => {
-        console.log('Filter:', value);
+      onFilter: () => {
+        handleFilterClick(0);
       },
       ...(selectedIds[0]?.size > 0 && {
         onExport: () => {
@@ -350,8 +518,8 @@ function Payout() {
       onSort: (value: any) => {
         console.log('Sort:', value);
       },
-      onFilter: (value: any) => {
-        console.log('Filter:', value);
+      onFilter: () => {
+        handleFilterClick(1);
       },
       ...(selectedIds[1]?.size > 0 && {
         onExport: () => {
@@ -381,8 +549,8 @@ function Payout() {
       onSort: (value: any) => {
         console.log('Sort:', value);
       },
-      onFilter: (value: any) => {
-        console.log('Filter:', value);
+      onFilter: () => {
+        handleFilterClick(2);
       },
       ...(selectedIds[2]?.size > 0 && {
         onExport: () => {
@@ -426,6 +594,14 @@ function Payout() {
           opened={opened}
         />
       )}
+      <FilterModal
+        opened={filterOpened}
+        onClose={filterClose}
+        onApply={handleFilterApply}
+        fields={payoutFilterFields}
+        initialValues={getCurrentFilters(getCurrentParams(activeFilterTab))}
+        title="Filter Payouts"
+      />
     </>
   );
 }

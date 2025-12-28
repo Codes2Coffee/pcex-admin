@@ -15,13 +15,18 @@ import { useEffect } from 'react';
 export interface FilterField {
   name: string;
   label: string;
-  type: 'select' | 'switch' | 'number' | 'date' | 'dateRange';
+  type: 'select' | 'switch' | 'number' | 'date' | 'dateRange' | 'datePreset';
   options?: { value: string; label: string }[];
   // For number type: 'min' | 'max' | 'range' - determines if it's a single value or range
   numberType?: 'min' | 'max' | 'range';
   // For dateRange type: specify the field names for from/to
   dateFromField?: string;
   dateToField?: string;
+  // For datePreset type: specify the field names for custom date range
+  dateStartField?: string;
+  dateEndField?: string;
+  // If true, the parameter will be used as a direct query param (not filter.*)
+  directParam?: boolean;
 }
 
 interface FilterModalProps {
@@ -38,7 +43,6 @@ export function FilterModal({
   opened,
   onClose,
   onApply,
-  onCancel,
   fields,
   initialValues = {},
   title = 'Filter',
@@ -89,20 +93,45 @@ export function FilterModal({
           // For range, we need min and max fields
           const minValue = values[`${field.name}_min`];
           const maxValue = values[`${field.name}_max`];
-          if (minValue !== undefined && minValue !== null && minValue !== '') {
-            filters[`filter.${field.name}_min`] = `$gte:${minValue}`;
-          }
-          if (maxValue !== undefined && maxValue !== null && maxValue !== '') {
-            filters[`filter.${field.name}_max`] = `$lte:${maxValue}`;
+          if (field.directParam) {
+            // Direct params (e.g., total_profit_min, total_profit_max) - no filter. prefix, no operator
+            if (
+              minValue !== undefined &&
+              minValue !== null &&
+              minValue !== ''
+            ) {
+              filters[`${field.name}_min`] = minValue;
+            }
+            if (
+              maxValue !== undefined &&
+              maxValue !== null &&
+              maxValue !== ''
+            ) {
+              filters[`${field.name}_max`] = maxValue;
+            }
+          } else {
+            // Filter params with filter. prefix and operators
+            if (
+              minValue !== undefined &&
+              minValue !== null &&
+              minValue !== ''
+            ) {
+              filters[`filter.${field.name}_min`] = `$gte:${minValue}`;
+            }
+            if (
+              maxValue !== undefined &&
+              maxValue !== null &&
+              maxValue !== ''
+            ) {
+              filters[`filter.${field.name}_max`] = `$lte:${maxValue}`;
+            }
           }
         }
       } else if (field.type === 'date') {
         const value = values[field.name];
         if (value) {
-          // Format date as ISO string or YYYY-MM-DD
-          const dateStr =
-            value instanceof Date ? value.toISOString().split('T')[0] : value;
-          filters[`filter.${field.name}`] = `$eq:${dateStr}`;
+          // Format date as YYYY-MM-DD string (value is already a string from form)
+          filters[`filter.${field.name}`] = `$eq:${value}`;
         }
       } else if (field.type === 'dateRange') {
         const fromField = field.dateFromField || `${field.name}_from`;
@@ -111,20 +140,38 @@ export function FilterModal({
         const toValue = values[toField];
 
         if (fromValue) {
-          const dateStr =
-            fromValue instanceof Date
-              ? fromValue.toISOString().split('T')[0]
-              : fromValue;
-          // Use a special key format for date range from
-          filters[`filter.${field.name}_from`] = `$gte:${dateStr}`;
+          // Value is already a YYYY-MM-DD string from form
+          filters[`filter.${field.name}_from`] = `$gte:${fromValue}`;
         }
         if (toValue) {
-          const dateStr =
-            toValue instanceof Date
-              ? toValue.toISOString().split('T')[0]
-              : toValue;
-          // Use a special key format for date range to
-          filters[`filter.${field.name}_to`] = `$lte:${dateStr}`;
+          // Value is already a YYYY-MM-DD string from form
+          filters[`filter.${field.name}_to`] = `$lte:${toValue}`;
+        }
+      } else if (field.type === 'datePreset') {
+        const presetValue = values[field.name];
+        if (
+          presetValue !== undefined &&
+          presetValue !== null &&
+          presetValue !== ''
+        ) {
+          filters[field.name] = presetValue;
+
+          // If custom is selected, include date_start and date_end
+          if (presetValue === 'custom') {
+            const startField = field.dateStartField || 'date_start';
+            const endField = field.dateEndField || 'date_end';
+            const startValue = values[startField];
+            const endValue = values[endField];
+
+            if (startValue) {
+              // Value is already a YYYY-MM-DD string from form
+              filters[startField] = startValue;
+            }
+            if (endValue) {
+              // Value is already a YYYY-MM-DD string from form
+              filters[endField] = endValue;
+            }
+          }
         }
       }
     });
@@ -133,16 +180,65 @@ export function FilterModal({
     onClose();
   };
 
-  const handleCancel = () => {
-    form.setValues(initialValues);
-    if (onCancel) {
-      onCancel();
+  // Helper function to format Date object to YYYY-MM-DD string in local timezone
+  const formatLocalDate = (date: Date): string => {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  };
+
+  // Helper function to parse date string (YYYY-MM-DD) to local Date object
+  const parseLocalDate = (
+    dateValue: string | Date | null | undefined,
+  ): Date | null => {
+    if (!dateValue) return null;
+    // If it's already a Date object, return it
+    if (dateValue instanceof Date) return dateValue;
+    // Parse YYYY-MM-DD format and create local date
+    const dateString = String(dateValue);
+    const parts = dateString.split('-');
+    if (parts.length === 3) {
+      const year = parseInt(parts[0], 10);
+      const month = parseInt(parts[1], 10) - 1; // Month is 0-indexed
+      const day = parseInt(parts[2], 10);
+      return new Date(year, month, day);
     }
+    return new Date(dateString);
+  };
+
+  const handleClear = () => {
+    // Clear all form fields
+    const emptyValues: Record<string, any> = {};
+    fields.forEach((field) => {
+      if (field.type === 'switch') {
+        emptyValues[field.name] = false;
+      } else if (field.type === 'number' && field.numberType === 'range') {
+        emptyValues[`${field.name}_min`] = null;
+        emptyValues[`${field.name}_max`] = null;
+      } else if (field.type === 'dateRange') {
+        const fromField = field.dateFromField || `${field.name}_from`;
+        const toField = field.dateToField || `${field.name}_to`;
+        emptyValues[fromField] = null;
+        emptyValues[toField] = null;
+      } else if (field.type === 'datePreset') {
+        emptyValues[field.name] = null;
+        const startField = field.dateStartField || 'date_start';
+        const endField = field.dateEndField || 'date_end';
+        emptyValues[startField] = null;
+        emptyValues[endField] = null;
+      } else {
+        emptyValues[field.name] = null;
+      }
+    });
+    form.setValues(emptyValues);
+    // Apply empty filters
+    onApply({});
     onClose();
   };
 
   return (
-    <Modal opened={opened} onClose={handleCancel} title={title} size="md">
+    <Modal opened={opened} onClose={handleClear} title={title} size="md">
       <form onSubmit={form.onSubmit(handleApply)}>
         <Stack gap="md">
           {fields.map((field) => (
@@ -196,13 +292,13 @@ export function FilterModal({
                   placeholder={`Pick ${field.label}`}
                   value={
                     form.values[field.name]
-                      ? new Date(form.values[field.name])
+                      ? parseLocalDate(form.values[field.name])
                       : null
                   }
                   onChange={(value) =>
                     form.setFieldValue(
                       field.name,
-                      value ? value.toISOString().split('T')[0] : null,
+                      value ? formatLocalDate(value) : null,
                     )
                   }
                   clearable
@@ -215,7 +311,7 @@ export function FilterModal({
                     placeholder="Pick start date"
                     value={
                       form.values[field.dateFromField || `${field.name}_from`]
-                        ? new Date(
+                        ? parseLocalDate(
                             form.values[
                               field.dateFromField || `${field.name}_from`
                             ],
@@ -225,7 +321,7 @@ export function FilterModal({
                     onChange={(value) =>
                       form.setFieldValue(
                         field.dateFromField || `${field.name}_from`,
-                        value ? value.toISOString().split('T')[0] : null,
+                        value ? formatLocalDate(value) : null,
                       )
                     }
                     clearable
@@ -235,7 +331,7 @@ export function FilterModal({
                     placeholder="Pick end date"
                     value={
                       form.values[field.dateToField || `${field.name}_to`]
-                        ? new Date(
+                        ? parseLocalDate(
                             form.values[
                               field.dateToField || `${field.name}_to`
                             ],
@@ -245,7 +341,7 @@ export function FilterModal({
                     onChange={(value) =>
                       form.setFieldValue(
                         field.dateToField || `${field.name}_to`,
-                        value ? value.toISOString().split('T')[0] : null,
+                        value ? formatLocalDate(value) : null,
                       )
                     }
                     clearable
@@ -253,13 +349,78 @@ export function FilterModal({
                   />
                 </>
               )}
+              {field.type === 'datePreset' && (
+                <>
+                  <Select
+                    label={field.label}
+                    placeholder={`Select ${field.label}`}
+                    data={field.options || []}
+                    clearable
+                    {...form.getInputProps(field.name)}
+                    onChange={(value) => {
+                      form.setFieldValue(field.name, value || '');
+                      // Clear date fields when preset changes from custom
+                      if (value !== 'custom') {
+                        const startField = field.dateStartField || 'date_start';
+                        const endField = field.dateEndField || 'date_end';
+                        form.setFieldValue(startField, null);
+                        form.setFieldValue(endField, null);
+                      }
+                    }}
+                  />
+                  {form.values[field.name] === 'custom' && (
+                    <>
+                      <DatePickerInput
+                        label={`${field.label} (Start Date)`}
+                        placeholder="Pick start date"
+                        value={
+                          form.values[field.dateStartField || 'date_start']
+                            ? parseLocalDate(
+                                form.values[
+                                  field.dateStartField || 'date_start'
+                                ],
+                              )
+                            : null
+                        }
+                        onChange={(value) =>
+                          form.setFieldValue(
+                            field.dateStartField || 'date_start',
+                            value ? formatLocalDate(value) : null,
+                          )
+                        }
+                        clearable
+                        mt="md"
+                      />
+                      <DatePickerInput
+                        label={`${field.label} (End Date)`}
+                        placeholder="Pick end date"
+                        value={
+                          form.values[field.dateEndField || 'date_end']
+                            ? parseLocalDate(
+                                form.values[field.dateEndField || 'date_end'],
+                              )
+                            : null
+                        }
+                        onChange={(value) =>
+                          form.setFieldValue(
+                            field.dateEndField || 'date_end',
+                            value ? formatLocalDate(value) : null,
+                          )
+                        }
+                        clearable
+                        mt="md"
+                      />
+                    </>
+                  )}
+                </>
+              )}
             </div>
           ))}
         </Stack>
 
         <Group justify="flex-end" mt="xl">
-          <Button variant="light" onClick={handleCancel}>
-            Cancel
+          <Button variant="light" onClick={handleClear}>
+            Clear
           </Button>
           <BlueButton type="submit">Apply</BlueButton>
         </Group>
