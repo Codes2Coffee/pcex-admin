@@ -79,17 +79,17 @@ function Remittance() {
 
   // Filter fields configuration for Remittance
   const remittanceFilterFields: FilterField[] = [
-    {
-      name: 'status',
-      label: 'Status',
-      type: 'select',
-      options: [
-        { value: 'pending', label: 'Pending' },
-        { value: 'for_approval', label: 'For Approval' },
-        { value: 'approved', label: 'Approved' },
-        { value: 'rejected', label: 'Rejected' },
-      ],
-    },
+    // {
+    //   name: 'status',
+    //   label: 'Status',
+    //   type: 'select',
+    //   options: [
+    //     { value: 'pending', label: 'Pending' },
+    //     { value: 'for_approval', label: 'For Approval' },
+    //     { value: 'approved', label: 'Approved' },
+    //     { value: 'rejected', label: 'Rejected' },
+    //   ],
+    // },
     {
       name: 'overdue',
       label: 'Overdue',
@@ -97,16 +97,26 @@ function Remittance() {
     },
     {
       name: 'total_profit',
-      label: 'Total Sales',
+      label: 'Total Profit',
       type: 'number',
       numberType: 'range',
+      directParam: true,
     },
     {
-      name: 'created_at',
+      name: 'date_preset',
       label: 'Date',
-      type: 'dateRange',
-      dateFromField: 'created_at_from',
-      dateToField: 'created_at_to',
+      type: 'datePreset',
+      options: [
+        { value: 'all', label: 'All' },
+        { value: 'today', label: 'Today' },
+        { value: 'this_week', label: 'This Week' },
+        { value: 'this_month', label: 'This Month' },
+        { value: 'last_month', label: 'Last Month' },
+        { value: 'this_year', label: 'This Year' },
+        { value: 'custom', label: 'Custom' },
+      ],
+      dateStartField: 'date_start',
+      dateEndField: 'date_end',
     },
   ];
 
@@ -121,35 +131,37 @@ function Remittance() {
       const overdueValue = currentParams['filter.overdue'].replace('$eq:', '');
       filters.overdue = overdueValue === 'true';
     }
-    // Extract total_profit range filters (can be array or single value)
-    const profitFilter = currentParams['filter.total_profit'];
-    if (profitFilter) {
-      const profitFilters = Array.isArray(profitFilter)
-        ? profitFilter
-        : [profitFilter];
-      profitFilters.forEach((filter: string) => {
-        if (filter.startsWith('$gte:')) {
-          const value = filter.replace('$gte:', '');
-          filters.total_profit_min = parseFloat(value);
-        } else if (filter.startsWith('$lte:')) {
-          const value = filter.replace('$lte:', '');
-          filters.total_profit_max = parseFloat(value);
-        }
-      });
+    // Extract total_profit range filters
+    if (
+      currentParams.total_profit_min !== undefined &&
+      currentParams.total_profit_min !== null &&
+      currentParams.total_profit_min !== ''
+    ) {
+      filters.total_profit_min = parseFloat(currentParams.total_profit_min);
     }
-    // Extract date range filters (can be array or single value)
-    const dateFilter = currentParams['filter.created_at'];
-    if (dateFilter) {
-      const dateFilters = Array.isArray(dateFilter) ? dateFilter : [dateFilter];
-      dateFilters.forEach((filter: string) => {
-        if (filter.startsWith('$gte:')) {
-          const value = filter.replace('$gte:', '');
-          filters.created_at_from = value;
-        } else if (filter.startsWith('$lte:')) {
-          const value = filter.replace('$lte:', '');
-          filters.created_at_to = value;
+    if (
+      currentParams.total_profit_max !== undefined &&
+      currentParams.total_profit_max !== null &&
+      currentParams.total_profit_max !== ''
+    ) {
+      filters.total_profit_max = parseFloat(currentParams.total_profit_max);
+    }
+    // Extract date preset filters
+    if (
+      currentParams.date_preset !== undefined &&
+      currentParams.date_preset !== null &&
+      currentParams.date_preset !== ''
+    ) {
+      filters.date_preset = currentParams.date_preset;
+      // If custom preset, include date_start and date_end
+      if (currentParams.date_preset === 'custom') {
+        if (currentParams.date_start) {
+          filters.date_start = currentParams.date_start;
         }
-      });
+        if (currentParams.date_end) {
+          filters.date_end = currentParams.date_end;
+        }
+      }
     }
     return filters;
   };
@@ -195,12 +207,11 @@ function Remittance() {
     setActiveFilterTab(tabIndex);
     openFilterModal();
   };
-  console.log(handleFilterClick);
 
   // Handle filter apply
   const handleFilterApply = (filters: Record<string, any>) => {
     const setParamsFn = getParamsSetter(activeFilterTab);
-    const currentParams = getCurrentParams(activeFilterTab);
+    const currentParams: any = getCurrentParams(activeFilterTab);
 
     // Start with base params (search, limit, page)
     const newParams: any = {
@@ -209,91 +220,23 @@ function Remittance() {
       page: 1, // Reset to page 1 when filters change
     };
 
-    // Track date range and number range filters separately
-    const dateFromFilter = filters['filter.created_at_from'];
-    const dateToFilter = filters['filter.created_at_to'];
-    const profitMinFilter = filters['filter.total_profit_min'];
-    const profitMaxFilter = filters['filter.total_profit_max'];
+    if (currentParams['filter.status']) {
+      newParams['filter.status'] = currentParams['filter.status'];
+    }
 
-    // Merge filter params (filters already have 'filter.' prefix)
+    // Merge filter params
     Object.keys(filters).forEach((key) => {
       const value = filters[key];
       if (value !== undefined && value !== null && value !== '') {
-        // Skip range filters - handle them separately
-        if (
-          key === 'filter.created_at_from' ||
-          key === 'filter.created_at_to' ||
-          key === 'filter.total_profit_min' ||
-          key === 'filter.total_profit_max'
-        ) {
-          return;
-        }
+        // All filters from FilterModal are already in the correct format
+        // (direct params for total_profit_min/max, date_preset, date_start/end, and filter.* for others)
         newParams[key] = value;
       }
     });
 
-    // Handle date range filters - use array to support multiple values for same key
-    if (dateFromFilter || dateToFilter) {
-      const dateFilters: string[] = [];
-      if (dateFromFilter) {
-        dateFilters.push(dateFromFilter);
-      }
-      if (dateToFilter) {
-        dateFilters.push(dateToFilter);
-      }
-      if (dateFilters.length > 0) {
-        // URLSearchParams will handle arrays by creating multiple query params with same key
-        newParams['filter.created_at'] = dateFilters;
-      }
-    }
-
-    // Handle number range filters - use array to support multiple values for same key
-    if (profitMinFilter || profitMaxFilter) {
-      const profitFilters: string[] = [];
-      if (profitMinFilter) {
-        profitFilters.push(profitMinFilter);
-      }
-      if (profitMaxFilter) {
-        profitFilters.push(profitMaxFilter);
-      }
-      if (profitFilters.length > 0) {
-        // URLSearchParams will handle arrays by creating multiple query params with same key
-        newParams['filter.total_profit'] = profitFilters;
-      }
-    }
-
     setParamsFn(newParams);
   };
 
-  // Handle filter cancel
-  const handleFilterCancel = () => {
-    // Reset filters to initial state (no filters for All tab, keep status for others)
-    const setParamsFn = getParamsSetter(activeFilterTab);
-    const currentParams = getCurrentParams(activeFilterTab);
-
-    if (activeFilterTab === 0) {
-      // All tab - remove all filters
-      setParamsFn({
-        search: currentParams.search || '',
-        limit: currentParams.limit || '',
-        page: currentParams.page || 1,
-      } as any);
-    } else {
-      // Other tabs - keep their default status filter
-      const statusFilters: Record<number, string> = {
-        1: 'pending',
-        2: 'for_approval',
-        3: 'approved',
-        4: 'rejected',
-      };
-      setParamsFn({
-        search: currentParams.search || '',
-        limit: currentParams.limit || '',
-        page: currentParams.page || 1,
-        'filter.status': `$eq:${statusFilters[activeFilterTab]}`,
-      } as any);
-    }
-  };
   // queries
   const { data, isLoading, isRefetching, refetch } = useGet(
     `/admin/remittance`,
@@ -556,9 +499,9 @@ function Remittance() {
       onSort: (value: any) => {
         console.log('Sort:', value);
       },
-      // onFilter: () => {
-      //   handleFilterClick(0);
-      // },
+      onFilter: () => {
+        handleFilterClick(0);
+      },
       ...(selectedIds[0]?.size > 0 && {
         onExport: () => {
           handleExport(0);
@@ -587,9 +530,9 @@ function Remittance() {
       onSort: (value: any) => {
         console.log('Sort:', value);
       },
-      // onFilter: () => {
-      //   handleFilterClick(1);
-      // },
+      onFilter: () => {
+        handleFilterClick(1);
+      },
       ...(selectedIds[1]?.size > 0 && {
         onExport: () => {
           handleExport(1);
@@ -618,9 +561,9 @@ function Remittance() {
       onSort: (value: any) => {
         console.log('Sort:', value);
       },
-      // onFilter: () => {
-      //   handleFilterClick(2);
-      // },
+      onFilter: () => {
+        handleFilterClick(2);
+      },
       ...(selectedIds[2]?.size > 0 && {
         onExport: () => {
           handleExport(2);
@@ -649,9 +592,9 @@ function Remittance() {
       onSort: (value: any) => {
         console.log('Sort:', value);
       },
-      // onFilter: () => {
-      //   handleFilterClick(3);
-      // },
+      onFilter: () => {
+        handleFilterClick(3);
+      },
       ...(selectedIds[3]?.size > 0 && {
         onExport: () => {
           handleExport(3);
@@ -680,9 +623,9 @@ function Remittance() {
       onSort: (value: any) => {
         console.log('Sort:', value);
       },
-      // onFilter: () => {
-      //   handleFilterClick(4);
-      // },
+      onFilter: () => {
+        handleFilterClick(4);
+      },
       ...(selectedIds[4]?.size > 0 && {
         onExport: () => {
           handleExport(4);
@@ -713,7 +656,6 @@ function Remittance() {
         opened={filterModalOpened}
         onClose={closeFilterModal}
         onApply={handleFilterApply}
-        onCancel={handleFilterCancel}
         fields={remittanceFilterFields}
         initialValues={getCurrentFilters(getCurrentParams(activeFilterTab))}
         title="Filter Remittances"
