@@ -262,19 +262,22 @@ export function FilterModal({
                 <>
                   {field.numberType === 'range' ? (
                     <>
-                      <NumberInput
-                        label={`${field.label} (Min)`}
-                        placeholder={`Enter minimum ${field.label}`}
-                        min={0}
-                        {...form.getInputProps(`${field.name}_min`)}
-                      />
-                      <NumberInput
-                        label={`${field.label} (Max)`}
-                        placeholder={`Enter maximum ${field.label}`}
-                        min={0}
-                        mt="md"
-                        {...form.getInputProps(`${field.name}_max`)}
-                      />
+                      <Group align="flex-start" w={'100%'}>
+                        <NumberInput
+                          flex={1}
+                          label={`${field.label} (Min)`}
+                          placeholder={`Enter minimum ${field.label}`}
+                          min={0}
+                          {...form.getInputProps(`${field.name}_min`)}
+                        />
+                        <NumberInput
+                          flex={1}
+                          label={`${field.label} (Max)`}
+                          placeholder={`Enter maximum ${field.label}`}
+                          min={0}
+                          {...form.getInputProps(`${field.name}_max`)}
+                        />
+                      </Group>
                     </>
                   ) : (
                     <NumberInput
@@ -370,46 +373,50 @@ export function FilterModal({
                   />
                   {form.values[field.name] === 'custom' && (
                     <>
-                      <DatePickerInput
-                        label={`${field.label} (Start Date)`}
-                        placeholder="Pick start date"
-                        value={
-                          form.values[field.dateStartField || 'date_start']
-                            ? parseLocalDate(
-                                form.values[
-                                  field.dateStartField || 'date_start'
-                                ],
-                              )
-                            : null
-                        }
-                        onChange={(value) =>
-                          form.setFieldValue(
-                            field.dateStartField || 'date_start',
-                            value ? formatLocalDate(value) : null,
-                          )
-                        }
-                        clearable
-                        mt="md"
-                      />
-                      <DatePickerInput
-                        label={`${field.label} (End Date)`}
-                        placeholder="Pick end date"
-                        value={
-                          form.values[field.dateEndField || 'date_end']
-                            ? parseLocalDate(
-                                form.values[field.dateEndField || 'date_end'],
-                              )
-                            : null
-                        }
-                        onChange={(value) =>
-                          form.setFieldValue(
-                            field.dateEndField || 'date_end',
-                            value ? formatLocalDate(value) : null,
-                          )
-                        }
-                        clearable
-                        mt="md"
-                      />
+                      <Group align="flex-start" w={'100%'}>
+                        <DatePickerInput
+                          flex={1}
+                          label={`${field.label} (Start Date)`}
+                          placeholder="Pick start date"
+                          value={
+                            form.values[field.dateStartField || 'date_start']
+                              ? parseLocalDate(
+                                  form.values[
+                                    field.dateStartField || 'date_start'
+                                  ],
+                                )
+                              : null
+                          }
+                          onChange={(value) =>
+                            form.setFieldValue(
+                              field.dateStartField || 'date_start',
+                              value ? formatLocalDate(value) : null,
+                            )
+                          }
+                          clearable
+                          mt="md"
+                        />
+                        <DatePickerInput
+                          flex={1}
+                          label={`${field.label} (End Date)`}
+                          placeholder="Pick end date"
+                          value={
+                            form.values[field.dateEndField || 'date_end']
+                              ? parseLocalDate(
+                                  form.values[field.dateEndField || 'date_end'],
+                                )
+                              : null
+                          }
+                          onChange={(value) =>
+                            form.setFieldValue(
+                              field.dateEndField || 'date_end',
+                              value ? formatLocalDate(value) : null,
+                            )
+                          }
+                          clearable
+                          mt="md"
+                        />
+                      </Group>
                     </>
                   )}
                 </>
