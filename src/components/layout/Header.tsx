@@ -4,7 +4,7 @@ import {
   Badge,
   Burger,
   Flex,
-  Indicator,
+  // Indicator,
   Paper,
   Stack,
   Text,
@@ -21,6 +21,7 @@ import {
 import DynamicBreadcrumbs from '../DynamicBreadcrumbs';
 import { useAuth } from '../AuthProvider';
 import { useNavigate } from 'react-router';
+import Notifications from '../Notifications';
 
 interface HeaderProps {
   setOpened: Dispatch<SetStateAction<boolean>>;
@@ -63,7 +64,7 @@ function Header({ setOpened }: HeaderProps) {
         <Flex gap={{ base: 'xs', sm: 'md' }} align={'center'}>
           {!isSmallMobile && (
             <>
-              <ActionIcon
+              {/* <ActionIcon
                 variant="outline"
                 color="phBlue.9"
                 size={actionIconSize}
@@ -72,7 +73,8 @@ function Header({ setOpened }: HeaderProps) {
                 <Indicator color="yellow">
                   <IconBellFilled style={{ width: rem(18), height: rem(18) }} />
                 </Indicator>
-              </ActionIcon>
+              </ActionIcon> */}
+              <Notifications actionIconSize={actionIconSize} />
               <ActionIcon
                 variant="outline"
                 size={actionIconSize}

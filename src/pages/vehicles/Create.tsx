@@ -97,6 +97,15 @@ function CreateVehicle() {
 
   useEffect(() => {
     if (vehicleData && id) {
+      const parseDate = (
+        dateValue: string | Date | null | undefined,
+      ): string | Date => {
+        if (!dateValue) return '';
+        const date =
+          dateValue instanceof Date ? dateValue : new Date(dateValue);
+        return isNaN(date.getTime()) ? '' : date;
+      };
+
       form.setValues({
         name: vehicleData?.name ?? '',
         type: vehicleData?.type ?? '',
@@ -106,25 +115,32 @@ function CreateVehicle() {
         image: vehicleData?.image ?? '',
         model: vehicleData?.model ?? '',
         brand: vehicleData?.brand ?? '',
-        purchased_date: vehicleData.purchased_date
-          ? new Date(vehicleData.purchased_date)
-          : '',
-        registration_date: vehicleData.registration_date
-          ? new Date(vehicleData.registration_date)
-          : '',
+        purchased_date: parseDate(vehicleData.purchased_date),
+        registration_date: parseDate(vehicleData.registration_date),
         color: vehicleData?.color ?? '',
-        insurance_expiry: vehicleData.insurance_expiry
-          ? new Date(vehicleData.insurance_expiry)
-          : '',
-        or_cr_expiry: vehicleData.or_cr_expiry
-          ? new Date(vehicleData.or_cr_expiry)
-          : '',
+        insurance_expiry: parseDate(vehicleData.insurance_expiry),
+        or_cr_expiry: parseDate(vehicleData.or_cr_expiry),
       });
       if (vehicleData?.image) {
         setPreview(vehicleData.image);
       }
     }
   }, [vehicleData, id]);
+
+  // Helper function to safely parse date value for DateInput
+  const parseDateValue = (
+    dateValue: string | Date | null | undefined,
+  ): Date | null => {
+    if (!dateValue) return null;
+    const date = dateValue instanceof Date ? dateValue : new Date(dateValue);
+    return isNaN(date.getTime()) ? null : date;
+  };
+
+  // Helper function to safely convert Date to ISO string
+  const dateToISOString = (date: Date | null): string => {
+    if (!date || isNaN(date.getTime())) return '';
+    return date.toISOString();
+  };
 
   const handleImageUpload = async (file: File | null) => {
     if (!file) {
@@ -395,15 +411,11 @@ function CreateVehicle() {
                     label="Purchased Date"
                     required
                     placeholder="Select Date"
-                    value={
-                      form.values.purchased_date
-                        ? new Date(form.values.purchased_date)
-                        : null
-                    }
+                    value={parseDateValue(form.values.purchased_date)}
                     onChange={(date) =>
                       form.setFieldValue(
                         'purchased_date',
-                        date?.toISOString() || '',
+                        dateToISOString(date),
                       )
                     }
                   />
@@ -414,15 +426,11 @@ function CreateVehicle() {
                     label="Registration Date"
                     required
                     placeholder="Select Date"
-                    value={
-                      form.values.registration_date
-                        ? new Date(form.values.registration_date)
-                        : null
-                    }
+                    value={parseDateValue(form.values.registration_date)}
                     onChange={(date) =>
                       form.setFieldValue(
                         'registration_date',
-                        date?.toISOString() || '',
+                        dateToISOString(date),
                       )
                     }
                   />
@@ -433,15 +441,11 @@ function CreateVehicle() {
                     label="Insurance Expiry"
                     required
                     placeholder="Select Date"
-                    value={
-                      form.values.insurance_expiry
-                        ? new Date(form.values.insurance_expiry)
-                        : null
-                    }
+                    value={parseDateValue(form.values.insurance_expiry)}
                     onChange={(date) =>
                       form.setFieldValue(
                         'insurance_expiry',
-                        date?.toISOString() || '',
+                        dateToISOString(date),
                       )
                     }
                   />
@@ -452,16 +456,9 @@ function CreateVehicle() {
                     label="OR/CR Expiry"
                     required
                     placeholder="Select Date"
-                    value={
-                      form.values.or_cr_expiry
-                        ? new Date(form.values.or_cr_expiry)
-                        : null
-                    }
+                    value={parseDateValue(form.values.or_cr_expiry)}
                     onChange={(date) =>
-                      form.setFieldValue(
-                        'or_cr_expiry',
-                        date?.toISOString() || '',
-                      )
+                      form.setFieldValue('or_cr_expiry', dateToISOString(date))
                     }
                   />
                 </Grid.Col>

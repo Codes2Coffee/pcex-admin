@@ -216,3 +216,40 @@ export const getAccountTypeLabel = (type: number | string): string => {
   return typeMap[numericType] ?? 'UNKNOWN';
 };
 
+export function getTimeAgo(isoDate: string): string {
+  const date = new Date(isoDate);
+  const now = new Date();
+  const seconds = Math.floor((now.getTime() - date.getTime()) / 1000);
+  
+  if (seconds < 30) return 'Just now';
+
+  const intervals = {
+    year: 31536000,
+    month: 2592000,
+    week: 604800,
+    day: 86400,
+    hour: 3600,
+    minute: 60
+  };
+
+  for (const [unit, secondsInUnit] of Object.entries(intervals)) {
+    const interval = Math.floor(seconds / secondsInUnit);
+    
+    if (interval >= 1) {
+      // Simplified version without the unused unitDisplay
+      const abbrevMap: Record<string, string> = {
+        minute: 'min',
+        hour: 'hr',
+        day: 'day',
+        week: 'wk',
+        month: 'mo',
+        year: 'yr'
+      };
+      
+      const displayUnit = abbrevMap[unit] || unit;
+      return `${interval} ${displayUnit}${interval === 1 ? '' : 's'} ago`;
+    }
+  }
+
+  return `${Math.floor(seconds)} secs ago`;
+}
