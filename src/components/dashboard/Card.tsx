@@ -22,6 +22,7 @@ function DashboardCard({
       shadow="sm"
       padding="lg"
       radius="md"
+      h={'100%'}
       style={{
         background: blurred
           ? 'rgba(255, 255, 255, 0.2)' // Transparent white background
@@ -43,15 +44,23 @@ function DashboardCard({
             {title}
           </Text>
         </Flex>
-        <Text style={{ fontSize: 25, fontWeight: 500 }} fw="bold">
-          {value.toLocaleString('en-US')}
-        </Text>
+        {value && (
+          <Text style={{ fontSize: 25, fontWeight: 500 }} fw="bold">
+            {value ? value?.toLocaleString('en-US') : ''}
+          </Text>
+        )}
+
         <Flex align="center" gap={10}>
           <Badge
             variant="outline"
             color={trend === 'negative' ? 'red' : 'green'}
           >
-            {trend === 'negative' ? '-' + percentage : '+' + percentage}%
+            {percentage
+              ? trend === 'negative'
+                ? '-' + percentage
+                : '+' + percentage
+              : 0}
+            %
           </Badge>
           <Text c="gray" size="xs">
             vs last month

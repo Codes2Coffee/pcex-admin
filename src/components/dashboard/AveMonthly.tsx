@@ -1,5 +1,6 @@
+import { useGet } from '@/hooks/react-query/react-query';
 import DashboardCardWrapper from './CardWrapper';
-import { Button } from '@mantine/core';
+import { Select } from '@mantine/core';
 import { IconCalendarMonthFilled } from '@tabler/icons-react';
 import {
   BarChart,
@@ -10,45 +11,69 @@ import {
   ResponsiveContainer,
   CartesianGrid,
 } from 'recharts';
+import { useState, useMemo } from 'react';
 
-const getPast12Months = () => {
-  const months = [];
-  const currentDate = new Date();
-
-  for (let i = 0; i < 12; i++) {
-    const month = new Date(currentDate);
-    month.setMonth(currentDate.getMonth() - i);
-
-    const monthName = month.toLocaleString('default', { month: 'short' }); // Get abbreviated month name (e.g., "Jan")
-    months.unshift({
-      month: monthName,
-      value: Math.floor(Math.random() * 5000) + 1000,
-    }); // Random value for demonstration
+const getYearOptions = () => {
+  const currentYear = new Date().getFullYear();
+  const years = [];
+  // Generate years from current year down to 5 years ago
+  for (let i = 0; i <= 5; i++) {
+    years.push(String(currentYear - i));
   }
-
-  return months;
+  return years;
 };
-
-const data = getPast12Months();
-
-const getMaxValue = (data: any[]) => {
-  return Math.max(...data.map((item) => item.value));
-};
-
-const maxValue = getMaxValue(data);
 
 function AveMonthly() {
+  const currentYear = new Date().getFullYear();
+  const [params, setParams] = useState({ year: String(currentYear) });
+  const [key, setKey] = useState(0);
+
+  const { data } = useGet(
+    '/admin/analytics/monthly-delivered',
+    ['getMonthlyDelivered', params.year],
+    params.year ? { year: params.year } : undefined,
+  );
+
+  // Transform API data to chart format
+  const chartData = useMemo(() => {
+    if (!data?.monthlyData) return [];
+
+    return data.monthlyData.map((item: any) => ({
+      month: item.monthName
+        ? item.monthName.substring(0, 3) // Use first 3 letters of monthName (e.g., "January" -> "Jan")
+        : new Date(Number(params.year), item.month - 1).toLocaleString(
+            'default',
+            { month: 'short' },
+          ),
+      value: item.delivered,
+    }));
+  }, [data, params.year]);
+
+  const maxValue = useMemo(() => {
+    if (!chartData.length) return 1000;
+    const values = chartData.map(
+      (item: { month: string; value: number }) => item.value,
+    );
+    return Math.max(...values, 20); // Minimum of 1000 for better visualization
+  }, [chartData]);
+
+  const yearOptions = getYearOptions();
+  console.log('chartdata', chartData);
+
   return (
     <DashboardCardWrapper
-      blurred
+      // blurred
       rightSection={
-        <Button
-          variant="subtle"
-          color="defaultBlue.9"
-          leftSection={<IconCalendarMonthFilled />}
-        >
-          2025
-        </Button>
+        <Select
+          value={params.year}
+          onChange={(value) => {
+            setParams({ year: value || String(currentYear) });
+            setKey(key + 1);
+          }}
+          data={yearOptions}
+          leftSection={<IconCalendarMonthFilled size={16} />}
+          w={120}
+        />
       }
       title="Avg. Monthly Delivered"
     >
@@ -56,13 +81,14 @@ function AveMonthly() {
         <BarChart
           width={500}
           height={300}
-          data={data}
+          data={chartData}
           margin={{
             top: 5,
             right: 30,
             left: 20,
             bottom: 5,
           }}
+          key={key}
         >
           <CartesianGrid
             strokeDasharray="3 3"
